@@ -22,6 +22,8 @@
  * list is merged by hand in a component.
  */
 
+import { tierSlugFor } from '../../utils/membershipPricing';
+
 export const TYPES = ['service', 'product', 'course', 'coupon', 'membership'];
 
 export const TYPE_LABEL = {
@@ -118,6 +120,8 @@ export function normalise(row, kind) {
       guestTotal: null,
       sortOrder: null,
       createdAt: row.created_at || null,
+      used: num(row.times_redeemed),
+      minAmount: num(row.min_amount) || null,
       detail: couponDetail(row),
     };
   }
@@ -135,6 +139,12 @@ export function normalise(row, kind) {
       title: row.name || 'Untitled tier',
       price,
       active: row.status === 'live',
+      archived: row.status === 'archived',
+      // A live tier inside a draft program can't be seen or joined yet. Undefined when not sent.
+      programLive: row.program_live,
+      slug: row.public_slug || null,
+      // Nobody sends how many people joined a tier; the server decides at delete time.
+      used: null,
       meta: free ? 'Free' : (price ? `₹${price.toLocaleString('en-IN')}/mo` : null),
       image: row.cover_url || null, // v3.228; absent until applied
       // A tier is billed at its own price — no booking fee on top (v3.225 note).
@@ -152,6 +162,9 @@ export function normalise(row, kind) {
     title: row.title || 'Untitled',
     price: num(row.price),
     active: !!row.is_active,
+    slug: row.slug || null,
+    // Bookings or sales so far. Above 0 the server keeps the row, so Delete offers Hide.
+    used: num(kind === 'service' ? row.total_bookings : row.purchase_count),
     meta: kind === 'service' && row.duration ? `${row.duration} min` : null,
     image: row.thumbnail_url || null,
     // What a guest pays, worked out by the SERVER from pricingEngine (guest_total
@@ -170,13 +183,28 @@ export function normalise(row, kind) {
   };
 }
 
+/** A membership program's tiers as rows: each knows if the program is live and its page's address. */
+export const tierRows = (program) => {
+  const tiers = program?.tiers || [];
+  const live = tiers.filter((t) => t.status === 'live');
+  return tiers.map((t) => ({ ...t, program_live: program.status === 'live', public_slug: tierSlugFor(live, t) }));
+};
+
+const PUBLIC_DIR = { service: 'booking', product: 'products', course: 'courses', membership: 'membership' };
+
+/** The page a guest sees for this item, or null while there isn't one. */
+export const publicPath = (item, username) => (
+  username && item.slug && item.active && item.programLive !== false && PUBLIC_DIR[item.kind]
+    ? `/${username}/${PUBLIC_DIR[item.kind]}/${item.slug}` : null);
+
 const MODE = { online: 'Online', offline: 'In person', in_person: 'In person', hybrid: 'Online or in person', phone: 'Phone call' };
 const PRODUCT_KIND = { pdf: 'PDF', template: 'Template', ebook: 'Ebook', prompt_pack: 'Prompt pack', resource: 'Resource', other: 'Download' };
 
 /** The second line under a title: the one or two facts a host scans for. */
 function detailOf(row, kind) {
   if (kind === 'service') {
-    return [row.duration ? `${row.duration} min` : null, MODE[row.meeting_mode] || null].filter(Boolean).join(' · ') || null;
+    const booked = num(row.total_bookings);
+    return [row.duration ? `${row.duration} min` : null, MODE[row.meeting_mode] || null, booked ? `${booked.toLocaleString('en-IN')} booked` : null].filter(Boolean).join(' · ') || null;
   }
   if (kind === 'product') {
     const sold = num(row.purchase_count);
@@ -201,7 +229,8 @@ function couponDetail(c) {
       ? 'Ended'
       : `Ends ${new Date(c.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`)
     : 'No end date';
-  return `${used.toLocaleString('en-IN')}${cap} used · ${ends}`;
+  const gone = c.max_redemptions && used >= num(c.max_redemptions) ? 'Used up · ' : '';
+  return `${gone}${used.toLocaleString('en-IN')}${cap} used · ${ends}`;
 }
 
 /** Types whose order the host can set (they carry a sort_order column, v3.227). */

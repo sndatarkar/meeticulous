@@ -8,7 +8,8 @@ import userEvent from '@testing-library/user-event';
 import { vi, beforeEach } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
-vi.mock('../services/api', () => ({
+vi.mock('../services/api', async (orig) => ({
+  ...(await orig()),
   getMyProducts: vi.fn().mockResolvedValue({ data: [] }),
   createProduct: vi.fn().mockResolvedValue({ data: {} }),
   updateProduct: vi.fn().mockResolvedValue({ data: {} }),
@@ -308,23 +309,23 @@ describe('Products — kill-switch gate (feature off)', () => {
   });
 });
 
-test('product table shows listing details and opens an unsaved duplicate', async () => {
+test('a product card shows its facts, and Duplicate opens an unsaved copy', async () => {
   const product = { id: '123', title: 'Design kit', short_description: 'Editable kit', type: 'pdf', price: 399,
     purchase_count: 6, created_at: '2026-11-04T09:00:00Z', is_active: true, slug: 'design-kit' };
   getMyProducts.mockResolvedValueOnce({ data: [product] }).mockResolvedValueOnce({ data: [product] });
   await renderProducts();
-  await screen.findByRole('table', { name: 'Your products' });
-  expect(screen.getByText('Editable kit')).toBeTruthy();
+  await screen.findByRole('list', { name: 'Your products' });
+  expect(screen.getByText('PDF · 6 sold')).toBeTruthy();
   expect(screen.getByText('₹399')).toBeTruthy();
-  expect(screen.getByText('04 Nov 2026')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Disable' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Duplicate' }));
+  expect(screen.getByRole('switch', { name: 'Hide Design kit on your page' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'More actions for Design kit' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Duplicate' }));
   await screen.findByDisplayValue('Copy of Design kit');
   expect(createProduct).not.toHaveBeenCalled();
   expect(updateProduct).not.toHaveBeenCalled();
 });
 
-test('Enable guides incomplete listings to a single save and enable action', async () => {
+test('turning on an incomplete listing guides it to a single save and enable action', async () => {
   const product = { id: 'old', title: 'Old kit', type: 'pdf', price: 0, is_active: false,
     description: 'Kit overview', included_items: ['Guide'], file_url: 'https://example.com/kit.pdf' };
   useAuth.mockReturnValue({ user: { plan: 'creator' } });
@@ -338,7 +339,7 @@ test('Enable guides incomplete listings to a single save and enable action', asy
       <Route path="/dashboard/product/edit/:id" element={<ProductEditor />} />
     </Routes>
   </MemoryRouter>);
-  fireEvent.click(await screen.findByRole('button', { name: 'Enable' }));
+  fireEvent.click(await screen.findByRole('switch', { name: 'Show Old kit on your page' }));
   await screen.findByText(/Short Summary, Overview, FAQs/);
   expect(screen.getAllByText('Save and enable').length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole('button', { name: 'Add FAQ' }));
