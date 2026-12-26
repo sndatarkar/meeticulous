@@ -980,11 +980,11 @@ const TEMPLATES = [
   {
     event_key: 'PRO_TASTE_STARTED', audience: 'vendor', category: 'Upgrade', sender_key: 'tithi',
     name: 'Pro Taste — Started', subject: 'Your first booking is in, {{first_name}}',
-    preview_text: 'WhatsApp reminders are on for 14 days.',
+    preview_text: 'WhatsApp reminders are on until {{taste_ends_on}}.',
     email_category: 'Your plan',
     email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
-      life('Your plan', 'gift') + top('Your first booking is in, {{first_name}}', 'For the next 14 days your guests get WhatsApp reminders, and you both get reschedule alerts. That is Pro, on us.') +
+      life('Your plan', 'gift') + top('Your first booking is in, {{first_name}}', 'Your guests get WhatsApp reminders until {{taste_ends_on}}. That is Pro, on us.') +
       mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'After {{taste_ends_on}}', 'They switch to email unless you go Pro.') + CTA + C.signOff('Tithi', 'Meeticulous team. Just reply with any question.'),
     cta_label: 'See my bookings', cta_url: '{{link}}',
   },
