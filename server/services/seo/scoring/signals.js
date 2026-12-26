@@ -45,6 +45,7 @@ function bodyFrom(page) {
       jsonLd: flattenJsonLd(raw.jsonLd || []),
       entity: cm.entity || null,
       evidence: cm.evidence || { reviewCount: 0, avgRating: 0 },
+      reviewsOff: cm.reviewsOff === true,
       source: 'content-model',
     };
   }
@@ -152,6 +153,7 @@ function extract(page, { gsc = null, queries = [], robots = {} } = {}) {
     sameAs, hasSameAs: sameAs.length > 0,
     entity: body.entity,
     reviewCount: body.evidence?.reviewCount || 0,
+    reviewsOff: body.reviewsOff === true, // the host turned guest reviews off
     stats: countStats(body.bodyText),
     quotes: countQuotes(body.bodyText),
     hasDate,

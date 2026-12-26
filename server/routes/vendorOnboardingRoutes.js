@@ -149,8 +149,8 @@ router.post('/advance-to-live', protect, async (req, res) => {
 // Client calls this when the user clicks "Go to Dashboard" on /live.
 router.post('/mark-complete', protect, async (req, res) => {
   try {
-    await markComplete(req.user.id);
-    res.json({ onboarding_completed: true });
+    const profile = await markComplete(req.user.id);
+    res.json({ onboarding_completed: true, reviews_enabled: profile?.reviews_enabled !== false });
   } catch (error) {
     res.status(400).json({ message: error.message });
   }

@@ -22,6 +22,13 @@ _Last updated: 2026-12-24_
 - The six reactions under a blog post use the community icon set (`CommunityIcons.jsx`, `useClickFx.jsx`). Five new drawings, also in `design-system/icons/community/`; the heart is the community like icon.
 - `GET /api/blogs/:slug/comments` also returns `reactions` (`{ heart: 12, … }`) from `blog_reaction_totals`. All six counts are public, "Missed the mark" included (founder, 2026-12-25). The reply is cached for a minute, so other readers see a new click after a short delay.
 
+## Some professions start with guest reviews off — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env: live with the next ship.
+
+- Doctors, dentists, dermatologists, advocates and CAs start with guest reviews off (founder, 2026-12-26). The list is `STARTS_OFF` in `services/hostReviews.js`. The profession picked at sign-up sets it; once sign-up is finished only the host changes it, so changing profession later does nothing. Existing hosts are untouched.
+- The GEO score no longer takes points from a host with reviews off, or tells them to collect reviews. The crawler records it as `contentModel.reviewsOff`, so it counts from the next crawl.
+
 ## Hosts can turn guest reviews off — 2026-12-25
 
 > **Status: PR to `release/2026-12`.** `v3.282_host_reviews_enabled.sql` is APPLIED (2026-12-25). No flag, no new env: live with the next ship.

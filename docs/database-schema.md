@@ -27,7 +27,7 @@ Extends `auth.users`. One row per user (host or guest).
 | theme_color | TEXT | Hex color (plan-gated palette) |
 | is_verified | BOOLEAN | Admin-set verification badge |
 | page_closed | BOOLEAN | Default false. Public page closed, no new sales; buyers keep access (v3.279, `services/hostPage.js`) |
-| reviews_enabled | BOOLEAN | Default true. False = no guest reviews asked for, taken or shown; rows are kept (v3.282, `services/hostReviews.js`) |
+| reviews_enabled | BOOLEAN | Default true; sign-up sets false for the professions in `STARTS_OFF` (`services/hostReviews.js`). False = no guest reviews asked for, taken or shown; rows are kept (v3.282, `services/hostReviews.js`) |
 | plan | TEXT | `'explorer'` \| `'creator'` \| `'professional'` |
 | plan_expires_at | TIMESTAMPTZ | Null = no expiry (lifetime) |
 | plan_updated_at | TIMESTAMPTZ | |
