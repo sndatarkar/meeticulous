@@ -10,7 +10,7 @@ differently shaped sign-in buttons, and a form that jumped when switching betwee
 - **Desktop:** maroon slot pattern on the left with a white card listing four features, a mascot standing on
   its edge. The form sits in one centred column on cream.
 - **Phone and tablet:** a small maroon scene (wordmark, headline, mascot) with the form on a rounded sheet
-  below it, then the four features as icon + title. The code step leaves the features out.
+  below it, then the four features as icon + two words. The code step leaves the features out.
 - **Who sees what:** hosts get Ankur and the host features, people booking get Pal and theirs.
 - **Pages:** `/login`, `/login-as-vendor`, `/become-a-host` (top section), and the two password reset pages.
 

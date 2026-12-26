@@ -22,6 +22,13 @@ describe('AuthLayout', () => {
     expect(code.container.querySelector('.auth-mini')).toBeNull();
   });
 
+  it.each(['host', 'guest'])('%s phone labels are two words each', (side) => {
+    const { container } = view({ side });
+    const labels = [...container.querySelectorAll('.auth-mini li')].map((li) => li.textContent);
+    expect(labels).toHaveLength(4);
+    labels.forEach((l) => expect(l.split(' ')).toHaveLength(2));
+  });
+
   // Guests can only move a booking themselves when the host is on Pro, and nothing is paid out instantly.
   it.each(['host', 'guest'])('%s side makes no promise the product does not keep', (side) => {
     const text = view({ side }).container.textContent;

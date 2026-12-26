@@ -4,7 +4,7 @@ import '../../styles/auth.css';
 
 // The frame every sign-in page shares: login (both doors), host signup, password reset.
 // Desktop: a feature card on the maroon slot pattern, the form beside it. Phone and tablet: a small
-// maroon scene, the form on a sheet the mascot stands on, then the features as icon + title.
+// maroon scene, the form on a sheet the mascot stands on, then the features as icon + two words.
 // Spec: docs/superpowers/specs/2026-12-26-auth-pages-redesign-design.md
 
 // Three icons the shared set doesn't have, in the same grammar (2.1 round stroke, one pink dot).
@@ -34,26 +34,27 @@ const BellIcon = (p) => (
 );
 
 // Every line here is a product promise: check it against the product before changing it.
+// Each row: icon, title and line (desktop), then the phone label: two words, one line (founder, 2026-12-26).
 // "Pick a new time if your host allows it": guests can only reschedule themselves with Pro hosts.
 const SIDES = {
   host: {
     mascot: '/brand/mascots/01-ankur-welcome-wave.svg',
     headline: <>Whatever <br className="auth-br" />you’re great at,<br /><em>get booked for it.</em></>,
     features: [
-      [LinkIcon, 'Your own booking page', 'One link with your services, prices and open times. Clients pick a slot themselves.'],
-      [RupeeIcon, 'Paid before the session', 'Clients pay by UPI, card or netbanking. A paid slot is confirmed after the payment goes through.'],
-      [MtMeet, 'Calendar and Meet links', 'Google Calendar sync, and a Google Meet link for online sessions.'],
-      [BellIcon, 'Reminders we send for you', '24 hours and 1 hour before, to you and your client.'],
+      [LinkIcon, 'Your own booking page', 'One link with your services, prices and open times. Clients pick a slot themselves.', 'Booking page'],
+      [RupeeIcon, 'Paid before the session', 'Clients pay by UPI, card or netbanking. A paid slot is confirmed after the payment goes through.', 'Paid upfront'],
+      [MtMeet, 'Calendar and Meet links', 'Google Calendar sync, and a Google Meet link for online sessions.', 'Calendar sync'],
+      [BellIcon, 'Reminders we send for you', '24 hours and 1 hour before, to you and your client.', 'Auto reminders'],
     ],
   },
   guest: {
     mascot: '/brand/mascots/10-pal-booked-slot.svg',
     headline: <>Your bookings,<br /><em>in one place.</em></>,
     features: [
-      [MtCal, 'Upcoming sessions', 'The time, the host and the join link for each one.'],
-      [MtClock, 'Change or cancel', 'Cancel from the booking page. Pick a new time if your host allows it.'],
-      [MtLayers, 'Courses, files and memberships', 'Everything you’ve bought, in your library.'],
-      [MtDoc, 'Invoices', 'Download the invoice for a paid booking.'],
+      [MtCal, 'Upcoming sessions', 'The time, the host and the join link for each one.', 'Your sessions'],
+      [MtClock, 'Change or cancel', 'Cancel from the booking page. Pick a new time if your host allows it.', 'Cancel online'],
+      [MtLayers, 'Courses, files and memberships', 'Everything you’ve bought, in your library.', 'Your library'],
+      [MtDoc, 'Invoices', 'Download the invoice for a paid booking.', 'GST invoices'],
     ],
   },
 };
@@ -91,7 +92,7 @@ export default function AuthLayout({ side = 'host', features = true, children })
           {children}
           {features && (
             <ul className="auth-mini">
-              {list.map(([Icon, title]) => <li key={title}><Icon size={22} /><span>{title}</span></li>)}
+              {list.map(([Icon, , , label]) => <li key={label}><Icon size={22} />{label}</li>)}
             </ul>
           )}
         </div>
