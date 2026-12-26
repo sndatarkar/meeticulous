@@ -141,6 +141,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 
 ## Icons
 - Lucide (`lucide-static@0.460.0`), 2px round stroke, sizes 16/20/24/32, `currentColor`. No filled sets, no emoji.
+- Rating a chat uses the blog reaction stickers, worst to best (`components/chat/ChatRating.jsx`), never smileys or stars (founder call 2026-12-26). `client/src/tests/smallPolish.test.jsx` fails if an emoji comes back outside the admin.
 - The three hero tabs on `/compare/calendly-alternative` use our own outline icons (`HeroIcons.jsx`, founder call 2026-12-24), not Lucide.
 - Host dashboard nav uses its own glyphs (`icons/dashboard/`, illustration grammar, pre-coloured): `-onbrand` on the maroon active row, `-inactive` elsewhere. Never filter or recolour them; regenerate with `gen-svg.mjs`.
 - The superadmin uses our own icon set, never Lucide (founder call 2026-12-25): `client/src/components/admin/icons.js`, drawn by `Ic`. New icon = new drawing in that file, in the dashboard glyphs' grammar.
