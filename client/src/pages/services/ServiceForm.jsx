@@ -1,5 +1,6 @@
 import { overviewText } from '../../utils/productOverview';
 import { RichEditor, TagInput, FAQBuilder } from '../../components/dashboard/ListingFields';
+import CommunityIcon from '../../components/community/CommunityIcons';
 /**
  * ServiceForm — shared component for Add and Edit service pages.
  * Handles: basic info, thumbnail crop/zoom, rich text, inclusions/exclusions, FAQ builder, notes.
@@ -450,10 +451,11 @@ export default function ServiceForm({ initialData, serviceId }) {
                     disabled={!BOLT_ENABLED || !form.title.trim() || aiLoading}
                     title={!BOLT_ENABLED ? 'AI writing — available soon' : undefined}
                     className={cn(
-                      'inline-flex items-center gap-1 text-xs font-semibold text-[color:var(--accent)] disabled:opacity-40',
+                      'inline-flex items-center gap-1 text-xs font-semibold text-maroon disabled:opacity-40',
                       !BOLT_ENABLED && 'grayscale opacity-60 cursor-not-allowed',
                     )}>
-                    {!BOLT_ENABLED ? '✨ Write with Tithi · soon' : (aiLoading ? 'Tithi is writing…' : '✨ Write with Tithi')}
+                    {!aiLoading && <CommunityIcon name="idea" active size={16} />}
+                    {!BOLT_ENABLED ? 'Write with Tithi · soon' : (aiLoading ? 'Tithi is writing…' : 'Write with Tithi')}
                   </button>
                 </div>
               </div>
@@ -462,7 +464,7 @@ export default function ServiceForm({ initialData, serviceId }) {
               {aiError && <p className="mt-1 text-xs text-red-500">{aiError}{aiUpgrade && <> <Link to="/dashboard/upgrade?src=limit" className="font-semibold text-maroon underline">See Pro</Link></>}</p>}
               {aiFields.size > 0 && !aiError && !aiLoading && (
                 <p className="mt-1 text-xs text-maroon">
-                  ✨ Tithi filled {aiFields.size} field{aiFields.size === 1 ? '' : 's'} — review and edit before saving.
+                  Tithi filled {aiFields.size} field{aiFields.size === 1 ? '' : 's'} — review and edit before saving.
                 </p>
               )}
               {aiSession && !aiLoading && (
@@ -470,7 +472,7 @@ export default function ServiceForm({ initialData, serviceId }) {
                   <input value={aiTweak} onChange={e => setAiTweak(e.target.value)} placeholder="make it more… (optional)"
                     className="flex-1 rounded border border-neutral-300 px-2 py-1 text-xs" />
                   <button type="button" onClick={() => runBolt(true)} disabled={aiLoading}
-                    className="text-xs font-semibold text-[color:var(--accent)] disabled:opacity-40">
+                    className="text-xs font-semibold text-maroon disabled:opacity-40">
                     Regenerate
                   </button>
                 </div>
@@ -495,8 +497,8 @@ export default function ServiceForm({ initialData, serviceId }) {
                 <div className="flex-1">
                   <label className={fieldLabel}>Service Type <span className="text-red-500">*</span></label>
                   <Select id="svc-type" value={form.service_type} onChange={e => set('service_type', e.target.value)}>
-                    <option value="online">🌐 Online</option>
-                    <option value="offline">📍 Offline</option>
+                    <option value="online">Online</option>
+                    <option value="offline">Offline</option>
                   </Select>
                   <FieldError id="svc-type" />
                   {form.service_type === 'online' && (

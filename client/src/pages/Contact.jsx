@@ -8,6 +8,8 @@ import OperatorCredit from '../components/common/OperatorCredit';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, contactPageJsonLd, ORG_ADDRESS } from '../utils/seo';
 import { sendContactMessage } from '../services/api';
+import { isPhone, PHONE_HINT } from '../utils/phone';
+import useFieldErrors, { FieldError, FieldErrors } from '../components/dashboard/ui/fieldErrors';
 
 /**
  * /contact (+ /get-in-touch) — public contact page. Submissions email the
@@ -79,8 +81,11 @@ const Contact = () => {
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
+  const fields = useFieldErrors(() => ({ 'contact-phone': form.phone.trim() && !isPhone(form.phone) && PHONE_HINT }));
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (fields.stop(e.currentTarget)) return;
     setLoading(true);
     try {
       const { data } = await sendContactMessage(form);
@@ -147,17 +152,20 @@ const Contact = () => {
               <h2 className="font-heading text-2xl font-bold text-ink">Send us a message</h2>
               <p className="mt-1 text-sm text-ink/60">We read every message and reply by email.</p>
 
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <FieldErrors value={fields}>
+              <form onSubmit={handleSubmit} noValidate onInput={fields.onInput} className="mt-6 space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="contact-name" className={labelCls}>Name</label>
-                    <input id="contact-name" type="text" required maxLength={120} className={inputCls}
+                    <input {...fields.mark('contact-name')} type="text" required maxLength={120} className={inputCls}
                       value={form.name} onChange={set('name')} placeholder="Your name" autoComplete="name" />
+                    <FieldError id="contact-name" />
                   </div>
                   <div>
                     <label htmlFor="contact-email" className={labelCls}>Email</label>
-                    <input id="contact-email" type="email" required className={inputCls}
+                    <input {...fields.mark('contact-email')} type="email" required className={inputCls}
                       value={form.email} onChange={set('email')} placeholder="you@example.com" autoComplete="email" />
+                    <FieldError id="contact-email" />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -165,19 +173,22 @@ const Contact = () => {
                     <label htmlFor="contact-phone" className={labelCls}>
                       Phone <span className="font-normal text-ink/50">(optional)</span>
                     </label>
-                    <input id="contact-phone" type="tel" className={inputCls}
+                    <input {...fields.mark('contact-phone')} type="tel" className={inputCls}
                       value={form.phone} onChange={set('phone')} placeholder="+91 98765 43210" autoComplete="tel" />
+                    <FieldError id="contact-phone" />
                   </div>
                   <div>
                     <label htmlFor="contact-subject" className={labelCls}>Subject</label>
-                    <input id="contact-subject" type="text" required maxLength={200} className={inputCls}
+                    <input {...fields.mark('contact-subject')} type="text" required maxLength={200} className={inputCls}
                       value={form.subject} onChange={set('subject')} placeholder="How can we help?" />
+                    <FieldError id="contact-subject" />
                   </div>
                 </div>
                 <div>
                   <label htmlFor="contact-message" className={labelCls}>Message</label>
-                  <textarea id="contact-message" required rows={5} maxLength={5000} className={`${inputCls} resize-y`}
+                  <textarea {...fields.mark('contact-message')} required rows={5} maxLength={5000} className={`${inputCls} resize-y`}
                     value={form.message} onChange={set('message')} placeholder="Tell us more…" />
+                    <FieldError id="contact-message" />
                 </div>
                 <button
                   type="submit"
@@ -188,6 +199,7 @@ const Contact = () => {
                   {!loading && <Send size={16} aria-hidden="true" />}
                 </button>
               </form>
+              </FieldErrors>
             </>
           )}
         </div>

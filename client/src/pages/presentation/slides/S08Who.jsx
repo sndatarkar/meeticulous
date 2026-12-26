@@ -10,7 +10,7 @@ export default function S08Who({ hostCtx }) {
         {CATEGORY_DEMOS.map((c) => (
           <button key={c.key} onClick={() => hostCtx.setCategory(c.key)}
             className={`page-card px-4 py-3 text-sm font-medium flex items-center gap-2 justify-center ${active === c.key ? 'ring-2 ring-primary' : ''}`}>
-            <span>{c.icon}</span>{c.label}
+            {c.label}
           </button>
         ))}
       </div>
