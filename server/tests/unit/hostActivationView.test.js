@@ -3,16 +3,23 @@
  * count only money above 0 as paid, and treat a free live service as a live service. The view
  * is SQL, so these are text guards; its behaviour was checked against made-up hosts by hand.
  */
+jest.mock('../../config/supabase', () => ({ supabaseAdmin: {} })); // planService loads it
 const fs = require('fs');
 const path = require('path');
 const { isDemoRow } = require('../../lib/demoPayment');
+const { isCompedSlug } = require('../../services/planService');
 
 const DIR = path.join(__dirname, '../../migrations');
-const isViewFile = (f) => /CREATE\s+(OR\s+REPLACE\s+)?VIEW\s+(public\.)?host_activation\s/i.test(fs.readFileSync(path.join(DIR, f), 'utf8'));
 const minor = (f) => Number((f.match(/^v3\.(\d+)_/) || [])[1] || 0);
-// The newest definition wins, so a later rewrite of the view has to keep these rules too.
-const latest = fs.readdirSync(DIR).filter((f) => f.endsWith('.sql') && isViewFile(f)).sort((a, b) => minor(a) - minor(b)).pop();
-const sql = fs.readFileSync(path.join(DIR, latest), 'utf8').replace(/--[^\r\n]*/g, '').replace(/\s+/g, ' ');
+// The newest definition of each view wins, so a later rewrite has to keep these rules too.
+const newest = (view) => {
+  const defines = new RegExp(`CREATE\\s+(OR\\s+REPLACE\\s+)?VIEW\\s+(public\\.)?${view}\\s`, 'i');
+  const file = fs.readdirSync(DIR).filter((f) => f.endsWith('.sql') && defines.test(fs.readFileSync(path.join(DIR, f), 'utf8')))
+    .sort((a, b) => minor(a) - minor(b)).pop();
+  return fs.readFileSync(path.join(DIR, file), 'utf8').replace(/--[^\r\n]*/g, '').replace(/\s+/g, ' ');
+};
+const sql = newest('host_activation');
+const funnelSql = newest('host_activation_funnel');
 
 test('leaves out the same demo rows as lib/demoPayment.js', () => {
   const [, payment] = sql.match(/starts_with\(coalesce\(b\.razorpay_payment_id, ''\), '([^']+)'\)/);
@@ -32,9 +39,15 @@ test('paid means more than 0 rupees', () => {
 
 test('listed and shared need a live service, not a priced one', () => {
   expect(sql).toMatch(/WHEN hb\.live_services > 0 THEN '3_listed'/);
-  expect(sql).toMatch(/FILTER \(WHERE h\.live_services > 0\) AS listed/);
+  expect(funnelSql).toMatch(/FILTER \(WHERE h\.live_services > 0\) AS listed/);
 });
 
 test('stays closed to the browser', () => {
   expect(sql).toMatch(/REVOKE ALL ON public\.host_activation, public\.host_activation_funnel FROM anon, authenticated;/);
+});
+
+test('our own team (the Supreme plan) is internal, and the test-account rule stays separate', () => {
+  const [, plan] = sql.match(/\(hb\.is_test_account OR lower\(coalesce\(hb\.plan, ''\)\) = '([^']+)'\) AS is_internal/) || [];
+  expect(isCompedSlug(plan)).toBe(true);
+  expect(sql).toMatch(/hb\.live_services, hb\.is_test_account FROM hb/);
 });
