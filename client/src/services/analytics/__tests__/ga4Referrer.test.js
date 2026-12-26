@@ -21,14 +21,16 @@ const received = () => {
 const referrers = () => received().map((e) => [e.name, e.page_referrer]);
 
 let bus;
+// Both calls AnalyticsBridge makes per page. GA4 must hear only the first.
+const view = (path) => { bus.analytics.page({ path }); bus.analytics.track(bus.EVENTS.PAGE_VIEWED, { path }); };
 const land = async (path, referrer, { consent = true } = {}) => {
   vi.spyOn(document, 'referrer', 'get').mockReturnValue(referrer);
   go(path);
   if (consent) localStorage.setItem('mt_cookie_consent', '{"analytics":true,"marketing":false}');
   bus = await import('../index');
-  bus.analytics.page({ path });
+  view(path);
 };
-const visit = (path) => { go(path); bus.analytics.page({ path }); };
+const visit = (path) => { go(path); view(path); };
 
 beforeEach(() => {
   vi.resetModules();

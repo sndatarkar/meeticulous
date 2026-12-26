@@ -102,6 +102,11 @@ export default {
   },
   snapshot: currentPage,
   syncTeam,
-  track(event, props, at) { send(event, props, at); },
+  track(event, props, at) {
+    // page() has already sent this page as page_view, GA4's only page count. Other tools
+    // keep page_viewed; here it would only be the same page a second time.
+    if (event === 'page_viewed') return;
+    send(event, props, at);
+  },
   page(props, at) { send('page_view', props, at); },
 };

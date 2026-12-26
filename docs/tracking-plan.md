@@ -24,7 +24,7 @@ the person on login (`identify` in `client/src/context/AuthContext.jsx`).
 | Server | `server/utils/trackServer.js` | Money + acquisition (`booking_paid`, `subscription_purchased`, `user_registered`, `host_first_booking`, …). Fans to PostHog, GA4 MP, Meta CAPI. **Owns** these in PostHog. |
 | API interceptor | `client/src/services/analytics/apiActions.js` | Every logged-in **write**: a named event for funnel actions, `app_action` for the rest, `app_action_failed` on 4xx/5xx. Redesign-proof: keyed to API routes, not buttons. |
 | Page components | `analytics.track(EVENTS.X)` | Intent that never reaches the API (views, CTA clicks, shares). |
-| Router | `AnalyticsBridge.jsx` | `$pageview` + `page_viewed` on every route. |
+| Router | `AnalyticsBridge.jsx` | `$pageview` + `page_viewed` on every route. GA4 gets one event per page, `page_view`; it is not sent `page_viewed`. |
 
 Event names live in **one file**: `client/src/services/analytics/events.js`
 (snake_case, `object_action`). Unknown names warn in dev.
