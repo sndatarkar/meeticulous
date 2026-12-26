@@ -4,6 +4,7 @@
 // then hard caps, same shape as seoScore. Evidence levels per docs/seo-scoring-framework.md.
 const { geoWeights, profileFor } = require('./weights');
 const { HOST_DATA_TYPES } = require('../pageClassify');
+const { answerCoverage } = require('./answerCoverage');
 
 // Only these pages can show guest reviews.
 const REVIEWED_TYPES = new Set(['host', 'service', 'product']);
@@ -48,14 +49,7 @@ const DIMS = [
   },
   {
     key: 'answer_coverage', label: 'Answer coverage', evidence: 'industry',
-    fn: (s) => {
-      if (s.intentCoverage != null) {
-        const fix = s.intentCoverage < 0.7 ? 'Add sections that directly answer the queries this page ranks for.' : null;
-        return { score: s.intentCoverage, reason: `Directly addresses ${Math.round(s.intentCoverage * 100)}% of its top ranking queries.`, fix };
-      }
-      const sc = s.headingCount >= 3 && s.wordCount >= 150 ? 0.6 : 0.35;
-      return { score: sc, reason: 'No query data yet — judged on structure only.', fix: 'Structure the page around the questions a reader/AI would ask.' };
-    },
+    fn: answerCoverage,
   },
   {
     key: 'structure', label: 'Structure & extractable blocks', evidence: 'industry',
