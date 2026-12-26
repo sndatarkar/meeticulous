@@ -23,7 +23,7 @@ const CARD = `rounded-2xl ${BORDER}`;
 /* The tail of a speech bubble; `right` flips it to the other speaker. */
 function Tail({ color, right = false }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 28 18" className={`absolute top-full -mt-px h-[18px] w-7 ${right ? 'right-8 -scale-x-100' : 'left-8'}`} fill={color}>
+    <svg aria-hidden="true" viewBox="0 0 28 18" className={`absolute top-full -mt-px h-[13px] w-5 ${right ? 'right-6 -scale-x-100' : 'left-6'}`} fill={color}>
       <path d="M0 0h26C24 9 15 16 3 18 7 12 6 5 0 0Z" />
     </svg>
   );
@@ -73,7 +73,7 @@ export function QuietRoomMock({ mock }) {
                 <span className="block text-[12px] text-black/65">{s.meta}</span>
               </span>
               <span className="text-[14px] font-extrabold">{s.price}</span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-full border-2" style={active === i ? { background: CTA, borderColor: CTA, color: '#fff' } : { borderColor: LINE }}>{active === i && <Check size={12} />}</span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full border-2" style={active === i ? { background: CTA, borderColor: CTA, color: 'var(--mt-white)' } : { borderColor: LINE }}>{active === i && <Check size={12} />}</span>
             </button>
           ))}
         </div>
@@ -82,7 +82,7 @@ export function QuietRoomMock({ mock }) {
             <button
               key={s.t} type="button" disabled={!s.open} onClick={() => setTime(s.t)} aria-pressed={time === s.t}
               className={`rounded-full border-2 py-1.5 text-[12.5px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
-              style={!s.open ? { borderColor: 'transparent', background: 'rgba(0,0,0,0.05)', color: 'rgba(0,0,0,0.55)' } : time === s.t ? { background: INK, borderColor: INK, color: '#fff' } : { borderColor: LINE }}
+              style={!s.open ? { borderColor: 'transparent', background: 'color-mix(in srgb, var(--v2-ink) 5%, transparent)', color: 'var(--page-muted)' } : time === s.t ? { background: INK, borderColor: INK, color: 'var(--mt-white)' } : { borderColor: LINE }}
             >
               {s.t}
             </button>
@@ -100,39 +100,39 @@ export function QuietRoomMock({ mock }) {
 /* A lit table lamp with the figure on its shade. */
 function Lamp({ children }) {
   return (
-    <div className="relative mx-auto h-[176px] w-[190px]">
+    <div className="relative mx-auto h-[112px] w-[121px]">
       <svg aria-hidden="true" viewBox="0 0 190 176" className="absolute inset-0 h-full w-full" fill="none">
         <ellipse cx="95" cy="70" rx="94" ry="68" fill="color-mix(in srgb, var(--v2-accent) 20%, transparent)" />
         <path d="M95 112v46M66 166q29-18 58 0Z" stroke={ACCENT} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill={ACCENT} />
-        <path d="M52 26q43-10 86 0l28 82q-71 14-142 0Z" fill="#fff" stroke={ACCENT} strokeWidth="4" strokeLinejoin="round" />
+        <path d="M52 26q43-10 86 0l28 82q-71 14-142 0Z" fill="var(--mt-white)" stroke={ACCENT} strokeWidth="4" strokeLinejoin="round" />
       </svg>
-      <span className="absolute inset-x-0 top-[26px] flex h-[88px] items-center justify-center font-heading text-[28px] font-extrabold" style={{ color: INK }}>{children}</span>
+      <span className="absolute inset-x-0 top-[16px] flex h-[56px] items-center justify-center font-heading text-[19px] font-extrabold" style={{ color: INK }}>{children}</span>
     </div>
   );
 }
 
 /* Bookmark ribbon hanging into an appointment card. */
 function Ribbon() {
-  return <svg aria-hidden="true" viewBox="0 0 26 46" className="pointer-events-none absolute left-1/2 top-0 h-[46px] w-[26px] -translate-x-1/2" fill={CTA}><path d="M0 0h26v46L13 36 0 46Z" /></svg>;
+  return <svg aria-hidden="true" viewBox="0 0 26 46" className="pointer-events-none absolute left-1/2 top-0 h-[32px] w-[18px] -translate-x-1/2" fill={CTA}><path d="M0 0h26v46L13 36 0 46Z" /></svg>;
 }
 
 /* Everyone talking at once, or two people taking turns. */
 function Talk({ clear }) {
-  const grey = 'rgba(0,0,0,0.1)';
+  const grey = 'color-mix(in srgb, var(--v2-ink) 10%, transparent)';
   return (
-    <svg aria-hidden="true" viewBox="0 0 300 96" className="h-24 w-full max-w-[300px]" fill="none">
+    <svg aria-hidden="true" viewBox="0 0 300 96" className="h-12 w-[150px] flex-shrink-0" fill="none">
       {clear ? (
         <>
           <path d="M14 6h128a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H34L18 60l2-10h-6A12 12 0 0 1 2 38V18A12 12 0 0 1 14 6Z" fill={SOFT} />
           <path d="M22 22h104M22 34h68" stroke={INK} strokeWidth="4" strokeLinecap="round" />
           <path d="M178 40h108a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-6l2 10-16-10h-88a12 12 0 0 1-12-12V52a12 12 0 0 1 12-12Z" fill={CTA} />
-          <path d="M206 61l8 8 15-16" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M242 61h34" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+          <path d="M206 61l8 8 15-16" stroke="var(--mt-white)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M242 61h34" stroke="var(--mt-white)" strokeWidth="4" strokeLinecap="round" />
         </>
       ) : [[4, 8, 96], [62, 26, 104], [132, 4, 92], [28, 52, 88], [106, 50, 110], [196, 34, 98]].map(([x, y, w]) => (
         <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
-          <rect width={w} height="36" rx="12" fill={grey} stroke="rgba(0,0,0,0.3)" strokeWidth="2" />
-          <path d={`M14 14h${w - 32}M14 23h${w - 54}`} stroke="rgba(0,0,0,0.34)" strokeWidth="3" strokeLinecap="round" />
+          <rect width={w} height="36" rx="12" fill={grey} stroke="color-mix(in srgb, var(--v2-ink) 30%, transparent)" strokeWidth="2" />
+          <path d={`M14 14h${w - 32}M14 23h${w - 54}`} stroke="color-mix(in srgb, var(--v2-ink) 34%, transparent)" strokeWidth="3" strokeLinecap="round" />
         </g>
       ))}
     </svg>
@@ -144,19 +144,19 @@ export default function TherapistSections({ data, wrap, Counter, routeStart }) {
   return (
     <>
       {/* ════════ SERVICES — speech bubbles ════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-12 sm:px-8 lg:py-16">
         <div className={`mx-auto ${wrap}`}>
           <SectionHead title={whatYouGet.title} accent={whatYouGet.accent} lead={whatYouGet.lead} />
-          <div className="mt-12 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid auto-rows-fr grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 lg:grid-cols-4">
             {whatYouGet.items.map((it, i) => {
               const Icon = SERVICE_ICONS[i % SERVICE_ICONS.length];
               const tone = i % 2 ? SOFT : WASH;
               return (
                 <Reveal key={it.title} delay={(i % 4) * 0.05} className="h-full">
-                  <ServiceLink to={routeStart} title={it.title} className="relative block h-full rounded-2xl p-6 transition-[filter] duration-200 hover:brightness-[0.97]" style={{ background: tone }}>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white" style={{ color: CTA }}><Icon size={20} aria-hidden="true" /></span>
-                    <h3 className="font-heading text-[16px] font-bold leading-snug" style={{ margin: '16px 0 0' }}>{it.title}</h3>
-                    <p className="mt-2 text-[13.5px] leading-relaxed text-black/65">{it.desc}</p>
+                  <ServiceLink to={routeStart} title={it.title} className="relative block h-full rounded-2xl p-4 transition-[filter] duration-200 hover:brightness-[0.97]" style={{ background: tone }}>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white" style={{ color: CTA }}><Icon size={17} aria-hidden="true" /></span>
+                    <h3 className="font-heading text-[15px] font-bold leading-snug" style={{ margin: '10px 0 0' }}>{it.title}</h3>
+                    <p className="mt-1 text-[13px] leading-relaxed text-black/65">{it.desc}</p>
                     <Tail color={tone} right={i % 2 === 1} />
                   </ServiceLink>
                 </Reveal>
@@ -168,22 +168,22 @@ export default function TherapistSections({ data, wrap, Counter, routeStart }) {
       </section>
 
       {/* ════════ STEPS — a short conversation ════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: WASH }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: WASH }}>
         <div className={`mx-auto ${wrap}`}>
           <SectionHead title={flow.title} center />
-          <ol className="mx-auto mt-12 max-w-3xl space-y-10" style={{ listStyle: 'none', marginBottom: 0, padding: 0 }}>
+          <ol className="mx-auto mt-8 max-w-2xl space-y-6" style={{ listStyle: 'none', marginBottom: 0, padding: 0 }}>
             {flow.steps.map((st, i) => {
               const Icon = STEP_ICONS[i % STEP_ICONS.length];
               const right = i % 2 === 1;
               return (
                 <Reveal as="li" key={st.title} delay={i * 0.07} className={`flex ${right ? 'justify-end' : ''}`}>
-                  <div className="relative flex w-[92%] items-start gap-4 rounded-2xl p-6 sm:w-[72%]" style={right ? { background: CTA, color: '#fff' } : { background: '#fff', color: INK }}>
-                    <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full" style={right ? { background: '#fff', color: CTA } : { background: SOFT, color: INK }}><Icon size={22} aria-hidden="true" /></span>
+                  <div className="relative flex w-[92%] items-start gap-3 rounded-2xl p-4 sm:w-[74%]" style={right ? { background: CTA, color: 'var(--mt-white)' } : { background: 'var(--mt-white)', color: INK }}>
+                    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full" style={right ? { background: 'var(--mt-white)', color: CTA } : { background: SOFT, color: INK }}><Icon size={17} aria-hidden="true" /></span>
                     <div>
-                      <h3 className="font-heading text-[18px] font-bold leading-snug" style={{ margin: 0 }}>{st.title}</h3>
-                      <p className={`mt-1.5 text-[14.5px] leading-relaxed ${right ? 'text-white/90' : 'text-black/65'}`}>{st.desc}</p>
+                      <h3 className="font-heading text-[16px] font-bold leading-snug" style={{ margin: 0 }}>{st.title}</h3>
+                      <p className={`mt-1 text-[13.5px] leading-relaxed ${right ? 'text-white/90' : 'text-black/65'}`}>{st.desc}</p>
                     </div>
-                    <Tail color={right ? CTA : '#fff'} right={right} />
+                    <Tail color={right ? CTA : 'var(--mt-white)'} right={right} />
                   </div>
                 </Reveal>
               );
@@ -193,40 +193,40 @@ export default function TherapistSections({ data, wrap, Counter, routeStart }) {
       </section>
 
       {/* ════════ INTEGRATIONS ════════ */}
-      <V2Integrations wrap={wrap} cardClass={`${CARD} rounded-bl-sm`} lift={false} />
+      <V2Integrations wrap={wrap} cardClass={`${CARD} rounded-bl-sm`} lift={false} tight />
 
       {/* ════════ REAL IMPACT — lit lamps ════════ */}
-      <section className="px-5 py-16 sm:px-8 lg:py-20" style={{ background: 'var(--v2-dark)' }}>
-        <div className={`mx-auto grid ${wrap} grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6`}>
+      <section className="px-5 py-10 sm:px-8 lg:py-12" style={{ background: 'var(--v2-dark)' }}>
+        <div className={`mx-auto grid ${wrap} grid-cols-2 gap-x-4 gap-y-7 lg:grid-cols-4`}>
           {stats.map((s) => (
             <Reveal key={s.label} className="text-center">
               <Lamp><Counter to={s.to} prefix={s.prefix || ''} suffix={s.suffix || ''} /></Lamp>
-              <p className="mx-auto mt-4 max-w-[15rem] text-[13.5px] leading-snug text-white/80">{s.label}</p>
+              <p className="mx-auto mt-2.5 max-w-[15rem] text-[13px] leading-snug text-white/80">{s.label}</p>
             </Reveal>
           ))}
         </div>
       </section>
 
       {/* ════════ TESTIMONIALS — armchairs ════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-12 sm:px-8 lg:py-16">
         <div className={`mx-auto ${wrap}`}>
           <SectionHead title="Less admin," accent="more listening." lead="What hosts across professions say." center />
-          <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-3">
+          <div className="mt-8 grid gap-x-7 gap-y-7 md:grid-cols-3">
             {testimonials.map((t, i) => {
               const tone = i % 2 ? INK : CTA;
               return (
                 <Reveal key={t.name} delay={i * 0.06} className="h-full pb-4">
-                  <figure className="relative flex h-full flex-col rounded-3xl px-9 pt-9" style={{ margin: 0, background: SOFT }}>
-                    <blockquote className="flex-1 pb-7 text-center text-[15.5px] font-medium leading-relaxed" style={{ margin: 0, color: INK }}>“{t.quote}”</blockquote>
-                    <figcaption className="mb-5 rounded-lg bg-white px-3 py-5 text-center">
+                  <figure className="relative flex h-full flex-col rounded-3xl px-7 pt-5" style={{ margin: 0, background: SOFT }}>
+                    <blockquote className="flex-1 pb-4 text-center text-[14px] font-medium leading-relaxed" style={{ margin: 0, color: INK }}>“{t.quote}”</blockquote>
+                    <figcaption className="mb-3.5 rounded-lg bg-white px-3 py-2.5 text-center">
                       <div className="text-[14px] font-bold" style={{ color: INK }}>{t.name}</div>
                       <div className="text-[12.5px] text-black/60">{t.role}</div>
                     </figcaption>
                     {/* arms and feet */}
-                    <span aria-hidden="true" className="absolute -left-2 bottom-0 h-32 w-8 rounded-full" style={{ background: tone }} />
-                    <span aria-hidden="true" className="absolute -right-2 bottom-0 h-32 w-8 rounded-full" style={{ background: tone }} />
-                    <span aria-hidden="true" className="absolute -bottom-3 left-3 h-5 w-2.5 rounded-full" style={{ background: tone }} />
-                    <span aria-hidden="true" className="absolute -bottom-3 right-3 h-5 w-2.5 rounded-full" style={{ background: tone }} />
+                    <span aria-hidden="true" className="absolute -left-2 bottom-0 h-20 w-6 rounded-full" style={{ background: tone }} />
+                    <span aria-hidden="true" className="absolute -right-2 bottom-0 h-20 w-6 rounded-full" style={{ background: tone }} />
+                    <span aria-hidden="true" className="absolute -bottom-2 left-2.5 h-4 w-2 rounded-full" style={{ background: tone }} />
+                    <span aria-hidden="true" className="absolute -bottom-2 right-2.5 h-4 w-2 rounded-full" style={{ background: tone }} />
                   </figure>
                 </Reveal>
               );
@@ -236,17 +236,19 @@ export default function TherapistSections({ data, wrap, Counter, routeStart }) {
       </section>
 
       {/* ════════ WITH / WITHOUT — crowded bubbles, one clear exchange ════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: WASH }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: WASH }}>
         <div className={`mx-auto ${wrap}`}>
           <SectionHead title={beforeAfter.title} accent={beforeAfter.accent} lead={beforeAfter.lead} />
-          <div className="mt-12 grid gap-5 md:grid-cols-2">
+          <div className="mx-auto mt-8 grid gap-4 md:grid-cols-2">
             {[{ title: 'Without a booking link', list: beforeAfter.before, clear: false }, { title: 'With Meeticulous', list: beforeAfter.after, clear: true }].map((side, i) => (
-              <Reveal key={side.title} delay={i * 0.08} className="h-full rounded-3xl border-2 bg-white p-7 sm:p-8" style={{ borderColor: side.clear ? CTA : LINE }}>
-                <Talk clear={side.clear} />
-                <h3 className="font-heading text-[19px] font-bold" style={{ margin: '20px 0 0', color: side.clear ? INK : 'rgba(0,0,0,0.65)' }}>{side.title}</h3>
-                <ul className="mt-5 space-y-3.5" style={{ listStyle: 'none', marginBottom: 0, paddingLeft: 0 }}>
+              <Reveal key={side.title} delay={i * 0.08} className="h-full rounded-3xl border-2 bg-white p-5 sm:p-6" style={{ borderColor: side.clear ? CTA : LINE }}>
+                <div className="flex items-center gap-4">
+                  <Talk clear={side.clear} />
+                  <h3 className="font-heading text-[18px] font-bold leading-snug" style={{ margin: 0, color: side.clear ? INK : 'var(--page-muted)' }}>{side.title}</h3>
+                </div>
+                <ul className="mt-4 space-y-2" style={{ listStyle: 'none', marginBottom: 0, paddingLeft: 0 }}>
                   {side.list.map((x) => (
-                    <li key={x} className={`flex items-start gap-3 text-[14.5px] leading-relaxed ${side.clear ? 'text-black/80' : 'text-black/60'}`}>
+                    <li key={x} className={`flex items-start gap-3 text-[14px] leading-relaxed ${side.clear ? 'text-black/80' : 'text-black/60'}`}>
                       {side.clear ? <Check size={17} aria-hidden="true" className="mt-0.5 flex-shrink-0" style={{ color: CTA }} /> : <X size={17} aria-hidden="true" className="mt-0.5 flex-shrink-0" />}
                       {x}
                     </li>
@@ -260,12 +262,12 @@ export default function TherapistSections({ data, wrap, Counter, routeStart }) {
 
       <SkinTail
         data={data} wrap={wrap} routeStart={routeStart} idPrefix="th" cardClass={CARD}
-        PricingDecor={Ribbon} pricingClass={`${CARD} pt-16`} faqClass="space-y-4"
+        PricingDecor={Ribbon} pricingClass={`${CARD} pt-11`} faqClass="space-y-2" tight
         renderFaq={(f, open, toggle, id) => (
           <>
             <h3 style={{ margin: 0 }}>
-              <button type="button" onClick={toggle} aria-expanded={open} aria-controls={id} className="flex w-full items-center gap-4 rounded-2xl rounded-bl-sm px-5 py-4 text-left transition-colors duration-200 sm:px-6" style={{ background: open ? SOFT : WASH }}>
-                <span className="flex-1 font-heading text-[15.5px] font-bold" style={{ color: INK }}>{f.q}</span>
+              <button type="button" onClick={toggle} aria-expanded={open} aria-controls={id} className="flex w-full items-center gap-4 rounded-2xl rounded-bl-sm px-5 py-3 text-left transition-colors duration-200" style={{ background: open ? SOFT : WASH }}>
+                <span className="flex-1 font-heading text-[15px] font-bold" style={{ color: INK }}>{f.q}</span>
                 <span aria-hidden="true" className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-white" style={{ color: CTA }}>{open ? <Minus size={15} /> : <Plus size={15} />}</span>
               </button>
             </h3>

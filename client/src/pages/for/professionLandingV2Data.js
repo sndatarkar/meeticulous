@@ -1890,7 +1890,7 @@ export const V2_LANDING = {
         { title: 'Weekly slots, easy to rebook', desc: 'Set your weekly hours and blocked dates once. Clients rebook their usual slot from your link.' },
         { title: 'Sessions paid upfront', desc: 'Clients pay by UPI, card or netbanking at booking. The booking confirms on payment.' },
         { title: 'Confidential by default', desc: 'Encrypted, access-controlled and never sold. Your client list and session history belong to you alone.' },
-        { title: 'Reminders, sent for you', desc: `Reminders go out 24 hours and 1 hour before each session on both plans. ${WHATSAPP_LINE}` },
+        { title: 'Reminders, sent for you', desc: 'Email and WhatsApp, before every session. On Starter, WhatsApp covers your first 14 days.' },
         { title: 'A Meet link for every session', desc: 'Online sessions get their own Google Meet link, sent with the confirmation and the reminder.' },
         { title: 'Private notes on Pro', desc: 'A client record keeps private notes and booking history, so you pick up where you left off.' },
         { title: 'Your calendar, protected', desc: 'Google Calendar busy times are blocked, so clients only see times you are free.' },
