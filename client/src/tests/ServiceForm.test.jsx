@@ -70,14 +70,20 @@ const completeService = {
 };
 
 test.each([
-  ['thumbnail_url', ''], ['long_description', '<p>&nbsp;<br></p>'],
-  ['included_items', []], ['excluded_items', ['  ']], ['faqs', []],
-])('blocks saving without %s', async (field, value) => {
+  ['title', ' ', 'svc-title', 'Title is required'], ['short_description', '', 'svc-summary', 'Short description is required'],
+  ['price', '', 'svc-price', 'Price is required'], ['price', 5, 'svc-price', /^Paid services must be at least/],
+  ['thumbnail_url', '', 'svc-thumbnail', 'Upload and save a thumbnail.'], ['long_description', '<p>&nbsp;<br></p>', 'svc-overview', 'Enter a service overview.'],
+  ['included_items', [], 'svc-included', "Add at least one item to What's Included."], ['excluded_items', ['  '], 'svc-excluded', 'Add at least one item to Not Included.'],
+  ['faqs', [], 'svc-faqs', /^Add at least one FAQ/],
+])('blocks saving without %s (%j) and says so under the field', async (field, value, id, text) => {
+  mockAuth.user = { plan: 'premium', fee_only_mode: false }; // a host who can charge
   const { svcUpdate } = await import('../services/api');
   render(<MemoryRouter><ServiceForm serviceId="abc" initialData={{ ...completeService, [field]: value }} /></MemoryRouter>);
   await screen.findByLabelText('Category');
   fireEvent.submit(document.getElementById('service-form'));
   expect(svcUpdate).not.toHaveBeenCalled();
+  expect(document.getElementById(`${id}-error`).textContent).toMatch(text);
+  expect(document.querySelectorAll('[id$="-error"]')).toHaveLength(1);
 });
 
 test('allows saving without Important Notes', async () => {

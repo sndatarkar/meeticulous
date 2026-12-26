@@ -19,7 +19,7 @@ import ProfileVisibility, { visibilityHint } from '../../components/dashboard/Pr
 import { fieldError } from '../../utils/apiError';
 import GuestReviewsSwitch from '../../components/dashboard/GuestReviewsSwitch';
 import UsernameField from '../../components/dashboard/UsernameField';
-import { Button, Select } from '../../components/dashboard/ui';
+import { Button, Select, FieldError, useFieldErrors } from '../../components/dashboard/ui';
 import { Panel } from '../../components/dashboard/ui/v2';
 import { cn } from '../../components/dashboard/ui/cn';
 import SwitchRow from '../../components/dashboard/ui/SwitchRow';
@@ -98,8 +98,9 @@ export default function AccountPane({ root = false }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
+  const fields = useFieldErrors(() => ({ 'acct-name': !form.name.trim() && 'Please add your name.' }));
   const save = async () => {
-    if (!form.name.trim()) { toast.error('Please add your name.'); return; }
+    if (fields.stop()) return;
     setSaving(true);
     const payload = Object.fromEntries(Object.keys(base).filter((k) => form[k] !== base[k]).map((k) => [k, form[k]]));
     try {
@@ -133,8 +134,9 @@ export default function AccountPane({ root = false }) {
         <div className="flex flex-col gap-4">
           <div>
             <Label htmlFor="acct-name">Name</Label>
-            <div className="mt-input"><input id="acct-name" type="text" autoComplete="name" autoCapitalize="words" maxLength={80}
+            <div className="mt-input"><input {...fields.mark('acct-name')} type="text" autoComplete="name" autoCapitalize="words" maxLength={80}
               value={form.name} onChange={(e) => set('name')(e.target.value)} /></div>
+            <FieldError id="acct-name" message={fields.error('acct-name')} />
           </div>
           <div>
             <Label htmlFor="acct-dob" hint="Only used to wish you on the day. Never shown to guests.">Birthday</Label>

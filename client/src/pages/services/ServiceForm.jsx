@@ -14,7 +14,7 @@ import { toastError } from '../../utils/toastError';
 import { TrendingUp } from 'lucide-react';
 import FeatureGate from '../../components/common/FeatureGate';
 import ThumbnailCropper from '../../components/common/ThumbnailCropper';
-import { PageHeader, Card, Button, Input, Select, Textarea, FieldStyle, cn } from '../../components/dashboard/ui';
+import { PageHeader, Card, Button, Input, Select, Textarea, FieldStyle, FieldError, FieldErrors, useFieldErrors, cn } from '../../components/dashboard/ui';
 import { BOLT_ENABLED } from '../../config/aiListing';
 import { useAuth } from '../../context/AuthContext';
 import { normalizePlan } from '../../utils/themeUtils';
@@ -133,9 +133,10 @@ const fieldLabel = "mb-1 block text-sm font-medium text-neutral-700";
 const SuggestSubcategoryModal = ({ primary, onClose }) => {
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
+  const fields = useFieldErrors(() => ({ 'svc-suggest': name.trim().length < 2 && 'Enter a subcategory name' }));
   const submit = async () => {
     const v = name.trim();
-    if (v.length < 2) return toast.error('Enter a subcategory name');
+    if (fields.stop()) return;
     setSaving(true);
     try {
       await hostSuggestServiceCategory({ primary_category: primary, name: v });
@@ -151,10 +152,11 @@ const SuggestSubcategoryModal = ({ primary, onClose }) => {
       <div className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
         <h3 className="text-base font-display font-extrabold text-maroon mb-1">Suggest a subcategory</h3>
         <p className="text-[12px] text-neutral-500 mb-3">An admin will review it before it goes live.</p>
-        <input autoFocus value={name} onChange={(e) => setName(e.target.value)}
+        <input {...fields.mark('svc-suggest')} aria-label="Subcategory name" autoFocus value={name} onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && submit()}
           placeholder="e.g. Wedding Photography"
           className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-maroon focus:outline-none" />
+        <FieldError id="svc-suggest" message={fields.error('svc-suggest')} />
         <div className="mt-4 flex justify-end gap-2">
           <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100">Cancel</button>
           <button onClick={submit} disabled={saving}
@@ -168,6 +170,13 @@ const SuggestSubcategoryModal = ({ primary, onClose }) => {
 };
 
 // ─── ServiceForm ─────────────────────────────────────────────────────────────
+
+// The server's field names → our fields' ids.
+const SERVER_FIELDS = {
+  title: 'svc-title', short_description: 'svc-summary', price: 'svc-price', service_type: 'svc-type', category: 'svc-category',
+  thumbnail_url: 'svc-thumbnail', long_description: 'svc-overview', included_items: 'svc-included', excluded_items: 'svc-excluded',
+  faqs: 'svc-faqs', important_note: 'svc-note', map_link: 'svc-map',
+};
 
 export default function ServiceForm({ initialData, serviceId }) {
   const navigate = useNavigate();
@@ -295,34 +304,35 @@ export default function ServiceForm({ initialData, serviceId }) {
 
   const effectiveDuration = form.duration === 0 ? parseInt(form.custom_duration) || '' : form.duration;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!form.title.trim()) { toast.error('Title is required'); return; }
-    if (!form.short_description.trim()) { toast.error('Short description is required'); return; }
+  const fields = useFieldErrors(() => {
     // "Price on request" services quote offline, so the price field is optional
     // and the minimum-price floor doesn't apply (they book as a no-payment enquiry).
-    if (!feeOnly && !form.price_on_request && !form.price && form.price !== 0) { toast.error('Price is required'); return; }
+    const priced = !feeOnly && !form.price_on_request;
+    const price = parseFloat(form.price) || 0;
     // Minimum paid-service price on non-Supreme plans (₹0 free is fine; Supreme exempt).
-    const priceNum = parseFloat(form.price) || 0;
-    if (!feeOnly && !form.price_on_request && normalizePlan(user?.plan) !== 'supreme' && priceNum > 0 && priceNum < MIN_SERVICE_PRICE) {
-      toast.error(`Paid services must be at least ₹${MIN_SERVICE_PRICE}. Set a higher price, or make it free (₹0).`);
-      return;
-    }
-    if (!form.service_type) return toast.error('Select a service type.');
-    if (svcCats.length && !svcCats.some(c => c.slug === form.category)) return toast.error('Select a category.');
-    if (!effectiveDuration || effectiveDuration < 5 || effectiveDuration > 480) return toast.error('Enter a duration of 5–480 minutes.');
-    if (showThumbnail && !form.thumbnail_url.trim()) return toast.error('Upload and save a thumbnail.');
-    if (showOverview && !/[^\s\u200B-\u200D\uFEFF]/u.test(overviewText(form.long_description))) return toast.error('Enter a service overview.');
-    if (showInclusions && !form.included_items.some(item => item?.trim())) return toast.error("Add at least one item to What's Included.");
-    if (showInclusions && !form.excluded_items.some(item => item?.trim())) return toast.error('Add at least one item to Not Included.');
-    if (showFaqs && (!form.faqs.length || form.faqs.some(f => !f.question?.trim() || !f.answer?.trim()))) {
-      return toast.error('Add at least one FAQ and complete every question and answer.');
-    }
+    const tooLow = normalizePlan(user?.plan) !== 'supreme' && price > 0 && price < MIN_SERVICE_PRICE;
+    return {
+      'svc-title': !form.title.trim() && 'Title is required',
+      'svc-summary': !form.short_description.trim() && 'Short description is required',
+      'svc-price': priced && (!form.price && form.price !== 0 ? 'Price is required'
+        : tooLow && `Paid services must be at least ₹${MIN_SERVICE_PRICE}. Set a higher price, or make it free (₹0).`),
+      'svc-type': !form.service_type && 'Select a service type.',
+      'svc-category': svcCats.length > 0 && !svcCats.some(c => c.slug === form.category) && 'Select a category.',
+      [form.duration === 0 ? 'svc-minutes' : 'svc-duration']: (!effectiveDuration || effectiveDuration < 5 || effectiveDuration > 480) && 'Enter a duration of 5–480 minutes.',
+      'svc-thumbnail': showThumbnail && !form.thumbnail_url.trim() && 'Upload and save a thumbnail.',
+      'svc-overview': showOverview && !/[^\s\u200B-\u200D\uFEFF]/u.test(overviewText(form.long_description)) && 'Enter a service overview.',
+      'svc-included': showInclusions && !form.included_items.some(item => item?.trim()) && "Add at least one item to What's Included.",
+      'svc-excluded': showInclusions && !form.excluded_items.some(item => item?.trim()) && 'Add at least one item to Not Included.',
+      'svc-faqs': showFaqs && (!form.faqs.length || form.faqs.some(f => !f.question?.trim() || !f.answer?.trim()))
+        && 'Add at least one FAQ and complete every question and answer.',
+      'svc-map': form.service_type === 'offline' && !mapLink.trim() && 'Add a venue map link — it’s required for in-person (offline) services.',
+    };
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (fields.stop(e.currentTarget)) return;
     const isOffline = form.service_type === 'offline';
-    if (isOffline && !mapLink.trim()) {
-      toast.error('Add a venue map link — it’s required for in-person (offline) services.');
-      return;
-    }
 
     setSaving(true);
     try {
@@ -369,6 +379,7 @@ export default function ServiceForm({ initialData, serviceId }) {
       // which field + why. (shared helper — see utils/apiError.js)
       // A plan limit gets the toast with the "See Pro" link (audit F16).
       if (err?.response?.data?.upgrade_required) toastError(err, 'Failed to save');
+      else if (fields.server(err, SERVER_FIELDS)) return; // said under the field
       else toast.error(fieldError(err, 'Failed to save'));
     } finally {
       setSaving(false);
@@ -379,7 +390,8 @@ export default function ServiceForm({ initialData, serviceId }) {
     <FieldStyle.Provider value={kept ? 'filled' : 'line'}>
     {/* Kept: filled inputs (FieldStyle) and the form's own field labels at the
         Kept label size, without editing each label. */}
-    <form id="service-form" onSubmit={handleSubmit}
+    <FieldErrors value={fields}>
+    <form id="service-form" onSubmit={handleSubmit} noValidate onInput={fields.onInput}
       className={cn(kept && 'pb-28 lg:pb-0 [&_label.text-sm]:text-[13.5px] [&_label.text-sm]:font-semibold [&_label.text-sm]:text-ink')}>
       {/* Page header */}
       {kept ? (
@@ -431,7 +443,7 @@ export default function ServiceForm({ initialData, serviceId }) {
             {/* Title */}
             <div>
               <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
-                <label className="block text-sm font-medium text-neutral-700">Service Title <span className="text-red-500">*</span></label>
+                <label htmlFor="svc-title" className="block text-sm font-medium text-neutral-700">Service Title <span className="text-red-500">*</span></label>
                 <div className="flex items-center gap-2">
                   <span className={cn('text-xs', titleLen > 55 ? 'text-red-500' : 'text-neutral-400')}>{titleLen}/60</span>
                   <button type="button" onClick={() => runBolt(false)}
@@ -445,7 +457,8 @@ export default function ServiceForm({ initialData, serviceId }) {
                   </button>
                 </div>
               </div>
-              <Input type="text" value={form.title} maxLength={60} required onChange={e => set('title', e.target.value)} placeholder="e.g. SEO Consultancy by Shubham Datarkar" />
+              <Input id="svc-title" type="text" value={form.title} maxLength={60} required onChange={e => set('title', e.target.value)} placeholder="e.g. SEO Consultancy by Shubham Datarkar" />
+              <FieldError id="svc-title" />
               {aiError && <p className="mt-1 text-xs text-red-500">{aiError}{aiUpgrade && <> <Link to="/dashboard/upgrade?src=limit" className="font-semibold text-maroon underline">See Pro</Link></>}</p>}
               {aiFields.size > 0 && !aiError && !aiLoading && (
                 <p className="mt-1 text-xs text-maroon">
@@ -467,10 +480,11 @@ export default function ServiceForm({ initialData, serviceId }) {
             {/* Short description */}
             <div>
               <div className="mb-1 flex justify-between">
-                <label className="block text-sm font-medium text-neutral-700">Short Description <span className="text-red-500">*</span></label>
+                <label htmlFor="svc-summary" className="block text-sm font-medium text-neutral-700">Short Description <span className="text-red-500">*</span></label>
                 <span className={cn('text-xs', shortLen > 150 ? 'text-red-500' : 'text-neutral-400')}>{shortLen}/160</span>
               </div>
-              <Textarea rows={3} value={form.short_description} maxLength={160} required onChange={e => set('short_description', e.target.value)} placeholder="Used for service cards, search results and meta description" />
+              <Textarea id="svc-summary" rows={3} value={form.short_description} maxLength={160} required onChange={e => set('short_description', e.target.value)} placeholder="Used for service cards, search results and meta description" />
+              <FieldError id="svc-summary" />
             </div>
 
             {/* Service Type + Category — compact side-by-side dropdowns.
@@ -480,10 +494,11 @@ export default function ServiceForm({ initialData, serviceId }) {
               <FeatureGate flag="service_offline_type">
                 <div className="flex-1">
                   <label className={fieldLabel}>Service Type <span className="text-red-500">*</span></label>
-                  <Select value={form.service_type} onChange={e => set('service_type', e.target.value)}>
+                  <Select id="svc-type" value={form.service_type} onChange={e => set('service_type', e.target.value)}>
                     <option value="online">🌐 Online</option>
                     <option value="offline">📍 Offline</option>
                   </Select>
+                  <FieldError id="svc-type" />
                   {form.service_type === 'online' && (
                     <p className="mt-1 text-[12px] text-neutral-400">Meets over a video/phone link you share.</p>
                   )}
@@ -493,9 +508,10 @@ export default function ServiceForm({ initialData, serviceId }) {
               {svcCats.length > 0 && (
                 <div className="flex-1">
                   <label className={fieldLabel}>Category <span className="text-red-500">*</span></label>
-                  <Select aria-label="Category" value={form.category} onChange={e => set('category', e.target.value)}>
+                  <Select id="svc-category" aria-label="Category" value={form.category} onChange={e => set('category', e.target.value)}>
                     {svcCats.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
                   </Select>
+                  <FieldError id="svc-category" />
                   {allowSuggest && (
                     <button type="button" onClick={() => setSuggestOpen(true)}
                       className="mt-1.5 text-[12px] font-medium text-maroon hover:underline">
@@ -513,7 +529,7 @@ export default function ServiceForm({ initialData, serviceId }) {
               <div className="rounded-xl bg-maroon/[0.04] p-4">
                 <div className="mb-1.5 flex items-center gap-1.5">
                   <MapPin className="h-4 w-4 text-maroon" />
-                  <label className="text-sm font-semibold text-neutral-800">Venue map link <span className="text-red-500">*</span></label>
+                  <label htmlFor="svc-map" className="text-sm font-semibold text-neutral-800">Venue map link <span className="text-red-500">*</span></label>
                 </div>
                 <p className="mb-2.5 text-[12px] leading-relaxed text-neutral-500">
                   In-person bookings show guests where to go — this link appears in their
@@ -521,6 +537,7 @@ export default function ServiceForm({ initialData, serviceId }) {
                   link to your venue. Saved to your profile and reused by all your offline services.
                 </p>
                 <Input
+                  id="svc-map"
                   type="url"
                   inputMode="url"
                   className="!border !border-neutral-200 !bg-white"
@@ -528,7 +545,8 @@ export default function ServiceForm({ initialData, serviceId }) {
                   onChange={e => setMapLink(e.target.value)}
                   placeholder="https://maps.app.goo.gl/…"
                 />
-                {!mapLink.trim() && (
+                <FieldError id="svc-map" />
+                {!mapLink.trim() && !fields.error('svc-map') && (
                   <div className="mt-2 flex items-start gap-1.5 text-[12px] font-medium text-maroon">
                     <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
                     <span>
@@ -543,7 +561,7 @@ export default function ServiceForm({ initialData, serviceId }) {
 
             {/* Price */}
             <div>
-              <label className={fieldLabel}>Price{!feeOnly && !form.price_on_request && <span className="text-red-500"> *</span>}</label>
+              <label htmlFor="svc-price" className={fieldLabel}>Price{!feeOnly && !form.price_on_request && <span className="text-red-500"> *</span>}</label>
               {feeOnly ? (
                 <div className="rounded-xl border-2 border-neutral-100 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-500">
                   Paid pricing is currently unavailable. Your service is listed as{' '}
@@ -553,9 +571,10 @@ export default function ServiceForm({ initialData, serviceId }) {
               ) : (
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 font-medium text-neutral-500">₹</span>
-                  <Input type="number" min={0} step={1} required={!form.price_on_request} disabled={form.price_on_request} value={form.price} onChange={e => set('price', e.target.value)} placeholder="1999" className="pl-7" />
+                  <Input id="svc-price" type="number" min={0} step={1} required={!form.price_on_request} disabled={form.price_on_request} value={form.price} onChange={e => set('price', e.target.value)} placeholder="1999" className="pl-7" />
                 </div>
               )}
+              <FieldError id="svc-price" />
               {/* Price on request — hide the fee publicly; guests book a no-payment
                   enquiry and the host quotes offline. For professionals who can't
                   advertise fees (e.g. Chartered Accountants under ICAI rules). */}
@@ -585,12 +604,14 @@ export default function ServiceForm({ initialData, serviceId }) {
             {/* Duration */}
             <div>
               <label className={fieldLabel}>Duration <span className="text-red-500">*</span></label>
-              <Select value={form.duration} onChange={e => set('duration', parseInt(e.target.value))}>
+              <Select id="svc-duration" value={form.duration} onChange={e => set('duration', parseInt(e.target.value))}>
                 {DURATIONS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
               </Select>
+              <FieldError id="svc-duration" />
               {form.duration === 0 && (
-                <Input type="number" required min={5} max={480} value={form.custom_duration} onChange={e => set('custom_duration', e.target.value)} placeholder="Enter minutes e.g. 75" className="mt-2" />
+                <Input id="svc-minutes" aria-label="Duration in minutes" type="number" required min={5} max={480} value={form.custom_duration} onChange={e => set('custom_duration', e.target.value)} placeholder="Enter minutes e.g. 75" className="mt-2" />
               )}
+              <FieldError id="svc-minutes" />
             </div>
 
             {/* Grace Period */}
@@ -618,12 +639,15 @@ export default function ServiceForm({ initialData, serviceId }) {
 
             {/* Thumbnail */}
             <FeatureGate flag="service_thumbnail">
+              <div id="svc-thumbnail">
               <ThumbnailCropper
                 value={form.thumbnail_url}
                 onChange={url => set('thumbnail_url', url)}
                 folder="services"
                 label={<label className={fieldLabel}>Thumbnail <span className="text-red-500">*</span></label>}
               />
+                <FieldError id="svc-thumbnail" />
+              </div>
             </FeatureGate>
           </div>
         </div>
@@ -638,7 +662,8 @@ export default function ServiceForm({ initialData, serviceId }) {
             <Box className="p-6">
               <h2 className={cn('mb-1', h2)}>Overview <span className="text-red-500">*</span></h2>
               <p className="mb-4 text-xs text-neutral-400">Shown on the Overview tab of your public service page</p>
-              <RichEditor value={form.long_description} onChange={v => set('long_description', v)}/>
+              <RichEditor id="svc-overview" value={form.long_description} onChange={v => set('long_description', v)}/>
+              <FieldError id="svc-overview" />
               {/* Parity with the server cap (serviceWriteRules long_description = 20000);
                   the editor is HTML so this counts markup too. Server still enforces. */}
               <div className={`mt-2 text-right text-xs ${(form.long_description?.length || 0) > 20000 ? 'text-red-500' : 'text-neutral-400'}`}>
@@ -652,7 +677,10 @@ export default function ServiceForm({ initialData, serviceId }) {
             <Box className="p-6">
               <h2 className={cn('mb-1', h2)}>FAQs <span className="text-red-500">*</span></h2>
               <p className="mb-4 text-xs text-neutral-400">Add at least one question and answer.</p>
-              <FAQBuilder value={form.faqs} onChange={v => set('faqs', v)}/>
+              <div id="svc-faqs">
+                <FAQBuilder value={form.faqs} onChange={v => set('faqs', v)}/>
+                <FieldError id="svc-faqs" />
+              </div>
             </Box>
           </FeatureGate>
         </div>
@@ -663,7 +691,8 @@ export default function ServiceForm({ initialData, serviceId }) {
             <Box className="p-6">
               <h2 className={cn('mb-1', h2)}>What's Included <span className="text-red-500">*</span></h2>
               <p className="mb-3 text-xs text-neutral-400">Press Enter or comma after each item</p>
-              <TagInput value={form.included_items} onChange={v => set('included_items', v)} placeholder="Type and press Enter…" color="green"/>
+              <TagInput id="svc-included" value={form.included_items} onChange={v => set('included_items', v)} placeholder="Type and press Enter…" color="green"/>
+              <FieldError id="svc-included" />
             </Box>
           </FeatureGate>
 
@@ -671,7 +700,8 @@ export default function ServiceForm({ initialData, serviceId }) {
             <Box className="p-6">
               <h2 className={cn('mb-1', h2)}>Not Included <span className="text-red-500">*</span></h2>
               <p className="mb-3 text-xs text-neutral-400">Press Enter or comma after each item</p>
-              <TagInput value={form.excluded_items} onChange={v => set('excluded_items', v)} placeholder="Type and press Enter…" color="red"/>
+              <TagInput id="svc-excluded" value={form.excluded_items} onChange={v => set('excluded_items', v)} placeholder="Type and press Enter…" color="red"/>
+              <FieldError id="svc-excluded" />
             </Box>
           </FeatureGate>
 
@@ -679,7 +709,8 @@ export default function ServiceForm({ initialData, serviceId }) {
           <Box className="flex-1 p-6">
             <h2 className={cn('mb-1', h2)}>Important Notes</h2>
             <p className="mb-3 text-xs text-neutral-400">Optional · Shown to clients before booking</p>
-            <Textarea rows={4} value={form.important_note} onChange={e => set('important_note', e.target.value)} placeholder="e.g. Please bring Search Console access. Calls are recorded." />
+            <Textarea id="svc-note" aria-label="Important notes" rows={4} value={form.important_note} onChange={e => set('important_note', e.target.value)} placeholder="e.g. Please bring Search Console access. Calls are recorded." />
+            <FieldError id="svc-note" />
           </Box>
         </div>
       </div>
@@ -710,6 +741,7 @@ export default function ServiceForm({ initialData, serviceId }) {
 
       {suggestOpen && <SuggestSubcategoryModal primary={primaryCat} onClose={() => setSuggestOpen(false)} />}
     </form>
+    </FieldErrors>
     </FieldStyle.Provider>
   );
 }

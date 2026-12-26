@@ -56,13 +56,20 @@ it('requires an explicit price and rejects a missing duration', () => {
   renderAt('/dashboard/course/add-new');
   const submit = () => fireEvent.submit(document.getElementById('course-form'));
   submit();
-  expect(toast.error).toHaveBeenCalledWith('Enter a price or use 0 for a free course.');
+  // All at once, each under its own field, and the page goes to the first.
+  for (const text of ['Enter a course title.', 'Enter a course language.', 'Enter a price or use 0 for a free course.', 'Enter a short summary.',
+    'Enter a title.', 'Add a video link.', 'Enter a course overview.', 'Add at least one learning outcome.', 'Add at least one included item.', 'Add at least one FAQ.']) {
+    expect(screen.getByText(text)).toBeTruthy();
+  }
+  expect(document.activeElement.id).toBe('crs-title');
+  expect(toast.error).not.toHaveBeenCalled();
   completeRequiredFields();
   for (const [id, value] of [['crs-title', 'Film'], ['crs-lesson-0', 'Start'], ['crs-video-0', 'https://youtu.be/a'], ['crs-duration-0', '']]) {
     fireEvent.change(document.getElementById(id), { target: { value } });
   }
   submit();
-  expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('duration'));
+  expect(document.getElementById('crs-duration-0-error').textContent).toBe('Enter 1 to 1,440 minutes.');
+  expect(document.activeElement.id).toBe('crs-duration-0');
   expect(createCourse).not.toHaveBeenCalled();
 });
 
@@ -77,7 +84,7 @@ describe('CourseEditor delivery', () => {
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Reels' } });
     fireEvent.change(screen.getByLabelText('Part 1 title'), { target: { value: 'Intro' } });
     fireEvent.submit(document.getElementById('course-form'));
-    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(document.getElementById('crs-folder-error').textContent).toBe('Add the https link to your Google Drive folder');
     expect(createCourse).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText('Folder link'), { target: { value: 'http://drive.google.com/x' } });
@@ -125,7 +132,7 @@ describe('CourseEditor delivery', () => {
     fireEvent.change(screen.getByLabelText(/^Price/), { target: { value: '500' } });
     fireEvent.change(screen.getByLabelText('Original price (₹)'), { target: { value: '400' } });
     fireEvent.submit(document.getElementById('course-form'));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Original price must be more than your price'));
+    expect(document.getElementById('crs-compare-error').textContent).toBe('Original price must be more than your price');
     expect(createCourse).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText('Original price (₹)'), { target: { value: '800' } });
@@ -188,7 +195,8 @@ it('keeps the saved preview and blocks edits that would drop a partial lesson', 
   fireEvent.change(screen.getByLabelText('Lesson 2 title'), { target: { value: 'Lighting' } });
   fireEvent.submit(document.getElementById('course-form'));
   expect(updateCourse).not.toHaveBeenCalled();
-  expect(toast.error).toHaveBeenCalledWith('Complete lesson 2 before saving.');
+  expect(document.getElementById('crs-video-1-error').textContent).toBe('Add a video link.');
+  expect(document.getElementById('crs-video-0-error')).toBeNull();
   completeRequiredFields();
   fireEvent.change(document.getElementById('crs-duration-1'), { target: { value: '10' } });
   fireEvent.change(screen.getByLabelText('Lesson 2 video link'), { target: { value: 'https://youtu.be/b' } });

@@ -23,7 +23,7 @@ import ImageCropper from '../../components/common/ImageCropper';
 import QrShareKit from '../../components/qr-system/QrShareKit';
 import FeatureGate from '../../components/common/FeatureGate';
 import SetupGuide, { buildSetupSteps } from '../../components/dashboard/SetupGuide';
-import { Skeleton } from '../../components/dashboard/ui';
+import { Skeleton, useFieldErrors } from '../../components/dashboard/ui';
 import { WhatsAppIcon, cn } from '../../components/dashboard/ui/v2';
 import { fieldError } from '../../utils/apiError';
 import { toastError } from '../../utils/toastError';
@@ -701,8 +701,9 @@ export default function YourPage() {
 
   const set = (key, v) => { setForm((f) => ({ ...f, [key]: v })); setDirty(true); };
 
+  const fields = useFieldErrors(() => ({ 'yp-name': !form.name.trim() && 'Add your name first.' }));
   const save = async () => {
-    if (!form.name.trim()) { toast.error('Add your name first.'); return false; }
+    if (fields.stop()) return false;
     setSaving(true);
     try {
       const { data } = await updateProfile(pagePayload({ ...form, social_links: sanitizeSocialLinks(form.social_links) }));
@@ -840,8 +841,8 @@ export default function YourPage() {
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <Field label="Name" htmlFor="yp-name">
-                    <input id="yp-name" value={form.name} onChange={(e) => set('name', e.target.value)} maxLength={80} placeholder="Your name" autoComplete="name" className={cn(input, 'h-12')} />
+                  <Field label="Name" htmlFor="yp-name" error={fields.error('yp-name')}>
+                    <input {...fields.mark('yp-name')} value={form.name} onChange={(e) => set('name', e.target.value)} maxLength={80} placeholder="Your name" autoComplete="name" className={cn(input, 'h-12')} />
                   </Field>
                 </div>
                 <Field label="Title" htmlFor="yp-title">
