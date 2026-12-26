@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { streamBot, sendBotFeedback, botEscalateSendOtp, botEscalateVerifyOtp, botEscalateRating, botEscalateHandoff } from '../../services/api';
 import TithiReply from './TithiReply';
+import ChatRating from '../chat/ChatRating';
+import CommunityIcon from '../community/CommunityIcons';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 // Persisted across reloads: a stable anonymous visitor id (so support can recognise
@@ -29,15 +31,6 @@ const isAllowedPath = (p) =>
 
 const PRIMARY = DEFAULT_THEME_COLOR;
 const INK = '#2B0A14';
-
-// Post-handoff satisfaction scale — 1..5, coloured worst→best. Click = auto-submit.
-const FEEDBACK = [
-  { n: 1, e: '😠', c: '#ef4444' },
-  { n: 2, e: '😕', c: '#f97316' },
-  { n: 3, e: '😐', c: '#eab308' },
-  { n: 4, e: '🙂', c: '#84cc16' },
-  { n: 5, e: '🤩', c: '#22c55e' },
-];
 
 // Brand icons cycled on the closed launcher — booking/host/support motifs.
 const LAUNCHER_ICONS = [
@@ -340,7 +333,7 @@ export default function BotWidget() {
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center px-2 text-center">
                 <Avatar size={52} ring />
-                <h2 className="mt-3 font-heading text-lg font-extrabold" style={{ color: INK }}>Hey, I'm Tithi 👋</h2>
+                <h2 className="mt-3 font-heading text-lg font-extrabold" style={{ color: INK }}>Hey, I'm Tithi</h2>
                 <p className="mt-1 max-w-[16rem] text-[13px] text-ink/70">
                   Ask me about bookings, payments, plans, or hosting. If I can't crack it, I'll grab a human.
                 </p>
@@ -462,7 +455,7 @@ export default function BotWidget() {
                   // Logged-in handoff routed into Help chat (audit A3/U4): the reply
                   // arrives there, so link to it. No rating here — it comes after resolve.
                   <div className="flex items-start gap-2.5">
-                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-blush text-base">✅</span>
+                    <CommunityIcon name="solved" active size={28} />
                     <div className="text-[12px] leading-relaxed text-ink/80">
                       <strong className="text-ink">Support request sent</strong> — the team will reply in your Help chat.
                       {escalation.reference && (
@@ -479,7 +472,7 @@ export default function BotWidget() {
                 ) : escalation.step === 'done' ? (
                   <div>
                     <div className="flex items-start gap-2.5">
-                      <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-[#DCFCE7] text-base">✅</span>
+                      <CommunityIcon name="solved" active size={28} />
                       <div className="text-[12px] leading-relaxed text-ink/80">
                         <strong className="text-ink">Support Request Sent</strong><br />
                         {escalation.channel === 'whatsapp' || escalation.channel === 'email' ? (
@@ -496,16 +489,7 @@ export default function BotWidget() {
                     {!escalation.rated ? (
                       <div className="mt-3 border-t border-ink/10 pt-2.5">
                         <p className="mb-1.5 text-[12px] text-ink/70">How was your experience?</p>
-                        <div className="flex justify-between gap-1">
-                          {FEEDBACK.map((f) => (
-                            <button key={f.n} type="button" onClick={() => rateEscalation(f.n)} disabled={escalation.ratingBusy}
-                              aria-label={`Rate ${f.n} of 5`} title={`${f.n}/5`}
-                              className="grid h-9 w-9 place-items-center rounded-full border-2 text-lg transition-transform hover:scale-110 disabled:opacity-50"
-                              style={{ borderColor: f.c, background: `${f.c}14` }}>
-                              {f.e}
-                            </button>
-                          ))}
-                        </div>
+                        <ChatRating onRate={rateEscalation} disabled={escalation.ratingBusy} />
                       </div>
                     ) : (
                       <div className="mt-3 border-t border-ink/10 pt-2.5">
