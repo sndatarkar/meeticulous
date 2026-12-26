@@ -65,9 +65,19 @@ test('the founder\'s notes keep his photo signature', () => {
   for (const key of ['GUEST_WELCOME', 'PRO_UPGRADE_FOUNDER']) expect(render(key).html).toMatch(/<img[^>]*alt="Shubham"/);
 });
 
-test('the free first booking names WhatsApp days only when they are real', () => {
-  expect(render('MILESTONE_FIRST_FREE_BOOKING').html).toContain('For the next 14 days');
-  const { html, missing } = render('MILESTONE_FIRST_FREE_BOOKING', { reminder_days: '' });
-  expect(missing).toEqual([]);
-  expect(html).not.toMatch(/WhatsApp|unless you move to Pro/);
+describe.each(['MILESTONE_FIRST_BOOKING', 'MILESTONE_FIRST_FREE_BOOKING'])('%s', (key) => {
+  test('names the WhatsApp days that are real', () => {
+    expect(render(key, { reminder_days: '60' }).html).toContain('For the next 60 days');
+    expect(render(key).html).not.toMatch(/reschedule/i); // a Pro-only alert, never part of the free days
+  });
+  test('says nothing about WhatsApp or Pro when no free days start', () => {
+    const { html, missing } = render(key, { reminder_days: '' });
+    expect(missing).toEqual([]);
+    expect(html).not.toMatch(/WhatsApp|\bPro\b|\/upgrade/);
+    expect(html).toMatch(/dashboard\/bookings"[\s\S]*See your booking/);
+  });
+});
+
+test('the first paid booking offers Pro only next to the free days', () => {
+  expect(render('MILESTONE_FIRST_BOOKING').html).toMatch(/upgrade\?src=first_booking"[\s\S]*Keep WhatsApp reminders with Pro/);
 });
