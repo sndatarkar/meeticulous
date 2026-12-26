@@ -50,11 +50,6 @@
   "components/admin/ui/Btn.jsx": {
     "radius": 1
   },
-  "components/auth/AuthBrandPanel.jsx": {
-    "colour": 1,
-    "radius": 1,
-    "shadow": 1
-  },
   "components/availability/BookingRulesCard.jsx": {
     "colour": 9,
     "radius": 1
@@ -394,8 +389,6 @@
   },
   "pages/BecomeAHost.jsx": {
     "colour": 5,
-    "radius": 1,
-    "shadow": 1,
     "rawErrorToast": 1
   },
   "pages/Bookings.jsx": {
@@ -565,9 +558,7 @@
     "shadow": 1
   },
   "pages/UnifiedLogin.jsx": {
-    "colour": 5,
-    "radius": 1,
-    "shadow": 1
+    "colour": 5
   },
   "pages/Unsubscribe.jsx": {
     "offPalette": 8,

@@ -16,7 +16,6 @@ vi.mock('react-hot-toast', () => {
   t.error = (...a) => toastError(...a);
   return { default: t };
 });
-vi.mock('../components/auth/AuthBrandPanel', () => ({ default: () => null }));
 vi.mock('../components/common/Seo', () => ({ default: () => null }));
 
 // Host + guest share UnifiedLogin; the /login-as-vendor route defaults it to the host door.
@@ -50,13 +49,12 @@ test('error=calendar_account with flag OFF → no LinkedIn mention', () => {
   expect(toastError).toHaveBeenCalledWith('This Google account is connected as a calendar to an existing host. Sign in with the account you used to sign up.');
 });
 
-test('"Already a host?" line only with flag on', () => {
+test('LinkedIn button works only with flag on', () => {
   const { unmount } = render(<MemoryRouter initialEntries={['/login-as-vendor']}><UnifiedLogin /></MemoryRouter>);
-  expect(screen.queryByText(/Already a host\?/)).toBeNull();
   expect(screen.getByRole('button', { name: /continue with linkedin/i })).toBeDisabled(); // inert Soon button
   unmount();
   flagOn = true;
   render(<MemoryRouter initialEntries={['/login-as-vendor']}><UnifiedLogin /></MemoryRouter>);
-  expect(screen.getByText('Already a host? Use the same option you signed up with.')).toBeInTheDocument();
+  expect(screen.getByText('Use the account you signed up with.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /continue with linkedin/i })).toBeEnabled();
 });

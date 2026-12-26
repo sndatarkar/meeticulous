@@ -42,6 +42,14 @@ describe('/become-a-host content', () => {
     (text.match(/[^.]*\b0% [^.]*?commission[^.]*/gi) || []).forEach((s) => expect(s).toMatch(/Pro/));
   });
 
+  // Founder's public line, 2026-12-26. Pro still pays commission on products, courses and memberships,
+  // so "no commission" always names appointments.
+  it('says free to start, and "no commission" only about Pro appointments', () => {
+    const { container } = page();
+    expect(screen.getByText('Get started for free. No commission on Pro appointments.')).toBeTruthy();
+    (container.textContent.match(/no commission[^.]*/gi) || []).forEach((s) => expect(s).toMatch(/Pro appointments/));
+  });
+
   it('FAQPage JSON-LD is exactly the visible FAQ', () => {
     page();
     const ld = seoProps.mock.calls.at(-1)[0].jsonLd.find((n) => n['@type'] === 'FAQPage');

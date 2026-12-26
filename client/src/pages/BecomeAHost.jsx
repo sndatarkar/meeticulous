@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import AuthBrandPanel from '../components/auth/AuthBrandPanel';
+import AuthLayout from '../components/auth/AuthLayout';
 import Seo from '../components/common/Seo';
 import ContinueWithLinkedIn, { useLinkedinEnabled } from '../components/ContinueWithLinkedIn';
 import { ogCard } from '../config/ogImages';
@@ -31,19 +31,6 @@ const LinkedInIcon = () => (
   </svg>
 );
 
-// ── Brand logo lockup (replaces the old emoji mark) ──────────────────────────────────
-// Uses the official manifest icon asset; the wordmark stays in our heading font.
-const Logo = ({ className = '' }) => (
-  <img
-    src="/brand/ee-rounded-primary.svg"
-    alt="Meeticulous"
-    className={`block object-contain ${className}`}
-  />
-);
-
-const googleCta =
-  'btn mt-5 flex w-full items-center justify-center gap-3 rounded-[16px] bg-ink py-3 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(16,24,40,0.16)] transition-opacity hover:opacity-90';
-
 // /become-a-host — host signup. Google: one consent screen grants identity
 // + calendar access, the account is created automatically in the callback.
 // LinkedIn (Supabase linkedin_oidc) is offered too while host_linkedin_login is ON.
@@ -51,7 +38,7 @@ const BecomeAHost = () => {
   const { startVendorGoogleAuth, user } = useAuth();
   const [loading, setLoading] = useState(false);
   const linkedinOn = useLinkedinEnabled();
-  const { flags, ready: flagsReady } = useFeatureFlags();
+  const { flags } = useFeatureFlags();
   const v2 = flags.onboarding_v2 === true;
   const location = useLocation();
   const navigate = useNavigate();
@@ -83,7 +70,7 @@ const BecomeAHost = () => {
 
   return (
     <div className="w-full">
-    <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
+    <AuthLayout side="host">
       <Seo
         title="Get booked and paid — become a host on Meeticulous"
         description="Start taking bookings in minutes. Create your Meeticulous host page, publish services, and get paid — sign up free with Google."
@@ -91,89 +78,52 @@ const BecomeAHost = () => {
         image={ogCard('become-a-host', 'png')}
         jsonLd={[faqJsonLd({ faqs: HOST_FAQS }), marketingEntityJsonLd('/become-a-host')]}
       />
-      {/* ── LEFT · crimson brand-art panel (lg+ only) ──────────────────────────── */}
-      <AuthBrandPanel />
+      <h1 className="auth-title">Create your booking page</h1>
+      {/* Founder's public line, 2026-12-26. "Appointments" stays: Pro still pays commission on products,
+          courses and memberships. The full cost is further down this page. */}
+      <p className="auth-sub">Get started for free. No commission on Pro appointments.</p>
 
-      {/* ── RIGHT · signup card ──────────────────────────────────────────────── */}
-      <div className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
-        <div className="w-full max-w-lg p-5 text-center sm:p-7">
-          <Link to="/" aria-label="Meeticulous — home" className="inline-block lg:hidden">
-            <Logo className="mx-auto h-12 w-12" />
-          </Link>
+      {desiredUsername && (
+        <p className="mt-4 rounded-full bg-primary-light px-3 py-1 text-xs font-medium text-ink">
+          Claiming <span className="font-semibold">meeticulous.com/{desiredUsername}</span>
+        </p>
+      )}
 
-          <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-maroon sm:text-3xl">
-            Create your booking page, free.
-          </h1>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
-            Sign in, add a service and share your link. Your calendar and Google Meet links are set up for you.
-          </p>
+      <div className="auth-body">
+        {/* Shown before the flags load: Google signup works with onboarding_v2 on or off, so an early
+            click is never a dead end. A blank space here cost visitors the main button for a second. */}
+        {v2 ? (
+          <Link to="/start" className="auth-btn auth-btn--main">Get started for free</Link>
+        ) : (
+          <button type="button" onClick={handleGoogle} disabled={loading} className="auth-btn auth-btn--door">
+            {loading ? <Spinner /> : <GoogleIcon />}
+            {loading ? 'Opening Google…' : 'Continue with Google'}
+          </button>
+        )}
 
-          {desiredUsername && (
-            <p className="mt-6 inline-block rounded-full bg-primary-light px-3 py-1 text-xs font-medium text-ink">
-              Claiming <span className="font-semibold">meeticulous.com/{desiredUsername}</span>
-            </p>
-          )}
+        {/* Secondary provider. LinkedIn is live behind host_linkedin_login (inert
+            "Soon" button while OFF). Email sign-up hidden for now. */}
+        {linkedinOn ? (
+          <ContinueWithLinkedIn intent="signup" className="auth-btn auth-btn--door" />
+        ) : (
+          <button type="button" disabled aria-disabled="true" title="Coming soon" className="auth-btn auth-btn--door">
+            <LinkedInIcon />
+            Continue with LinkedIn
+            <span className="auth-soon">Soon</span>
+          </button>
+        )}
 
-          {flagsReady === false ? (
-            // Holds the button's space until flags load, so the wrong button never flashes.
-            <span aria-hidden="true" className={`${googleCta} invisible`}>Continue with Google</span>
-          ) : v2 ? (
-            <Link
-              to="/start"
-              className={googleCta}
-            >
-              Get started — it's free
-            </Link>
-          ) : (
-          <button
-              onClick={handleGoogle}
-              disabled={loading}
-              className={`${googleCta} disabled:opacity-50`}
-            >
-              {loading ? <Spinner /> : <GoogleIcon />}
-              {loading ? 'Opening Google…' : 'Continue with Google'}
-            </button>
-          )}
-
-          {/* Secondary provider. LinkedIn is live behind host_linkedin_login (inert
-              "Soon" button while OFF). Email sign-up hidden for now. */}
-          {linkedinOn ? (
-            <ContinueWithLinkedIn intent="signup" />
-          ) : (
-          <button
-              type="button" disabled aria-disabled="true" title="Coming soon"
-              className="btn btn--outline mt-3 flex w-full cursor-not-allowed items-center justify-center gap-3 border-maroon/10 bg-neutral-50 py-2.5 text-sm font-semibold text-muted"
-            >
-              <LinkedInIcon />
-              Sign up with LinkedIn
-              <span className="rounded-full bg-maroon/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted">Soon</span>
-            </button>
-          )}
-
-          <p className="mt-3 text-xs leading-relaxed text-muted">
-            By continuing, you agree to our{' '}
-            <Link to="/terms" className="hover:underline">Terms &amp; Conditions</Link> and{' '}
-            <Link to="/privacy" className="hover:underline">Privacy Policy</Link>.
-          </p>
-
-          <ul className="mt-4 space-y-1.5 text-left text-xs text-muted">
-            <li className="flex gap-2">
-              <Check />
-              <span>No password to remember — your Google account is your login</span>
-            </li>
-            <li className="flex gap-2">
-              <Check />
-              <span>Calendar connected instantly — busy times never get booked</span>
-            </li>
-          </ul>
-
-          <p className="mt-5 text-sm text-muted">
-            Already a host?{' '}
-            <Link to="/login?as=host" className="font-semibold text-primary hover:underline">Log in</Link>
-          </p>
-        </div>
+        <p className="auth-fine">Google connects your calendar in the same step.</p>
+        <p className="auth-fine">
+          By continuing, you agree to our <Link to="/terms" className="auth-link">Terms &amp; Conditions</Link>{' '}
+          and <Link to="/privacy" className="auth-link">Privacy Policy</Link>.
+        </p>
       </div>
-    </div>
+
+      <p className="auth-foot">
+        Already a host? <Link to="/login?as=host" className="auth-link">Log in</Link>
+      </p>
+    </AuthLayout>
     <HostPitch />
     </div>
   );
@@ -297,12 +247,6 @@ const Spinner = () => (
   <svg className="h-5 w-5 animate-spin text-white" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
     <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.37 0 0 5.37 0 12h4z" />
-  </svg>
-);
-
-const Check = () => (
-  <svg viewBox="0 0 24 24" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success-fg" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20 6 9 17l-5-5" />
   </svg>
 );
 

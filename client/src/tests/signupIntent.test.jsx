@@ -16,7 +16,6 @@ vi.mock('../components/ContinueWithLinkedIn', () => ({
   useLinkedinEnabled: () => false,
 }));
 vi.mock('../components/common/Seo', () => ({ default: () => null }));
-vi.mock('../components/auth/AuthBrandPanel', () => ({ default: () => null }));
 
 import { getOnboardingStatus } from '../services/api';
 import ProtectedRoute from '../components/common/ProtectedRoute';

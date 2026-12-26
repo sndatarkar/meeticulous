@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { sendOtp } from "../services/api";
-import AuthBrandPanel from "../components/auth/AuthBrandPanel";
+import AuthLayout from "../components/auth/AuthLayout";
 import Seo from "../components/common/Seo";
 import OtpSlots, { useOtpAnswer } from "../components/common/OtpSlots";
-import { MtArrowRight } from "../components/profile/ProfileIcons";
 import toast from "react-hot-toast";
 import ContinueWithLinkedIn, { useLinkedinEnabled } from "../components/ContinueWithLinkedIn";
 import { isInternalPath } from "../utils/safePath";
@@ -46,10 +45,6 @@ const CALENDAR_ACCOUNT_NO_LINKEDIN =
 
 const STORE_KEY = "mt_login_view"; // remembers the viewer's last door choice
 
-const Logo = ({ className = "" }) => (
-  <img src="/brand/ee-rounded-primary.svg" alt="Meeticulous" className={`block object-contain ${className}`} />
-);
-
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/>
@@ -70,18 +65,12 @@ const LinkedInIcon = () => (
 const SoonBtn = ({ icon, label }) => (
   <button
     type="button" disabled aria-disabled="true" title="Coming soon"
-    className="btn btn--outline mt-3 flex w-full cursor-not-allowed items-center justify-center gap-3 border-maroon/10 bg-neutral-50 py-2.5 text-sm font-semibold text-muted"
+    className="auth-btn auth-btn--door"
   >
     {icon}
     {label}
-    <span className="rounded-full bg-maroon/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted">Soon</span>
+    <span className="auth-soon">Soon</span>
   </button>
-);
-
-const Check = () => (
-  <svg viewBox="0 0 24 24" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success-fg" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
 );
 
 // Read the initial door from ?as=, else the route path, else the stored choice.
@@ -226,162 +215,99 @@ const UnifiedLogin = () => {
   }, [otp, step, view]);
 
   const isHost = view === "host";
+  const onCode = !isHost && step === "otp";
+  const shownPhone = phone.trim().startsWith("+") ? phone.trim() : `+91 ${phone.trim()}`;
 
   return (
-    <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
+    <AuthLayout side={isHost ? "host" : "guest"} features={!onCode}>
       <Seo title={isHost ? "Host login — Meeticulous" : "Log in — Meeticulous"} robots="noindex,nofollow" />
 
-      {/* ── LEFT · brand panel (host copy by default; guest copy when booking) ── */}
-      {isHost ? (
-        <AuthBrandPanel />
-      ) : (
-        <AuthBrandPanel
-          title={<>Welcome back.<br /><span className="text-primary-light">Your bookings, in one place.</span></>}
-          subtitle="Log in to see upcoming appointments, reschedule, and message your hosts."
-          points={['Reschedule anytime', 'WhatsApp reminders', 'No password to remember']}
-        />
+      {/* door toggle */}
+      <div className="auth-switch" data-side={isHost ? "host" : "guest"} role="group" aria-label="Who is logging in">
+        <button type="button" aria-pressed={!isHost} onClick={() => pickView("guest")}>I'm booking</button>
+        <button type="button" aria-pressed={isHost} onClick={() => pickView("host")}>I'm a host</button>
+      </div>
+
+      {/* ── HOST form ── */}
+      {isHost && (
+        <>
+          <h1 className="auth-title">Log in to your dashboard</h1>
+          <p className="auth-sub">Use the account you signed up with.</p>
+          <div className="auth-body">
+            <button type="button" onClick={handleGoogle} disabled={busy} className="auth-btn auth-btn--door">
+              <GoogleIcon />
+              {busy ? "Opening Google…" : "Continue with Google"}
+            </button>
+            {linkedinOn
+              ? <ContinueWithLinkedIn intent="login" className="auth-btn auth-btn--door" />
+              : <SoonBtn icon={<LinkedInIcon />} label="Continue with LinkedIn" />}
+          </div>
+          <p className="auth-foot">
+            New here? <Link to="/become-a-host" className="auth-link">Create your booking page</Link>
+          </p>
+        </>
       )}
 
-      {/* ── RIGHT · toggle + the chosen form ── */}
-      <div className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
-        <div className="w-full max-w-md p-6 sm:p-8">
-          <Link to="/" aria-label="Meeticulous — home" className="mx-auto mb-5 block w-fit lg:hidden">
-            <Logo className="h-12 w-12" />
-          </Link>
-
-          {/* door toggle */}
-          <div className="mx-auto mb-7 flex w-full max-w-xs rounded-full bg-maroon/5 p-1 text-sm font-semibold">
-            <button
-              type="button"
-              onClick={() => pickView("guest")}
-              className={`flex-1 rounded-full py-2 transition-colors ${!isHost ? "bg-maroon text-white shadow-sm" : "text-muted hover:text-ink"}`}
-            >
-              I'm booking
-            </button>
-            <button
-              type="button"
-              onClick={() => pickView("host")}
-              className={`flex-1 rounded-full py-2 transition-colors ${isHost ? "bg-maroon text-white shadow-sm" : "text-muted hover:text-ink"}`}
-            >
-              I'm a host
-            </button>
-          </div>
-
-          {/* ── HOST form ── */}
-          {isHost && (
-            <div className="text-center">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-maroon sm:text-3xl">Welcome back</h1>
-              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
-                Log in to your host dashboard — manage bookings, services and payouts.
-              </p>
-
-              <button
-                onClick={handleGoogle}
-                disabled={busy}
-                className="btn mt-7 flex w-full items-center justify-center gap-3 rounded-[16px] bg-ink py-3 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(16,24,40,0.16)] transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                <GoogleIcon />
-                {busy ? "Opening Google…" : "Continue with Google"}
-              </button>
-
-              {linkedinOn ? (
-                <>
-                  <ContinueWithLinkedIn intent="login" />
-                  <p className="mt-3 text-xs text-muted">Already a host? Use the same option you signed up with.</p>
-                </>
-              ) : (
-                <SoonBtn icon={<LinkedInIcon />} label="Continue with LinkedIn" />
-              )}
-
-              <ul className="mt-6 space-y-2 text-left text-xs text-muted">
-                <li className="flex gap-2"><Check /><span>No password to remember — your Google account is your login</span></li>
-                <li className="flex gap-2"><Check /><span>Calendar stays synced — busy times never get booked</span></li>
-              </ul>
-
-              <p className="mt-8 text-sm text-muted">
-                New here?{" "}
-                <Link to="/become-a-host" className="font-semibold text-primary hover:underline">Sign up as a Host</Link>
-              </p>
+      {/* ── GUEST form ── */}
+      {!isHost && step === "phone" && (
+        <>
+          <h1 className="auth-title">Log in to your bookings</h1>
+          <p className="auth-sub">We’ll send a 6-digit code on WhatsApp.</p>
+          <form onSubmit={goToOtp} className="auth-body">
+            <label className="mt-label" htmlFor="login-phone">WhatsApp number</label>
+            <div className="mt-input" data-bad={phoneLooksWrong(phone)}>
+              {/* A number typed with its own country code replaces ours. */}
+              {!phone.trim().startsWith("+") && <span className="mt-affix">+91</span>}
+              <input
+                id="login-phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                required
+                placeholder="98765 43210"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                aria-invalid={phoneLooksWrong(phone) || undefined}
+                aria-describedby="login-phone-hint"
+              />
             </div>
-          )}
+            <p id="login-phone-hint" aria-live="polite" className="auth-err">
+              {phoneLooksWrong(phone) && PHONE_HINT}
+            </p>
+            <button type="submit" disabled={busy || !isPhone(phone)} className="auth-btn auth-btn--main">
+              {busy ? "Sending…" : "Send code on WhatsApp"}
+            </button>
+          </form>
+          <p className="auth-foot">
+            Want to get booked? <Link to="/become-a-host" className="auth-link">Become a host</Link>
+          </p>
+        </>
+      )}
 
-          {/* ── GUEST form ── */}
-          {!isHost && step === "phone" && (
-            <>
-              <h1 className="font-display text-maroon text-2xl font-bold mb-2">Log in</h1>
-              <p className="mb-6 text-sm text-muted">
-                Enter your WhatsApp number and we’ll send you a one-time code.
-              </p>
-
-              <form onSubmit={goToOtp} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">WhatsApp number</label>
-                  <input
-                    type="tel"
-                    inputMode="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    className="fb-input"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    aria-invalid={phoneLooksWrong(phone) || undefined}
-                    aria-describedby="login-phone-hint"
-                  />
-                  <p id="login-phone-hint" aria-live="polite" className="mb-0 mt-1.5 text-xs text-red-600 empty:hidden">
-                    {phoneLooksWrong(phone) && PHONE_HINT}
-                  </p>
-                </div>
-                <button
-                  type="submit"
-                  disabled={busy || !isPhone(phone)}
-                  className="btn w-full bg-primary text-white py-2.5 text-sm font-medium hover:bg-primary-dark disabled:opacity-50"
-                >
-                  {busy ? "Sending code..." : "Send code on WhatsApp"}
-                </button>
-              </form>
-
-              <p className="mt-6 text-center text-sm text-muted">
-                Want to get booked?{" "}
-                <Link to="/become-a-host" className="text-primary hover:underline">Become a host</Link>
-              </p>
-            </>
-          )}
-
-          {!isHost && step === "otp" && (
-            <>
-              <button onClick={() => setStep("phone")} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-                {/* -3px: the arrow has that much empty space on its left, so its tip lines up with the heading */}
-                <MtArrowRight size={16} className="-ml-[3px] shrink-0 rotate-180" />Back
-              </button>
-              <h1 className="font-display text-maroon text-2xl font-bold mb-2">Enter your code</h1>
-              <p className="mb-6 text-sm text-muted">
-                We sent a 6-digit code to <strong>{phone}</strong> on WhatsApp.
-              </p>
-              <form onSubmit={(e) => { e.preventDefault(); submitOtp(); }} className="space-y-4">
-                <OtpSlots
-                  autoFocus
-                  placeholder="123456"
-                  aria-label="Enter your code"
-                  value={otp}
-                  answer={answer}
-                  onChange={(e) => !verifying.current && setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                />
-                <button
-                  type="submit"
-                  disabled={busy || otp.length !== 6}
-                  className="btn w-full bg-primary text-white py-2.5 text-sm font-medium hover:bg-primary-dark disabled:opacity-50"
-                >
-                  {busy ? "Verifying..." : "Verify & log in"}
-                </button>
-              </form>
-              <button onClick={() => goToOtp()} disabled={busy} className="mt-3 w-full text-sm text-primary hover:underline disabled:opacity-50">
-                Resend code
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+      {onCode && (
+        <>
+          <h1 className="auth-title">Enter your code</h1>
+          <p className="auth-sub">Sent to {shownPhone} on WhatsApp.</p>
+          <form onSubmit={(e) => { e.preventDefault(); submitOtp(); }} className="auth-body">
+            <OtpSlots
+              autoFocus
+              placeholder="123456"
+              aria-label="Enter your code"
+              value={otp}
+              answer={answer}
+              onChange={(e) => !verifying.current && setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            />
+            <button type="submit" disabled={busy || otp.length !== 6} className="auth-btn auth-btn--main mt-6">
+              {busy ? "Checking…" : "Log in"}
+            </button>
+            <div className="auth-row">
+              <button type="button" onClick={() => goToOtp()} disabled={busy} className="auth-link">Resend code</button>
+              <button type="button" onClick={() => setStep("phone")} className="auth-link">Change number</button>
+            </div>
+          </form>
+        </>
+      )}
+    </AuthLayout>
   );
 };
 
