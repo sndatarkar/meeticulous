@@ -2,12 +2,26 @@ import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import toast from 'react-hot-toast';
-import { cn, Input, Textarea } from './ui';
+import { Button, cn, FieldError, Input, Textarea } from './ui';
 import '../../styles/listing-overview.css';
+
+// What people paste is often "example.com": make it a whole address. Anything that isn't a web, mail or
+// phone link (javascript:, a typo) gives ''.
+const wholeLink = (typed) => {
+  const v = typed.trim();
+  if (/^(mailto|tel):\S+$/i.test(v)) return v;
+  try {
+    const url = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`);
+    return url.hostname.includes('.') ? url.href : '';
+  } catch { return ''; }
+};
 
 export const RichEditor = ({ value, onChange, id, required, subject = "service" }) => {
   const ref = useRef(null);
   const isComposing = useRef(false);
+  const picked = useRef(null); // the words to link: typing in the link box drops the selection
+  const [link, setLink] = useState(null); // null = closed
+  const [linkError, setLinkError] = useState('');
 
   // Re-sync on external value changes (e.g. Write-with-Bolt fills long_description
   // async after mount). The innerHTML !== value guard skips during normal typing —
@@ -38,10 +52,25 @@ export const RichEditor = ({ value, onChange, id, required, subject = "service" 
   ];
 
   const handleLink = () => {
-    const sel = window.getSelection()?.toString();
-    if (!sel) { toast('Select some text first'); return; }
-    const url = window.prompt('URL:');
-    if (url) exec('createLink', url);
+    const sel = window.getSelection();
+    if (!sel?.toString() || !ref.current?.contains(sel.anchorNode)) { toast('Select some text first'); return; }
+    picked.current = sel.getRangeAt(0).cloneRange();
+    setLinkError('');
+    setLink('');
+  };
+  const addLink = () => {
+    const url = wholeLink(link);
+    if (!url) { setLinkError('Enter a link, like https://example.com'); return; }
+    const sel = window.getSelection();
+    ref.current?.focus();
+    sel.removeAllRanges();
+    sel.addRange(picked.current);
+    exec('createLink', url);
+    setLink(null);
+  };
+  const onLinkKey = (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addLink(); } // never sends the page's own form
+    if (e.key === 'Escape') { e.stopPropagation(); setLink(null); ref.current?.focus(); }
   };
 
   return (
@@ -56,9 +85,23 @@ export const RichEditor = ({ value, onChange, id, required, subject = "service" 
         ))}
         <button type="button" title="Link" onMouseDown={e => { e.preventDefault(); handleLink(); }}
           className="rounded px-2 py-1 text-xs font-medium text-neutral-600 transition-all hover:bg-white hover:shadow-sm">
-          🔗
+          Link
         </button>
       </div>
+      {link !== null && (
+        <div className="flex flex-col gap-3 border-b border-neutral-200 bg-white p-3 sm:flex-row sm:items-start">
+          <div className="min-w-0 flex-1">
+            <Input id={`${id}-link`} type="text" inputMode="url" aria-label="Link address" placeholder="https://example.com" autoFocus
+              invalid={!!linkError} aria-describedby={linkError ? `${id}-link-error` : undefined}
+              value={link} onChange={(e) => { setLink(e.target.value); setLinkError(''); }} onKeyDown={onLinkKey} />
+            <FieldError id={`${id}-link`} message={linkError} />
+          </div>
+          <div className="flex gap-2">
+            <Button type="button" size="sm" onClick={addLink}>Add link</Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setLink(null)}>Cancel</Button>
+          </div>
+        </div>
+      )}
       {/* Editable area */}
       <div
         ref={ref}

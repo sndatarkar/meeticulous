@@ -5,15 +5,14 @@
 _Last updated: 2026-12-24_
 
 
-## Catalog: one card and one menu everywhere — 2026-12-26
+## Small polish: stickers, phone checks, tip form, link box — 2026-12-26
 
-> **Status: PR to `release/2026-12`.** No migration, no flag, no new env, no server change: live with the next ship.
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
 
-- The phone Catalog had no Delete, and the phone nav never links to the pages that did. Phone and desktop now share one card (`pages/catalog/ItemCard.jsx`) and one set of actions (`pages/catalog/useItemActions.jsx`): the combined Catalog, Services, Products, Courses, Memberships and Discounts.
-- The ⋯ menu is a bottom sheet below 1024px and a dropdown above. It holds Edit, View on your page, Copy link, Duplicate, Move up / down (phone) and Delete. A new action goes in `useItemActions`, never in one page.
-- Delete always asks. If people already booked, bought or used the item it offers Hide, Pause or Archive instead. The server still decides; its 409 message is shown as is.
-- The tables on the Services, Products and Courses pages are gone, and with them the Created date.
-- Card wording lives in `pages/catalog/itemFacts.js`.
+- No emoji is left on any screen outside the admin. Tithi's chat and the support chat are rated with the blog reaction stickers (`components/chat/ChatRating.jsx`); the score saved is still 1 to 5.
+- Contact and Enterprise use the shared phone rule (`utils/phone.js`) and show each reason under its field. A number with another country's code still works. An Indian landline does not.
+- The tip note on team profiles says what is wrong under each field. The phone is marked optional.
+- Adding a link in the text editor opens our own box under the toolbar. It adds `https://` and refuses anything that is not a web, mail or phone link.
 
 ## Emails and link previews: no italics — 2026-12-26
 
@@ -33,6 +32,16 @@ _Last updated: 2026-12-24_
 - Used by the service, course, product and tier editors, Your page, Reviews, Account settings, Profile setup, the signup service step, coupons, and the guest profile, feedback and review forms. `tests/fieldErrors.test.jsx` fails if one of them goes back to pop-ups.
 - The forms are `noValidate`: the browser's own checks (min, max, link) are read by the hook and shown under the field too.
 - Still a pop-up, on purpose: picking an image that is too big, working hours, and problems that are not about one field.
+
+## Catalog: one card and one menu everywhere — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env, no server change: live with the next ship.
+
+- The phone Catalog had no Delete, and the phone nav never links to the pages that did. Phone and desktop now share one card (`pages/catalog/ItemCard.jsx`) and one set of actions (`pages/catalog/useItemActions.jsx`): the combined Catalog, Services, Products, Courses, Memberships and Discounts.
+- The ⋯ menu is a bottom sheet below 1024px and a dropdown above. It holds Edit, View on your page, Copy link, Duplicate, Move up / down (phone) and Delete. A new action goes in `useItemActions`, never in one page.
+- Delete always asks. If people already booked, bought or used the item it offers Hide, Pause or Archive instead. The server still decides; its 409 message is shown as is.
+- The tables on the Services, Products and Courses pages are gone, and with them the Created date.
+- Card wording lives in `pages/catalog/itemFacts.js`.
 
 ## Checkout code boxes and phone check — 2026-12-25
 

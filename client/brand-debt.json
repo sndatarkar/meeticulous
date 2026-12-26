@@ -94,7 +94,7 @@
     "offPalette": 4
   },
   "components/common/BotWidget.jsx": {
-    "colour": 9
+    "colour": 3
   },
   "components/common/ConsentBanner.jsx": {
     "radius": 1,
@@ -184,7 +184,7 @@
     "shadow": 1
   },
   "components/community/TipWidget.jsx": {
-    "colour": 2
+    "colour": 1
   },
   "components/dashboard/BookingDetail.jsx": {
     "radius": 7
