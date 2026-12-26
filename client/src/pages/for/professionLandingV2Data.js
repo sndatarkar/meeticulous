@@ -2035,7 +2035,7 @@ export const V2_LANDING = {
       items: [
         { title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Students book demos and 1:1 lessons while you’re teaching.' },
         { title: 'Fees paid upfront', desc: 'Collect the fee for each lesson via UPI, card or netbanking.' },
-        { title: 'Reminders that cut no-shows', desc: `Email + WhatsApp reminders send themselves before every class — you never chase a student. ${WHATSAPP_LINE}` },
+        { title: 'Automatic reminders', desc: 'Email and WhatsApp, before every class. On Starter, WhatsApp covers your first 14 days.' },
         { title: 'A service per subject', desc: 'Separate services per subject and level, so students book exactly the right class.' },
         { title: 'Online lessons, link included', desc: 'A Google Meet link is added to every online booking automatically.' },
         { title: 'Google Calendar sync', desc: 'Busy times blocked, bookings added, so two students never get the same hour.' },

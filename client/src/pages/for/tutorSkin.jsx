@@ -19,7 +19,7 @@ import { INK, CTA, WASH, LINE, SOFT, BORDER, SectionHead, ServiceLink, CreatePag
 const SUBJECTS = [Calculator, FlaskConical, Languages, Globe, Atom, BookOpen, Shapes, Music];
 const STEP_ICONS = [Link2, CreditCard, GraduationCap];
 const CARD = `rounded-2xl ${BORDER}`;
-const CHALK = 'rgba(255,255,255,0.85)';
+const CHALK = 'color-mix(in srgb, var(--mt-white) 85%, transparent)';
 
 /* ── Hero: the blackboard ── */
 const TIMES = [{ t: '16:00', open: true }, { t: '17:00', open: true }, { t: '18:00', open: false }, { t: '19:00', open: true }];
@@ -32,7 +32,7 @@ export function BlackboardMock({ mock }) {
   return (
     <div className="mx-auto w-full max-w-md">
       <div className="rounded-2xl border-[10px] border-white p-5 text-white sm:p-6" style={{ background: 'var(--v2-dark)' }}>
-        <div className="flex items-start justify-between gap-3 border-b-2 border-dashed pb-4" style={{ borderColor: 'rgba(255,255,255,0.4)' }}>
+        <div className="flex items-start justify-between gap-3 border-b-2 border-dashed pb-4" style={{ borderColor: 'color-mix(in srgb, var(--mt-white) 40%, transparent)' }}>
           <div className="min-w-0">
             <div className="text-[17px] font-bold">{mock.brand}</div>
             <div className="text-[12.5px] text-white/75">{mock.tag}</div>
@@ -47,7 +47,7 @@ export function BlackboardMock({ mock }) {
             <button
               key={s.name} type="button" onClick={() => setActive(i)} aria-pressed={active === i}
               className={`rounded-md border-2 px-3.5 py-3 text-left transition-colors ${active === i ? '' : 'border-dashed'}`}
-              style={active === i ? { borderColor: '#fff', background: 'rgba(255,255,255,0.14)' } : { borderColor: 'rgba(255,255,255,0.4)' }}
+              style={active === i ? { borderColor: 'var(--mt-white)', background: 'color-mix(in srgb, var(--mt-white) 14%, transparent)' } : { borderColor: 'color-mix(in srgb, var(--mt-white) 40%, transparent)' }}
             >
               <span className="block text-[13.5px] font-semibold leading-snug">{s.name}</span>
               <span className="mt-0.5 block text-[12px] text-white/75">{s.meta}</span>
@@ -55,12 +55,12 @@ export function BlackboardMock({ mock }) {
             </button>
           ))}
         </div>
-        <div className="mt-4 grid grid-cols-4 rounded-full border-2 border-dashed p-1" style={{ borderColor: 'rgba(255,255,255,0.4)' }}>
+        <div className="mt-4 grid grid-cols-4 rounded-full border-2 border-dashed p-1" style={{ borderColor: 'color-mix(in srgb, var(--mt-white) 40%, transparent)' }}>
           {TIMES.map((s) => (
             <button
               key={s.t} type="button" disabled={!s.open} onClick={() => setTime(s.t)} aria-pressed={time === s.t}
               className={`rounded-full py-2 text-[12.5px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
-              style={time === s.t ? { background: '#fff', color: INK } : { color: s.open ? '#fff' : 'rgba(255,255,255,0.6)' }}
+              style={time === s.t ? { background: 'var(--mt-white)', color: INK } : { color: s.open ? 'var(--mt-white)' : 'color-mix(in srgb, var(--mt-white) 60%, transparent)' }}
             >
               {s.t}
             </button>
@@ -115,7 +115,7 @@ export default function TutorSections({ data, wrap, Counter, routeStart }) {
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className={`mx-auto ${wrap}`}>
           <SectionHead title={whatYouGet.title} accent={whatYouGet.accent} lead={whatYouGet.lead} />
-          <div className="mt-12 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid auto-rows-fr gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {whatYouGet.items.map((it, i) => {
               const Icon = SUBJECTS[i % SUBJECTS.length];
               return (
@@ -148,8 +148,8 @@ export default function TutorSections({ data, wrap, Counter, routeStart }) {
               return (
                 <Fragment key={st.title}>
                   {i > 0 && <span aria-hidden="true" className="text-center font-heading text-4xl font-extrabold leading-none" style={{ color: CTA }}>{answer ? '=' : '+'}</span>}
-                  <Reveal delay={i * 0.07} className="flex-1 self-stretch rounded-2xl p-7" style={answer ? { background: INK, color: '#fff' } : { background: '#fff', color: INK }}>
-                    <Icon size={28} aria-hidden="true" style={{ color: answer ? '#fff' : CTA }} />
+                  <Reveal delay={i * 0.07} className="flex-1 self-stretch rounded-2xl p-7" style={answer ? { background: INK, color: 'var(--mt-white)' } : { background: 'var(--mt-white)', color: INK }}>
+                    <Icon size={28} aria-hidden="true" style={{ color: answer ? 'var(--mt-white)' : CTA }} />
                     <h3 className="font-heading text-[18px] font-bold leading-snug" style={{ margin: '16px 0 0' }}>{st.title}</h3>
                     <p className={`mt-2 text-[14px] leading-relaxed ${answer ? 'text-white/85' : 'text-black/65'}`}>{st.desc}</p>
                   </Reveal>
@@ -185,7 +185,7 @@ export default function TutorSections({ data, wrap, Counter, routeStart }) {
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 0.06} className="h-full">
                 <figure className={`relative flex h-full flex-col rounded-md bg-white p-6 pt-9 ${['-rotate-1', 'rotate-1', '-rotate-1'][i % 3]}`} style={{ margin: 0 }}>
-                  <span aria-hidden="true" className="absolute -top-2.5 left-1/2 h-5 w-5 -translate-x-1/2 rounded-full border-4" style={{ background: '#fff', borderColor: CTA }} />
+                  <span aria-hidden="true" className="absolute -top-2.5 left-1/2 h-5 w-5 -translate-x-1/2 rounded-full border-4" style={{ background: 'var(--mt-white)', borderColor: CTA }} />
                   <blockquote className="flex-1 text-[15.5px] font-medium leading-relaxed" style={{ margin: 0, color: INK }}>“{t.quote}”</blockquote>
                   <figcaption className="mt-6">
                     <div className="text-[14px] font-bold" style={{ color: INK }}>{t.name}</div>
@@ -205,11 +205,11 @@ export default function TutorSections({ data, wrap, Counter, routeStart }) {
           <div className="mt-12 grid gap-5 md:grid-cols-2">
             {[{ title: 'Without a booking link', list: beforeAfter.before, solved: false }, { title: 'With Meeticulous', list: beforeAfter.after, solved: true }].map((side, i) => (
               <Reveal key={side.title} delay={i * 0.08} className="h-full overflow-hidden rounded-3xl border-2 bg-white" style={{ borderColor: side.solved ? CTA : LINE }}>
-                <div aria-hidden="true" className="flex h-24 items-center gap-5 px-7 font-heading text-2xl font-extrabold sm:px-8" style={side.solved ? { background: INK, color: '#fff' } : { background: 'rgba(0,0,0,0.05)', color: 'rgba(0,0,0,0.45)' }}>
+                <div aria-hidden="true" className="flex h-24 items-center gap-5 px-7 font-heading text-2xl font-extrabold sm:px-8" style={side.solved ? { background: INK, color: 'var(--mt-white)' } : { background: 'color-mix(in srgb, var(--v2-ink) 5%, transparent)', color: 'var(--page-muted)' }}>
                   {side.solved ? <><span>12 × 4 = 48</span><Check size={30} strokeWidth={3} /></> : <><s>= 46</s><s>= 52</s><s>= 44</s><span>= ?</span></>}
                 </div>
                 <div className="p-7 sm:p-8">
-                  <h3 className="font-heading text-[19px] font-bold" style={{ margin: 0, color: side.solved ? INK : 'rgba(0,0,0,0.65)' }}>{side.title}</h3>
+                  <h3 className="font-heading text-[19px] font-bold" style={{ margin: 0, color: side.solved ? INK : 'var(--page-muted)' }}>{side.title}</h3>
                   <ul className="mt-5 space-y-3.5" style={{ listStyle: 'none', marginBottom: 0, paddingLeft: 0 }}>
                     {side.list.map((x) => (
                       <li key={x} className={`flex items-start gap-3 text-[14.5px] leading-relaxed ${side.solved ? 'text-black/80' : 'text-black/60'}`}>
@@ -229,10 +229,10 @@ export default function TutorSections({ data, wrap, Counter, routeStart }) {
         data={data} wrap={wrap} routeStart={routeStart} idPrefix="tu" cardClass={CARD}
         PricingDecor={LibraryDecor} pricingClass={`${CARD} overflow-hidden pt-20`}
         renderFaq={(f, open, toggle, id) => (
-          <div className="rounded-lg border-2 transition-colors duration-200" style={{ borderColor: open ? CTA : LINE, background: open ? WASH : '#fff' }}>
+          <div className="rounded-lg border-2 transition-colors duration-200" style={{ borderColor: open ? CTA : LINE, background: open ? WASH : 'var(--mt-white)' }}>
             <h3 style={{ margin: 0 }}>
               <button type="button" onClick={toggle} aria-expanded={open} aria-controls={id} className="flex w-full items-center gap-4 rounded-lg px-5 py-4 text-left">
-                <span aria-hidden="true" className="flex h-9 w-9 flex-shrink-0 items-center justify-center" style={{ borderRadius: 'var(--radius-input)', background: open ? CTA : SOFT, color: open ? '#fff' : INK }}>{open ? <Check size={18} /> : <HelpCircle size={18} />}</span>
+                <span aria-hidden="true" className="flex h-9 w-9 flex-shrink-0 items-center justify-center" style={{ borderRadius: 'var(--radius-input)', background: open ? CTA : SOFT, color: open ? 'var(--mt-white)' : INK }}>{open ? <Check size={18} /> : <HelpCircle size={18} />}</span>
                 <span className="flex-1 font-heading text-[15.5px] font-bold" style={{ color: INK }}>{f.q}</span>
               </button>
             </h3>
