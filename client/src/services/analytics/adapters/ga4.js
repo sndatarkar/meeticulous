@@ -4,6 +4,7 @@
 // trackServer) so paid events survive ad-blockers/ITP — the browser hit here is
 // the best-effort counterpart, GA4 de-dupes on the shared event + client params.
 import { cleanPath, cleanUrl } from '../cleanLocation';
+import { isTeam } from '../team';
 
 const MEASUREMENT_ID = import.meta.env.VITE_GA4_MEASUREMENT_ID;
 
@@ -55,12 +56,23 @@ const safeProps = (props) => Object.fromEntries(
   Object.entries(props || {}).map(([k, v]) => [TRAFFIC_KEYS.has(k) ? `event_${k}` : k, v]),
 );
 
+// GA4's "Internal traffic" data filter reads traffic_type. `set` is for every later event
+// on the page, GA4's automatic ones included. Not in `config`: that outranks `set`, so it
+// could not be taken back when the mark is cleared.
+let internal = false;
+function syncTeam() {
+  if (!window.gtag || internal === isTeam()) return;
+  internal = !internal;
+  window.gtag('set', { traffic_type: internal ? 'internal' : undefined });
+}
+
 // `at` is the page an event queued before boot happened on. It goes on that one event,
 // so it overrides the current page without changing it for later events.
 function send(event, props, at) {
   if (!window.gtag) return;
   window.gtag('set', currentPage());
-  window.gtag('event', event, { ...safeProps(props), ...at });
+  syncTeam();
+  window.gtag('event', event, { ...safeProps(props), ...at, ...(internal && { traffic_type: 'internal' }) });
 }
 
 export default {
@@ -77,6 +89,7 @@ export default {
     window.gtag = function gtag() { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
     window.gtag('set', currentPage());
+    syncTeam();
     // send_page_view:false — we drive page views explicitly via page() so SPA
     // route changes are counted (gtag's auto pageview only fires once on load).
     window.gtag('config', MEASUREMENT_ID, { send_page_view: false });
@@ -88,6 +101,7 @@ export default {
     window.gtag('set', { user_id: String(id) });
   },
   snapshot: currentPage,
+  syncTeam,
   track(event, props, at) { send(event, props, at); },
   page(props, at) { send('page_view', props, at); },
 };

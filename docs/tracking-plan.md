@@ -77,6 +77,37 @@ Never tracked: `/admin*`, auth + OTP, payment verification, request/response bod
    → `checkout_started` → `booking_paid`.
 4. **Friction**: `app_action_failed` by `route` × `status`, weekly.
 
+## Team traffic
+
+Visits by our own team are marked, so they do not mix with real visitors. The mark is on the
+browser (`mt_team` = `1` in localStorage), not the IP address, because mobile addresses change.
+It is a plain on/off note with no id, so it needs no consent.
+Code: `services/analytics/team.js`.
+
+A browser gets marked when:
+
+- a staff member is signed in and opens any admin page (`/super-dashboard` or `/admin/...`). Opening the `/backstage` login page, or being refused, does not mark it.
+- someone opens `https://meeticulous.com/?mt_team=1`. Use this for testers. Do it once in each browser and on each phone.
+
+`https://meeticulous.com/?mt_team=0` removes the mark. Signing out does not. A staff browser is marked again the next time it opens an admin page. Do not share a link that has `mt_team=1` in it: it marks whoever opens it.
+
+What the mark does:
+
+| Tool | Marked browser |
+|---|---|
+| GA4 | Events are still sent, with `traffic_type: internal`. GA4 does the filtering. |
+| Our own counter (numbers hosts see) | Gets no events. |
+| PostHog, Meta Pixel, Clarity, GTM | No change. |
+
+GA4 events sent by our server (sales, sign-ups) do not carry the mark.
+
+GA4 steps (founder, one time):
+
+1. Open Admin > Data collection and modification > Data filters.
+2. Open "Internal Traffic". If it is missing, create an Internal traffic filter: Exclude, `traffic_type` value `internal`. Keep it in **Testing**.
+3. For one week, check the "Test data filter name" dimension in reports. It should show our own visits and nobody else's. New settings can take 24 to 36 hours to show.
+4. If it looks right, set the filter to **Active**. An active filter drops the data for good: it cannot be brought back, and old data is not changed.
+
 ## Session replay
 
 PostHog, logged-in app only (`/dashboard`, `/user`, `/vendor-register`), Analytics
