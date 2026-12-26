@@ -7,42 +7,41 @@
 // getMyMembership through catalogModel — so one failing source never blanks the
 // page; it is named in a notice and everything else still shows.
 //
-// Phone is an app screen, not this page shrunk: grouped rows with full-row tap,
-// sticky type chips + section headers under the top bar, long-press a row to
-// drag it into place, and "Add a service" pinned in the thumb zone. Desktop is
-// a grid of photo cards with the same facts.
+// One card for phone and desktop (catalog/ItemCard, 2026-12-26): same facts, same
+// switch, same ⋯ menu (catalog/useItemActions), so neither can offer less than the
+// other. Phone: sticky type chips + section headers under the top bar, long-press a
+// card to drag it into place, and "Add a service" pinned in the thumb zone.
 //
-// Price: the big figure is what the host set. Under it, for a paid service, is
-// what the host gets ("You'll get", server host_earnings = price less
-// commission); for products and courses, the guest's total (server
-// guest_total). Neither is ever worked out here.
+// Price: see catalog/itemFacts. Never worked out here.
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Reorder, useDragControls, motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { toastError } from '../utils/toastError';
 import {
-  Plus, CalendarClock, FileDown, BookOpen, Users, TicketPercent, Copy, GripVertical,
+  Plus, CalendarClock, GripVertical,
   Search, X, ExternalLink, ArrowUpDown, Check, AlertTriangle,
 } from 'lucide-react';
 import {
   svcGetAll, getMyProducts, getMyCourses, getHostCoupons, getMyMembership,
-  svcToggle, svcDuplicate, updateProduct, updateCourse, updateHostCoupon, reorderCatalog,
+  reorderCatalog,
 } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import useFeatureFlags from '../hooks/useFeatureFlags';
+import useIsMobile from '../hooks/useIsMobile';
 import { ErrorState, Skeleton } from '../components/dashboard/ui';
-import { PageHeading, InsightBand, Toggle, inr, cn } from '../components/dashboard/ui/v2';
+import { PageHeading, InsightBand, cn } from '../components/dashboard/ui/v2';
 import {
-  mergeCatalog, selectItems, countsByKind, editHref, groupByKind, byHostOrder,
+  mergeCatalog, selectItems, countsByKind, groupByKind, byHostOrder, tierRows,
   TYPE_LABEL, TYPE_PLURAL, TYPE_BLURB, ADD_ROUTE, REORDERABLE,
 } from './catalog/catalogModel';
 import BottomSheet from './catalog/BottomSheet';
+import ItemCard, { ItemGrid, TYPE_ICON } from './catalog/ItemCard';
+import useItemActions from './catalog/useItemActions';
+import { priceFacts } from './catalog/itemFacts';
 
 // Tab + section order (the plan's order: Memberships before Discounts).
 const ORDER = ['service', 'product', 'course', 'membership', 'coupon'];
-const TYPE_ICON = { service: CalendarClock, product: FileDown, course: BookOpen, membership: Users, coupon: TicketPercent };
 
 // Emil's press: a quick scale on touch, nothing on hover but a tint.
 const press = 'transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:active:scale-100 touch-manipulation select-none [-webkit-touch-callout:none]';
@@ -59,73 +58,26 @@ const load = async (kind, fn) => {
 };
 // One membership program ({ program: { tiers } }); each tier is a row.
 const loadMemberships = async () => {
-  try { const { data } = await getMyMembership(); return { kind: 'membership', rows: data?.program?.tiers || [] }; }
+  try { const { data } = await getMyMembership(); return { kind: 'membership', rows: tierRows(data?.program) }; }
   catch { return { kind: 'membership', rows: [], error: true }; }
 };
 
-/* ── Thumb: the item's photo, or its type on a tint. ───────────────────── */
-const Thumb = ({ item, className, big = false }) => {
+/* ── Thumb: the item's photo, or its type on a tint (arrange list). ────── */
+const Thumb = ({ item, className }) => {
   const Icon = TYPE_ICON[item.kind] || CalendarClock;
   const [broken, setBroken] = useState(false);
   if (item.image && !broken) {
     return <img src={item.image} alt="" loading="lazy" onError={() => setBroken(true)} className={cn('object-cover', className)} />;
   }
-  // No photo on a card: the type on a white disc over the dots pattern (tone on tone).
-  if (big) {
-    return (
-      <span aria-hidden="true" className={cn('grid place-items-center bg-blush', className)}
-        style={{ backgroundImage: 'url(/brand/ds/03-patterns/mt-pattern-dots-on-blush.svg)', backgroundSize: '44px' }}>
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-maroon">
-          <Icon className="h-7 w-7" strokeWidth={1.9} />
-        </span>
-      </span>
-    );
-  }
   return (
     <span aria-hidden="true" className={cn('grid place-items-center bg-blush text-maroon', className)}>
-      {item.kind === 'coupon'
-        ? <span className="font-display text-[15px] font-extrabold tracking-[-0.02em]">%</span>
-        : <Icon className="h-[40%] max-h-8 w-[40%] max-w-8" strokeWidth={1.8} />}
+      <Icon className="h-[40%] max-h-8 w-[40%] max-w-8" strokeWidth={1.8} />
     </span>
   );
 };
 
-/* ── Price: what the host set, and what a guest pays when the server said. ─ */
-const priceFacts = (item) => {
-  if (item.kind === 'coupon') return { big: item.meta, small: null };
-  if (item.kind === 'membership') return { big: item.price === null ? 'Free' : `${inr(item.price)}/mo`, small: null };
-  if (item.priceOnRequest) return { big: 'Price on request', small: 'Guests book, then you agree a price' };
-  const g = item.guestTotal;
-  if (!item.price) return { big: 'Free', small: g ? `Guests pay a ${inr(g, { decimals: g % 1 !== 0 })} Platform Fee` : null };
-  // A paid service shows what the HOST gets (price less Meeticulous's commission,
-  // server-computed host_earnings); products and courses still show the guest total.
-  if (item.kind === 'service') {
-    const e = item.hostEarnings;
-    const x = item.hostExtraTds;
-    return {
-      big: inr(item.price),
-      small: e !== null && e !== undefined ? `You'll get ${inr(e, { decimals: e % 1 !== 0 })}` : null,
-      note: x ? `Extra TDS until you add your PAN: ${inr(x, { decimals: x % 1 !== 0 })}` : null,
-    };
-  }
-  return { big: inr(item.price), small: g && g > item.price ? `Guests pay ${inr(g, { decimals: g % 1 !== 0 })}` : null };
-};
-
-// What the switch means: a discount is on or paused; anything else is on the
-// host's page or hidden from it.
-const stateWord = (it, on = it.active) => (it.kind === 'coupon' ? (it.ended ? 'Expired' : on ? 'Active' : 'Paused') : (on ? 'On your page' : 'Hidden'));
-const switchLabel = (it) => (it.kind === 'coupon' ? `${it.active ? 'Pause' : 'Turn on'} ${it.title}` : `${it.active ? 'Hide' : 'Show'} ${it.title} on your page`);
-
-/* ── Toggle wiring: one call per type, all existing endpoints. ─────────── */
-const TOGGLE = {
-  service: (it) => svcToggle(it.id),
-  product: (it) => updateProduct(it.id, { is_active: !it.active }),
-  course: (it) => updateCourse(it.id, { is_active: !it.active }),
-  coupon: (it) => updateHostCoupon(it.id, { active: !it.active }),
-};
-
-/* ── Long-press to lift a row (phone). Cancels on movement, so a scroll never
-   becomes a drag. While a row is held, the page stops scrolling. ────────── */
+/* ── Long-press to lift a card (phone). Cancels on movement, so a scroll never
+   becomes a drag. While a card is held, the page stops scrolling. ────────── */
 const useLiftOnHold = (onLift, delay = 420) => {
   const t = useRef(null);
   const origin = useRef(null);
@@ -148,85 +100,24 @@ const useLiftOnHold = (onLift, delay = 420) => {
   };
 };
 
-/* ── Phone row ──────────────────────────────────────────────────────────── */
-const Row = ({ item, onOpen, onToggle, busy, canDrag, lifting, setLifting }) => {
+/* ── Phone card: the shared card, lifted by a long press. ──────────────── */
+const DragCard = ({ item, actions, canDrag, lifting, setLifting }) => {
   const controls = useDragControls();
-  const { big, small, note } = priceFacts(item);
   const lift = useLiftOnHold((ev) => {
-    if (!canDrag) return;
     navigator.vibrate?.(10);
     setLifting(item.id);
     controls.start(ev);
   });
   const held = lifting === item.id;
+  const open = actions.opener(item);
   return (
     <Reorder.Item as="li" value={item.id} dragListener={false} dragControls={controls}
       onDragEnd={() => setLifting(null)}
-      className={cn('relative bg-white', held && 'z-10 rounded-[16px] shadow-[var(--shadow-md)]')}
+      className={cn('relative select-none rounded-xl [-webkit-touch-callout:none]', held && 'z-10 shadow-[var(--shadow-md)]')}
       transition={{ duration: 0.26, ease: [0.22, 0.61, 0.36, 1] }}>
-      <div className="flex items-center gap-3 pl-4 pr-2">
-        <button type="button" onClick={() => !held && onOpen(item)} {...(canDrag ? lift : {})}
-          className={cn('flex min-w-0 flex-1 items-center gap-3 py-3 text-left', ring, press, 'active:bg-transparent')}>
-          <Thumb item={item} className="h-14 w-14 shrink-0 rounded-[14px]" />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-[14.5px] font-semibold text-ink">{item.title}</span>
-            {item.detail && <span className="truncate text-[12.5px] text-muted">{item.detail}</span>}
-            <span className="truncate text-[13px] font-semibold tabular-nums text-maroon">
-              {big}{small && <span className="font-normal text-faint"> · {small}</span>}
-            </span>
-            {note && <span className="text-[12.5px] text-muted">{note}</span>}
-          </span>
-        </button>
-        {item.kind === 'membership' ? (
-          <span className={cn('shrink-0 rounded-[8px] px-2.5 py-1 text-[12px] font-semibold', item.active ? 'bg-pink-50 text-maroon' : 'bg-cream text-muted')}>
-            {item.active ? 'Live' : 'Draft'}
-          </span>
-        ) : (
-          <span className="grid h-11 w-12 shrink-0 place-items-center">
-            <Toggle checked={item.active && !item.ended} disabled={busy || item.ended} onChange={() => onToggle(item)} label={switchLabel(item)} />
-          </span>
-        )}
-      </div>
+      <ItemCard item={item} onOpen={() => !held && open?.()} bodyProps={canDrag ? lift : undefined}
+        onToggle={() => actions.toggle(item)} busy={actions.busyId === item.id} menu={actions.menu(item)} />
     </Reorder.Item>
-  );
-};
-
-/* ── Desktop card ───────────────────────────────────────────────────────── */
-const Card = ({ item, onOpen, onToggle, onDuplicate, busy }) => {
-  const { big, small, note } = priceFacts(item);
-  return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-[24px] bg-white">
-      <button type="button" onClick={() => onOpen(item)} className={cn('flex min-w-0 flex-1 flex-col text-left transition-colors hover:bg-pink-50', ring)}>
-        {/* Discounts have no picture; a tier shows its cover (v3.228) or its icon. */}
-        {item.kind !== 'coupon' && <Thumb item={item} big className="aspect-[16/9] w-full" />}
-        <span className="flex min-w-0 flex-col gap-0.5 px-5 pb-4 pt-4">
-          <span className="text-[13px] font-semibold text-faint">{TYPE_LABEL[item.kind]}</span>
-          <span className="truncate font-display text-[18px] font-bold tracking-[-0.02em] text-ink">{item.title}</span>
-          <span className="truncate text-[13.5px] text-muted">{item.detail || ' '}</span>
-          <span className="mt-2 truncate font-display text-[22px] font-extrabold tabular-nums tracking-[-0.02em] text-maroon">{big}</span>
-          <span className="truncate text-[13px] text-faint">{small || ' '}</span>
-          {note && <span className="text-[12.5px] text-muted">{note}</span>}
-        </span>
-      </button>
-      <footer className="flex items-center gap-2 border-t border-neutral-200 px-3 py-2">
-        {item.kind === 'membership' ? (
-          <span className={cn('ml-2 rounded-[8px] px-2.5 py-1 text-[12.5px] font-semibold', item.active ? 'bg-pink-50 text-maroon' : 'bg-cream text-muted')}>
-            {item.active ? 'Live' : 'Draft'}
-          </span>
-        ) : (
-          <label className="flex min-h-11 items-center gap-2.5 px-2 text-[13.5px] font-semibold text-muted">
-            <Toggle checked={item.active && !item.ended} disabled={busy || item.ended} onChange={() => onToggle(item)} label={switchLabel(item)} />
-            <span aria-hidden="true">{stateWord(item)}</span>
-          </label>
-        )}
-        {item.kind === 'service' && (
-          <button type="button" onClick={() => onDuplicate(item)} disabled={busy}
-            className={cn(control, 'ml-auto inline-flex h-10 items-center gap-1.5 px-3 text-[13.5px] font-semibold text-muted hover:bg-pink-50 hover:text-maroon disabled:opacity-50')}>
-            <Copy className="h-4 w-4" strokeWidth={2.2} /> Duplicate
-          </button>
-        )}
-      </footer>
-    </article>
   );
 };
 
@@ -249,7 +140,8 @@ const ArrangeRow = ({ item }) => {
 };
 
 /* ── Section: one type. Sticky header on phone; grid or arrange on desktop. */
-const Section = ({ kind, items, showHead, arranging, onArrange, onReorder, onOpen, onToggle, onDuplicate, busyId, lifting, setLifting, onAdd }) => {
+const Section = ({ kind, items, showHead, arranging, onArrange, onReorder, actions, lifting, setLifting, onAdd }) => {
+  const phone = useIsMobile('(max-width: 639px)');
   const canDrag = REORDERABLE.includes(kind) && items.length > 1;
   const ids = items.map((i) => i.id);
   const byId = useMemo(() => Object.fromEntries(items.map((i) => [i.id, i])), [items]);
@@ -275,27 +167,28 @@ const Section = ({ kind, items, showHead, arranging, onArrange, onReorder, onOpe
         </header>
       )}
 
-      {/* Phone: grouped rows; long-press lifts a row to drag. */}
-      <Reorder.Group as="ul" axis="y" values={ids} onReorder={(next) => onReorder(kind, next, false)}
-        className="divide-y divide-neutral-200 overflow-hidden rounded-[24px] bg-white sm:hidden [&>li]:[--inset:88px]">
+      {/* Phone: one card per row; long-press lifts a card to drag. */}
+      {phone ? (
+      <Reorder.Group as="ul" axis="y" values={ids} onReorder={(next) => onReorder(kind, next, false)} className="flex flex-col gap-3">
         {items.map((it) => (
-          <Row key={it.id} item={it} onOpen={onOpen} onToggle={onToggle} busy={busyId === it.id}
-            canDrag={canDrag} lifting={lifting} setLifting={(v) => { setLifting(v); if (v === null) onReorder(kind, null, true); }} />
+          <DragCard key={it.id} item={it} actions={actions} canDrag={canDrag} lifting={lifting}
+            setLifting={(v) => { setLifting(v); if (v === null) onReorder(kind, null, true); }} />
         ))}
       </Reorder.Group>
-
-      {/* Desktop: photo cards, or the arrange list while reordering. */}
-      {arranging ? (
+      ) : arranging ? (
         <Reorder.Group as="ul" axis="y" values={ids} onReorder={(next) => onReorder(kind, next, false)}
-          className="hidden divide-y divide-neutral-200 overflow-hidden rounded-[24px] bg-white sm:block">
+          className="divide-y divide-neutral-200 overflow-hidden rounded-xl bg-white">
           {ids.map((id) => <ArrangeRow key={id} item={byId[id]} />)}
         </Reorder.Group>
       ) : (
-        <div className="hidden grid-cols-2 gap-4 sm:grid xl:grid-cols-3">
+        <ItemGrid label={TYPE_PLURAL[kind]}>
           {items.map((it) => (
-            <Card key={it.id} item={it} onOpen={onOpen} onToggle={onToggle} onDuplicate={onDuplicate} busy={busyId === it.id} />
+            <li key={it.id} className="min-w-0">
+              <ItemCard item={it} eyebrow={TYPE_LABEL[it.kind]} onOpen={actions.opener(it)} onToggle={() => actions.toggle(it)}
+                busy={actions.busyId === it.id} menu={actions.menu(it)} />
+            </li>
           ))}
-        </div>
+        </ItemGrid>
       )}
     </section>
   );
@@ -367,7 +260,6 @@ const CatalogV2 = () => {
   const [sources, setSources] = useState(null);
   const [q, setQ] = useState('');
   const [kind, setKind] = useState('all');
-  const [busyId, setBusyId] = useState(null);
   const [arranging, setArranging] = useState(null);
   const [lifting, setLifting] = useState(null);
   const [order, setOrder] = useState({});   // kind -> [ids] while a drag is in flight
@@ -379,8 +271,9 @@ const CatalogV2 = () => {
   }), [flags?.course_purchase, flags?.coupons, flags?.community_memberships]);
   const types = ORDER.filter((t) => enabled[t]);
 
-  const fetchAll = useCallback(async () => {
-    setSources(null);
+  // `quiet`: refresh behind the list after a change, without blanking it.
+  const fetchAll = useCallback(async (quiet = false) => {
+    if (!quiet) setSources(null);
     const jobs = [
       enabled.service && load('service', svcGetAll),
       enabled.product && load('product', getMyProducts),
@@ -415,36 +308,7 @@ const CatalogV2 = () => {
   const none = !loading && !allFailed && items.length === 0 && failed.length === 0;
 
   // `from` lets the service editor send Back / Save to the Catalog.
-  const open = (it) => navigate(editHref(it), { state: { from: '/dashboard/catalog' } });
   const add = (t) => navigate(ADD_ROUTE[t], { state: { from: '/dashboard/catalog' } });
-
-  const toggle = async (it) => {
-    const call = TOGGLE[it.kind];
-    if (!call) return;
-    setBusyId(it.id);
-    const flip = (on) => setLocal((cur) => (cur || loaded).map((x) => (x.kind === it.kind && x.id === it.id ? { ...x, active: on } : x)));
-    flip(!it.active);
-    try {
-      await call(it);
-      toast.success(it.kind === 'coupon'
-        ? `${it.title} is ${it.active ? 'paused' : 'active'}`
-        : (it.active ? `${it.title} is hidden from your page` : `${it.title} is on your page`));
-    } catch (err) {
-      flip(it.active);
-      toastError(err, 'Could not change that. Try again.'); // a plan limit links to Pro
-    } finally { setBusyId(null); }
-  };
-
-  const duplicate = async (it) => {
-    setBusyId(it.id);
-    try {
-      await svcDuplicate(it.id);
-      toast.success(`Copied ${it.title}. The copy starts hidden.`);
-      fetchAll();
-    } catch (err) {
-      toastError(err, 'Could not duplicate that service.'); // a plan limit links to Pro
-    } finally { setBusyId(null); }
-  };
 
   // Reorder: the list follows the finger live; saving waits for the drop.
   const reorder = async (k, next, commit) => {
@@ -456,7 +320,9 @@ const CatalogV2 = () => {
     }
     const ids = pending.current[k];
     delete pending.current[k];
-    if (!ids) return;
+    if (ids) await saveOrder(k, ids);
+  };
+  const saveOrder = async (k, ids) => {
     const before = items.filter((i) => i.kind === k).sort(byHostOrder).map((i) => i.id);
     if (before.join() === ids.join()) { setOrder((o) => { const { [k]: _, ...rest } = o; return rest; }); return; }
     const rank = Object.fromEntries(ids.map((id, i) => [id, i + 1]));
@@ -469,6 +335,14 @@ const CatalogV2 = () => {
       toast.error(err?.response?.data?.message || 'Could not save the new order.');
     }
   };
+  const actions = useItemActions({
+    items,
+    from: '/dashboard/catalog',
+    onChanged: () => fetchAll(true),
+    onPatch: (it, fields) => setLocal((cur) => (cur || loaded).map((x) => (x.kind === it.kind && x.id === it.id ? { ...x, ...fields } : x))),
+    onReorder: saveOrder,
+    canReorder: !query,
+  });
   // Desktop "Done" commits the arranged section.
   const setArrange = (k) => { if (arranging && !k) reorder(arranging, null, true); setArranging(k); };
 
@@ -522,7 +396,7 @@ const CatalogV2 = () => {
       {allFailed ? (
         <div className="rounded-[24px] bg-white">
           <ErrorState title="We couldn't load your catalog."
-            message="What you sell is safe. This is a problem showing it. Try again." onRetry={fetchAll} />
+            message="What you sell is safe. This is a problem showing it. Try again." onRetry={() => fetchAll()} />
         </div>
       ) : (
         <>
@@ -534,7 +408,7 @@ const CatalogV2 = () => {
               <p className="mb-0 flex-1 text-[14px] text-ink">
                 Your {failed.map((f) => TYPE_PLURAL[f].toLowerCase()).join(' and ')} didn&apos;t load. Everything else is here.
               </p>
-              <button type="button" onClick={fetchAll} className={cn(control, 'inline-flex h-11 shrink-0 items-center justify-center bg-cream px-4 text-[14px] font-semibold text-maroon hover:bg-blush')}>Try again</button>
+              <button type="button" onClick={() => fetchAll()} className={cn(control, 'inline-flex h-11 shrink-0 items-center justify-center bg-cream px-4 text-[14px] font-semibold text-maroon hover:bg-blush')}>Try again</button>
             </section>
           )}
 
@@ -574,10 +448,10 @@ const CatalogV2 = () => {
 
               {loading ? (
                 <>
-                  <ul aria-hidden="true" className="divide-y divide-neutral-200 overflow-hidden rounded-[24px] bg-white sm:hidden">
+                  <ul aria-hidden="true" className="flex flex-col gap-3 sm:hidden">
                     {[0, 1, 2, 3].map((i) => (
-                      <li key={i} className="flex items-center gap-3 px-4 py-3">
-                        <Skeleton className="h-14 w-14 !rounded-[14px]" />
+                      <li key={i} className="flex items-center gap-3.5 rounded-xl bg-white p-3.5">
+                        <Skeleton className="h-[92px] w-[92px] !rounded-md" />
                         <span className="flex flex-1 flex-col gap-2"><Skeleton className="h-3.5 w-40 max-w-full" /><Skeleton className="h-3 w-28" /><Skeleton className="h-3 w-20" /></span>
                       </li>
                     ))}
@@ -599,7 +473,7 @@ const CatalogV2 = () => {
                 groups.map(([k, list]) => (
                   <Section key={k} kind={k} items={list} showHead={kind === 'all' || !query}
                     arranging={arranging === k} onArrange={setArrange} onReorder={reorder}
-                    onOpen={open} onToggle={toggle} onDuplicate={duplicate} busyId={busyId}
+                    actions={actions}
                     lifting={lifting} setLifting={setLifting} onAdd={add} />
                 ))
               )}
@@ -625,6 +499,7 @@ const CatalogV2 = () => {
         </div>,
         document.body,
       )}
+      {actions.dialogs}
       <NewSheet open={sheet} onClose={() => setSheet(false)} types={types} onPick={add} />
     </div>
   );

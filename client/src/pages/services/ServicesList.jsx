@@ -1,34 +1,14 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
-import { svcGetAll, svcDelete, svcToggle, svcDuplicate } from '../../services/api';
-import { useAuth } from '../../context/AuthContext';
+import { svcGetAll } from '../../services/api';
 import toast from 'react-hot-toast';
-import { formatInrPrice } from '../../components/profile/ProfileIcons';
 import {
-  PageHeader, Card, Button, buttonClasses, SearchInput, SegmentedControl, Fab,
-  StatusBadge, ConfirmSheet, SkeletonCard, ErrorState, cn,
+  PageHeader, Card, buttonClasses, SearchInput, SegmentedControl, Fab, SkeletonCard, ErrorState, cn,
 } from '../../components/dashboard/ui';
-import { ServiceCard, TYPE_LABEL, fmtDuration } from './ServiceCard';
-
-const Status = ({ active }) => (
-  <StatusBadge status={active ? 'active' : 'disabled'} label={active ? 'Active' : 'Disabled'} />
-);
-
-// Shared action icons (used by both the desktop table and the mobile card list).
-const PATHS = {
-  view:    'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14',
-  edit:    'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z',
-  dup:     'M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z',
-  disable: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636',
-  enable:  'M5 13l4 4L19 7',
-  del:     'M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16',
-};
-const Icon = ({ d, className = 'w-4 h-4' }) => (
-  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={d} />
-  </svg>
-);
+import { byHostOrder, normalise } from '../catalog/catalogModel';
+import ItemCard, { ItemGrid } from '../catalog/ItemCard';
+import useItemActions from '../catalog/useItemActions';
 
 const EmptyServices = ({ filter, search }) => (
   <div className="py-14 text-center">
@@ -47,17 +27,15 @@ const EmptyServices = ({ filter, search }) => (
 );
 
 export default function ServicesList() {
-  const navigate = useNavigate();
-  const { user } = useAuth();
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(null); // service to confirm delete
 
-  const load = async () => {
-    setLoading(true);
+  // `quiet`: refresh behind the list after a change, without blanking it.
+  const load = async (quiet = false) => {
+    if (!quiet) setLoading(true);
     setError(false);
     try {
       const { data } = await svcGetAll();
@@ -83,31 +61,12 @@ export default function ServicesList() {
     return list;
   }, [services, filter, search]);
 
-  const handleToggle = async (s) => {
-    try {
-      await svcToggle(s.id);
-      toast.success(s.is_active ? 'Service disabled' : 'Service enabled');
-      load();
-    } catch { toast.error('Failed to toggle'); }
-  };
-
-  const handleDuplicate = async (s) => {
-    try {
-      await svcDuplicate(s.id);
-      toast.success('Service duplicated');
-      load();
-    } catch { toast.error('Failed to duplicate'); }
-  };
-
-  const handleDelete = async () => {
-    if (!confirmDelete) return;
-    try {
-      await svcDelete(confirmDelete.id);
-      toast.success('Service deleted');
-      setConfirmDelete(null);
-      load();
-    } catch { toast.error('Failed to delete'); }
-  };
+  const toItem = (s) => normalise(s, 'service');
+  const actions = useItemActions({
+    items: services.map(toItem).filter(Boolean),
+    onChanged: () => load(true),
+    canReorder: filter === 'all' && !search,
+  });
 
   const counts = {
     all: services.length,
@@ -130,7 +89,7 @@ export default function ServicesList() {
     return (
       <div>
         <PageHeader title="Services" subtitle="Manage everything you offer." />
-        <ErrorState message="Couldn’t load your services." onRetry={load} />
+        <ErrorState message="Couldn’t load your services." onRetry={() => load()} />
       </div>
     );
   }
@@ -161,114 +120,21 @@ export default function ServicesList() {
         <SearchInput value={search} onChange={setSearch} placeholder="Search services…" className="sm:w-56" />
       </div>
 
-      {/* Table — laptop and up; phones and tablets use the card list below. Columns drop out
-          on smaller laptops so the actions stay in view. */}
-      <Card padded={false} className="hidden overflow-hidden lg:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b bg-blush/40 text-xs uppercase tracking-wider text-muted">
-                <th className="w-12 px-4 py-3 text-left">Thumb</th>
-                <th className="px-4 py-3 text-left">Title</th>
-                <th className="hidden px-4 py-3 text-left xl:table-cell">Type</th>
-                <th className="px-4 py-3 text-left">Price</th>
-                <th className="hidden px-4 py-3 text-left xl:table-cell">Duration</th>
-                <th className="hidden px-4 py-3 text-left xl:table-cell">Bookings</th>
-                <th className="px-4 py-3 text-left">Status</th>
-                <th className="hidden px-4 py-3 text-left min-[1400px]:table-cell">Created</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-maroon/5">
-              {filtered.length === 0 ? (
-                <tr><td colSpan={9}><EmptyServices filter={filter} search={search} /></td></tr>
-              ) : filtered.map(s => (
-                <tr key={s.id} className={cn('transition-colors hover:bg-blush/40', !s.is_active && 'opacity-60')}>
-                  <td className="px-4 py-3">
-                    {s.thumbnail_url
-                      ? <img src={s.thumbnail_url} alt="" className="h-10 w-10 rounded-lg object-cover" />
-                      : <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blush text-xs font-bold text-ink/30">{(s.title || '?').charAt(0).toUpperCase()}</div>}
-                  </td>
-                  <td className="max-w-[200px] px-4 py-3">
-                    <p className="truncate font-medium text-ink">{s.title}</p>
-                    {(s.short_description || s.description) && (
-                      <p className="truncate text-xs text-ink/40">{s.short_description || s.description}</p>
-                    )}
-                  </td>
-                  <td className="hidden px-4 py-3 text-xs text-muted xl:table-cell">
-                    {TYPE_LABEL[s.meeting_mode] || TYPE_LABEL[s.service_type] || s.meeting_mode || '—'}
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-primary">{s.price === 0 ? 'Free' : formatInrPrice(s.price)}</td>
-                  <td className="hidden px-4 py-3 text-xs text-muted xl:table-cell">{fmtDuration(s.duration)}</td>
-                  <td className="hidden px-4 py-3 text-xs text-muted xl:table-cell">{s.total_bookings || 0}</td>
-                  <td className="px-4 py-3"><Status active={s.is_active} /></td>
-                  <td className="hidden px-4 py-3 text-xs text-ink/40 min-[1400px]:table-cell">
-                    {new Date(s.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex min-w-max items-center justify-end gap-1">
-                      {s.slug && s.is_active && (
-                        <a href={`/${user?.username}/booking/${s.slug}`} target="_blank" rel="noreferrer" title="View public page"
-                          className="rounded-lg p-1.5 text-ink/40 transition-colors hover:bg-blush hover:text-maroon">
-                          <Icon d={PATHS.view} />
-                        </a>
-                      )}
-                      <button onClick={() => navigate(`/dashboard/service/edit/${s.id}`)} title="Edit"
-                        className="rounded-lg p-1.5 text-muted transition-colors hover:bg-blush hover:text-primary">
-                        <Icon d={PATHS.edit} />
-                      </button>
-                      <button onClick={() => handleDuplicate(s)} title="Duplicate"
-                        className="rounded-lg p-1.5 text-ink/40 transition-colors hover:bg-blush hover:text-ink">
-                        <Icon d={PATHS.dup} />
-                      </button>
-                      <button onClick={() => handleToggle(s)} title={s.is_active ? 'Disable' : 'Enable'}
-                        className={cn('rounded-lg p-1.5 transition-colors', s.is_active ? 'text-rose/70 hover:bg-rose/10 hover:text-rose-700' : 'text-c-emerald/70 hover:bg-c-emerald/10 hover:text-c-emerald')}>
-                        <Icon d={s.is_active ? PATHS.disable : PATHS.enable} />
-                      </button>
-                      <button onClick={() => setConfirmDelete(s)} title="Delete"
-                        className="rounded-lg p-1.5 text-rose/50 transition-colors hover:bg-rose/10 hover:text-rose-700">
-                        <Icon d={PATHS.del} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="border-t bg-blush/40 px-4 py-3 text-xs text-ink/40">
-          Disabled services remain in historical booking records.
-        </div>
-      </Card>
+      {filtered.length === 0 ? (
+        <Card padded={false}><EmptyServices filter={filter} search={search} /></Card>
+      ) : (
+        <ItemGrid label="Your services">
+          {filtered.map(toItem).filter(Boolean).sort(byHostOrder).map((it) => (
+            <li key={it.id} className="min-w-0">
+              <ItemCard item={it} onOpen={actions.opener(it)} onToggle={() => actions.toggle(it)}
+                busy={actions.busyId === it.id} menu={actions.menu(it)} />
+            </li>
+          ))}
+        </ItemGrid>
+      )}
+      <p className="px-1 pt-3 text-xs text-muted">Hidden services stay in your booking records.</p>
 
-      {/* Phone / tablet card list — tap the card to edit; on/off is a switch; the rest lives in ⋯ */}
-      <div className="space-y-3 lg:hidden">
-        {filtered.length === 0 ? (
-          <Card padded={false}><EmptyServices filter={filter} search={search} /></Card>
-        ) : filtered.map(s => (
-          <ServiceCard
-            key={s.id}
-            service={s}
-            publicHref={s.slug && s.is_active ? `/${user?.username}/booking/${s.slug}` : null}
-            onEdit={() => navigate(`/dashboard/service/edit/${s.id}`)}
-            onToggle={() => handleToggle(s)}
-            onDuplicate={() => handleDuplicate(s)}
-            onDelete={() => setConfirmDelete(s)}
-          />
-        ))}
-        <p className="px-1 pt-1 text-xs text-ink/40">Disabled services remain in historical booking records.</p>
-      </div>
-
-      {/* Confirm delete */}
-      <ConfirmSheet
-        open={!!confirmDelete}
-        title="Delete service?"
-        message={confirmDelete ? `"${confirmDelete.title}" will be permanently deleted. This cannot be undone.` : ''}
-        confirmLabel="Delete"
-        danger
-        onConfirm={handleDelete}
-        onClose={() => setConfirmDelete(null)}
-      />
+      {actions.dialogs}
 
       {/* Mobile: floating "Add service" (phones only; header button shows sm+) */}
       <Fab as={Link} to="/dashboard/service/add-new" icon={Plus} label="Add service" iconOnly className="sm:hidden" />
