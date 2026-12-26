@@ -18,9 +18,7 @@ const HINT = {
 };
 
 export const Wordmark = ({ className = '' }) => (
-  <span className={`inline-flex select-none items-center gap-1.5 font-heading text-lg font-extrabold tracking-tight text-ink ${className}`}>
-    Meeticulous<span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-  </span>
+  <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" width={157} height={25} className={`h-[24.5px] w-auto ${className}`} />
 );
 
 // `onBack` (optional) shows an app-style back button for in-screen sub-steps.
@@ -58,7 +56,7 @@ const OnboardingStepper = ({ current, onBack }) => {
           <button type="button" onClick={onBack} aria-label="Back" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white text-ink hover:bg-pink-50">
             <ChevronLeft className="h-5 w-5" />
           </button>
-        ) : <Wordmark className="hidden sm:inline-flex" />}
+        ) : <Wordmark className="hidden sm:block" />}
 
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">

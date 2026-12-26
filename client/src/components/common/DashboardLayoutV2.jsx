@@ -22,6 +22,7 @@
 import UpgradeWallet from './UpgradeWallet';
 import DashboardAccount from './DashboardAccount';
 import useIsMobile from '../../hooks/useIsMobile';
+import useDocumentMeta from '../../hooks/useDocumentMeta';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
@@ -358,6 +359,7 @@ const DashboardLayoutV2 = ({ children, config = null }) => {
   const page = section?.items.find(item => item.to === activeTo);
   const mobileTitle = pathname === '/dashboard/chat' ? 'Help' :
     pathname === '/dashboard/notifications' ? 'Notifications' : section?.label || 'Today';
+  useDocumentMeta({ title: `${page?.label || mobileTitle} — Meeticulous` });
 
   return (
     <RefreshProvider>

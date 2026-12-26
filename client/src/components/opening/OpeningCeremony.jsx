@@ -141,14 +141,15 @@ export default function OpeningCeremony({ status: statusProp, embedded = false, 
     );
   }
   if (status.state === 'closed' || status.state === 'error') {
+    const names = status.count > 0; // an empty wall is nothing to send people to
     return (
       <div className={stageCls}>{CloseBtn}
         <div className="op-rise text-center">
           <LogoTile />
           <h1 className="mt-6 font-heading text-3xl font-extrabold text-white sm:text-5xl">The doors are open.</h1>
-          <p className="mx-auto mt-4 max-w-md text-white/70">The ribbon’s been cut and the wall is sealed — but the people who opened it live on.</p>
-          <Link to="/inaugurators" onClick={() => exit('skip')} className="mt-8 inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 font-heading font-bold text-white">
-            See the Inaugurators <ArrowRight size={18} />
+          <p className="mx-auto mt-4 max-w-md text-white/70">{names ? 'The ribbon’s been cut and the wall is sealed — but the people who opened it live on.' : 'Find someone to book, or see what hosts offer.'}</p>
+          <Link to={names ? '/inaugurators' : '/explore'} onClick={() => exit('skip')} className="mt-8 inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 font-heading font-bold text-white">
+            {names ? 'See the Inaugurators' : 'Explore Meeticulous'} <ArrowRight size={18} />
           </Link>
         </div>
       </div>

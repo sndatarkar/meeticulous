@@ -60,7 +60,7 @@ function SignupForm() {
   return (
     <form onSubmit={submit} className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row" noValidate>
       <label htmlFor="newsletter-email" className="sr-only">Email address</label>
-      <div className="mt-input flex-1">
+      <div className="mt-input sm:flex-1">
         <input
           id="newsletter-email"
           type="email"

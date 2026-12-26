@@ -9,6 +9,7 @@ const detailsUnavailable = { message: 'Course details need a database update. Yo
 // course is watched in-app, so there is no anonymous/OTP buy path (deferred).
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
+const { priceTooLow, tooLowMessage } = require('../lib/minPrice');
 const planService = require('../services/planService');
 const platformConfig = require('../services/platformConfig');
 const razorpayConfig = require('../services/razorpayConfig');
@@ -135,6 +136,7 @@ const createCourse = async (req, res) => {
     const details = parseCourseDetails(req.body.public_details, lessons);
     if (details.error) return res.status(400).json({ message: details.error });
     if (!title || price == null) return res.status(400).json({ message: 'title and price are required' });
+    if (priceTooLow(price)) return res.status(400).json({ message: tooLowMessage('courses') });
     const delivery = normalizeDelivery(req.body);
     if (delivery.error) return res.status(400).json({ message: delivery.error });
 
@@ -187,6 +189,7 @@ const updateCourse = async (req, res) => {
     const { title, description, price, thumbnail_url, is_active, lessons } = req.body;
     const details = parseCourseDetails(req.body.public_details, lessons);
     if (details.error) return res.status(400).json({ message: details.error });
+    if (price !== undefined && priceTooLow(price)) return res.status(400).json({ message: tooLowMessage('courses') });
     const updates = { updated_at: new Date().toISOString() };
     if (details.value !== undefined) updates.public_details = details.value;
     if (title !== undefined) updates.title = title;

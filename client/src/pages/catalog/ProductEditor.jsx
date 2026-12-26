@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { toastError } from '../../utils/toastError';
+import { priceTooLow } from '../../utils/minPrice';
 import {
   getMyProducts, createProduct, updateProduct, deleteProduct, uploadProductFile,
   getProductFileOptions, uploadProductFileDirect,
@@ -132,7 +133,7 @@ export default function ProductEditor() {
     return {
       'prod-title': form.title.trim().length < 3 && 'Enter a title with at least 3 characters.',
       'prod-type': !form.type && 'Choose a product type.',
-      'prod-price': (form.price === '' || form.price == null) && 'Enter a price or use 0 for a free product.',
+      'prod-price': form.price === '' || form.price == null ? 'Enter a price or use 0 for a free product.' : priceTooLow(form.price, 'products'),
       'prod-summary': !form.short_description.trim() && 'Enter a short summary.',
       'prod-overview': !overviewText(form.long_description).trim() ? 'Enter a product overview.'
         : form.long_description.length > 20000 && 'Keep the formatted overview within 20,000 characters.',

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, BriefcaseBusiness, Check, Clock, GraduationCap, Layers, Pencil, ShoppingBag } from 'lucide-react';
 import { getProfileReviewPage, getHostProfile } from '../services/api';
+import useDocumentMeta from '../hooks/useDocumentMeta';
 import { closedReason, isClosedCode } from '../utils/fetchError';
 import HostPageClosed from '../components/common/HostPageClosed';
 import { Avatar, ReviewCard, ReviewStar } from '../components/ListingReviews';
@@ -51,6 +52,7 @@ function Reviews({ username }) {
   const matches = rating ? typed.filter(r => Number(r.rating) === rating) : typed;
   const visible = expanded ? matches : matches.slice(0, 6);
   const host = data?.host;
+  useDocumentMeta({ title: host?.name && `Reviews for ${host.name} — Meeticulous` });
   const title = filter === 'All' ? 'All reviews' : filter + ' reviews';
 
   if (isClosedCode(failed)) return <HostPageClosed code={failed} />;
