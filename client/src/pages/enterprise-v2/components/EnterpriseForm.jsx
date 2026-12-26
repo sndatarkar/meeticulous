@@ -79,6 +79,10 @@ export function EnterpriseForm() {
   }
 
   const fields = useFieldErrors(() => ({
+    industry: !formData.industry && 'Choose your industry',
+    teamSize: !formData.teamSize && 'Choose your team size',
+    locations: !formData.locations && 'Choose your number of locations',
+    monthlyBookings: !formData.monthlyBookings && 'Choose your monthly bookings',
     phone: formData.phone.trim() && !callPhone(formData.phone) && CALL_PHONE_HINT,
   }))
 
@@ -439,6 +443,7 @@ function SelectField({
         placeholder={placeholder}
         options={options}
       />
+      <FieldError id={name} />
     </div>
   )
 }

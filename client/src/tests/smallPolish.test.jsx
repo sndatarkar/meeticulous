@@ -74,8 +74,35 @@ describe('phone numbers people can be called on', () => {
     send();
     await waitFor(() => expect(api.sendContactMessage).toHaveBeenCalled());
   });
+  const pick = (label, option) => {
+    fireEvent.click(screen.getByLabelText(label));
+    fireEvent.click(screen.getByRole('option', { name: option }));
+  };
+  const pickAll = () => {
+    pick(/^Industry/, 'Healthcare');
+    pick(/^Team size/, '11–50');
+    pick(/^Number of locations/, '4–10');
+    pick(/^Estimated monthly bookings/, '500–2,000');
+  };
+  it('Enterprise: each starred dropdown left empty says so under itself and stops the lead', async () => {
+    const { container } = render(<MemoryRouter><EnterpriseForm /></MemoryRouter>);
+    for (const [name, v] of [['name', 'Asha'], ['organizationName', 'Asha Clinics'], ['phone', '98765 43210'], ['businessEmail', 'asha@example.com']])
+      type(container.querySelector(`input[name="${name}"]`), v);
+    const labels = [/^Industry/, /^Team size/, /^Number of locations/, /^Estimated monthly bookings/];
+    const errors = () => labels.map((l) => errorOf(screen.getByLabelText(l)));
+    expect(errors()).toEqual([undefined, undefined, undefined, undefined]); // quiet before the first try
+    fireEvent.submit(container.querySelector('form'));
+    expect(errors()).toEqual(['Choose your industry', 'Choose your team size', 'Choose your number of locations', 'Choose your monthly bookings']);
+    expect(document.activeElement).toBe(screen.getByLabelText(/^Industry/));
+    expect(api.submitEnterpriseLead).not.toHaveBeenCalled();
+    pickAll();
+    expect(errors()).toEqual([undefined, undefined, undefined, undefined]);
+    fireEvent.submit(container.querySelector('form'));
+    await waitFor(() => expect(api.submitEnterpriseLead).toHaveBeenCalledWith(expect.objectContaining({ industry: 'Healthcare', teamSize: '11–50', locations: '4–10', monthlyBookings: '500–2,000' })));
+  });
   it('Enterprise: an empty or wrong number stops the lead, a real one sends it', async () => {
     const { container } = render(<MemoryRouter><EnterpriseForm /></MemoryRouter>);
+    pickAll();
     const field = (n) => container.querySelector(`input[name="${n}"]`);
     const submit = () => fireEvent.submit(container.querySelector('form'));
     type(field('name'), 'Asha');
