@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { submitFeedback, getMyFeedback } from '../../services/api';
-import { Button, Select } from '../../components/dashboard/ui';
+import { Button, Select, FieldError, useFieldErrors } from '../../components/dashboard/ui';
 import KeptSheet from '../../components/dashboard/ui/KeptSheet';
 import { relDay } from '../../components/dashboard/ui/v2';
 import { cn } from '../../components/dashboard/ui/cn';
@@ -41,9 +41,10 @@ export default function FeedbackSheet({ open, onClose, feedback }) {
   const [body, setBody] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const fields = useFieldErrors(() => ({ 'fb-body': !body.trim() && 'Write a line or two first.' }));
   const submit = async (e) => {
     e?.preventDefault();
-    if (!body.trim()) { toast.error('Write a line or two first.'); return; }
+    if (fields.stop()) return;
     setSaving(true);
     try {
       await submitFeedback({ type, area: area || undefined, subject: subject || undefined, body,
@@ -86,8 +87,9 @@ export default function FeedbackSheet({ open, onClose, feedback }) {
         </div>
         <div>
           <label htmlFor="fb-body" className="mb-1.5 block text-[13.5px] font-semibold text-ink">Your feedback</label>
-          <div className="mt-input mt-input--textarea"><textarea id="fb-body" maxLength={4000} rows={5}
+          <div className="mt-input mt-input--textarea"><textarea {...fields.mark('fb-body')} maxLength={4000} rows={5}
             value={body} onChange={(e) => setBody(e.target.value)} placeholder="Tell us what happened, or what you'd like." /></div>
+          <FieldError id="fb-body" message={fields.error('fb-body')} />
         </div>
       </form>
 

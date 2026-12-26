@@ -98,19 +98,21 @@ test('hosts can save product page content and custom FAQs', async () => {
   editor.innerHTML = '<p>&nbsp;<br></p>';
   fireEvent.input(editor);
   submit();
-  expect(toast.error).toHaveBeenLastCalledWith('Enter a product overview.');
+  expect(document.getElementById('prod-overview-error').textContent).toBe('Enter a product overview.');
+  expect(document.getElementById('prod-price-error')).toBeNull(); // already right: its error is gone
   expect(createProduct).not.toHaveBeenCalled();
   editor.innerHTML = '<b>Full overview</b>';
   fireEvent.input(editor);
   submit();
-  expect(toast.error).toHaveBeenLastCalledWith('Add at least one included item.');
+  expect(document.getElementById('prod-included-error').textContent).toBe('Add at least one included item.');
   expect(createProduct).not.toHaveBeenCalled();
   for (const [item, key] of [['Fonts', 'Enter'], ['Templates', ',']]) {
     fill('prod-included', item);
     fireEvent.keyDown(document.getElementById('prod-included'), { key });
   }
   submit();
-  expect(toast.error).toHaveBeenLastCalledWith('Add at least one FAQ.');
+  expect(document.getElementById('prod-faqs-error').textContent).toBe('Add at least one FAQ.');
+  expect(toast.error).not.toHaveBeenCalled();
   fill('prod-note', 'Requires Figma');
   fireEvent.click(screen.getByRole('button', { name: 'Add FAQ' }));
   fireEvent.change(screen.getByLabelText('Question 1'), { target: { value: 'Is it editable?' } });
@@ -207,8 +209,8 @@ describe('Products — validation error surfacing', () => {
     fireEvent.change(screen.getByLabelText('Answer 1'), { target: { value: 'Yes' } });
     fireEvent.submit(titleInput.closest('form'));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalled());
-    expect(toast.error.mock.calls.at(-1)[0]).toMatch(/Invalid product URL/);
+    await waitFor(() => expect(document.getElementById('prod-url-error')?.textContent).toBe('Invalid product URL'));
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });
 

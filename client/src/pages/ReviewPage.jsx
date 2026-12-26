@@ -5,6 +5,7 @@ import useFeatureFlags from "../hooks/useFeatureFlags";
 import Seo from "../components/common/Seo";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
+import useFieldErrors, { FieldError } from "../components/dashboard/ui/fieldErrors";
 
 // Dedicated "leave a review" page reached from the booking-completed email
 // (cta -> /review/:bookingId). Guest reviews the host for one completed booking.
@@ -77,8 +78,9 @@ export default function ReviewPage() {
 
   const isEdit = !!existing;
 
+  const fields = useFieldErrors(() => ({ "review-rating": rating < 1 && "Pick a rating" }));
   const submit = async () => {
-    if (rating < 1) { toast.error("Pick a rating"); return; }
+    if (fields.stop()) return;
     setBusy(true);
     try {
       if (isEdit) {
@@ -187,7 +189,7 @@ export default function ReviewPage() {
         </p>
       )}
 
-      <div className="mb-3 flex gap-1" role="radiogroup" aria-label="Rating">
+      <div id="review-rating" className="flex gap-1" role="radiogroup" aria-label="Rating">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
@@ -201,9 +203,10 @@ export default function ReviewPage() {
           </button>
         ))}
       </div>
+      <FieldError id="review-rating" message={fields.error("review-rating")} />
 
       <textarea
-        className="fb-input mb-4"
+        className="fb-input mb-4 mt-3"
         rows={4}
         placeholder="Share a few words (optional)"
         value={comment}

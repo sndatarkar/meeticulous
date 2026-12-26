@@ -14,6 +14,7 @@ export { InfiniteFeed } from './InfiniteFeed';
 export { useInfiniteScroll } from './useInfiniteScroll';
 export { Skeleton, SkeletonText, SkeletonCard } from './Skeleton';
 export { Input, Textarea, Select, Label, FormField, FieldStyle } from './Form';
+export { default as useFieldErrors, FieldErrors, FieldError } from './fieldErrors';
 export { DataTable } from './DataTable';
 export { Tabs } from './Tabs';
 export { SearchInput, FilterBar } from './Toolbar';

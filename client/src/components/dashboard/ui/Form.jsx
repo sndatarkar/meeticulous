@@ -2,6 +2,7 @@ import { forwardRef, createContext, useContext } from 'react';
 import { cn } from './cn';
 import MeetDropdown from '../../ui/MeetDropdown';
 import { optionsFromChildren } from '../../ui/selectChildren';
+import { FieldError, useFieldError } from './fieldErrors';
 
 // Minimalist: a clean bottom border instead of a full frame, transparent, no
 // ring — paired with a label above (see Label / FormField). Matches the
@@ -21,28 +22,38 @@ const filledBase =
   'focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-rose ' +
   'disabled:cursor-not-allowed disabled:opacity-60';
 
+// Inside <FieldErrors>, a field with an id knows its own error.
+const useInvalid = (id, invalid) => {
+  const error = useFieldError(id);
+  return [invalid || !!error, error && { 'aria-invalid': true, 'aria-describedby': `${id}-error` }];
+};
+
 export const Input = forwardRef(function Input({ className = '', invalid = false, ...props }, ref) {
+  const [bad, aria] = useInvalid(props.id, invalid);
   const filled = useContext(FieldStyle) === 'filled';
   return (
     <input
       ref={ref}
       className={filled
-        ? cn(filledBase, 'h-11 px-3.5', invalid && 'ring-[3px] ring-red-300', className)
-        : cn(fieldBase, 'h-10 px-0.5', invalid && 'border-red-400 focus:border-red-500', className)}
+        ? cn(filledBase, 'h-11 px-3.5', bad && 'ring-[3px] ring-red-300', className)
+        : cn(fieldBase, 'h-10 px-0.5', bad && 'border-red-400 focus:border-red-500', className)}
+      {...aria}
       {...props}
     />
   );
 });
 
 export const Textarea = forwardRef(function Textarea({ className = '', invalid = false, rows = 4, ...props }, ref) {
+  const [bad, aria] = useInvalid(props.id, invalid);
   const filled = useContext(FieldStyle) === 'filled';
   return (
     <textarea
       ref={ref}
       rows={rows}
       className={filled
-        ? cn(filledBase, 'px-3.5 py-3', invalid && 'ring-[3px] ring-red-300', className)
-        : cn(fieldBase, 'px-0.5 py-2', invalid && 'border-red-400', className)}
+        ? cn(filledBase, 'px-3.5 py-3', bad && 'ring-[3px] ring-red-300', className)
+        : cn(fieldBase, 'px-0.5 py-2', bad && 'border-red-400', className)}
+      {...aria}
       {...props}
     />
   );
@@ -56,13 +67,14 @@ export const Select = forwardRef(function Select(
   { className = '', invalid = false, children, value, onChange, name, id, disabled, ...props },
   _ref,
 ) {
+  const [bad] = useInvalid(id, invalid);
   return (
     <MeetDropdown
       id={id}
       name={name}
       disabled={disabled}
       ariaLabel={props['aria-label']}
-      className={cn(invalid && 'mt-dd--invalid', className)}
+      className={cn(bad && 'mt-dd--invalid', className)}
       value={value == null ? '' : String(value)}
       onChange={(v) => onChange?.({ target: { value: v, name } })}
       options={optionsFromChildren(children)}
@@ -81,6 +93,8 @@ export function Label({ htmlFor, required, children, className = '' }) {
 }
 
 export function FormField({ label, htmlFor, required, hint, error, children, className = '' }) {
+  const found = useFieldError(htmlFor);
+  const text = error || found;
   return (
     <div className={cn('mb-4', className)}>
       {label && (
@@ -89,8 +103,8 @@ export function FormField({ label, htmlFor, required, hint, error, children, cla
         </Label>
       )}
       {children}
-      {error ? (
-        <p className="mt-1 text-xs text-red-600">{error}</p>
+      {text ? (
+        <FieldError id={htmlFor} message={text} />
       ) : hint ? (
         <p className="mt-1 text-xs text-neutral-500">{hint}</p>
       ) : null}

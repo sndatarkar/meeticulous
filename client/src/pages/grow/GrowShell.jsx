@@ -15,6 +15,7 @@ import { Drawer, PageHeading, cn } from '../../components/dashboard/ui/v2';
 import { activeGrowTab, growTabs, pageUrl } from './growModel';
 import useFeatureFlags from '../../hooks/useFeatureFlags';
 import useHeldLayout from '../../hooks/useHeldLayout';
+import { FieldError } from '../../components/dashboard/ui/fieldErrors';
 
 /* Copy the public booking link. Ticks the setup checklist's "share" step with the
  * same localStorage key + share signal Today and GoLiveChecklist use. */
@@ -213,13 +214,14 @@ export const input = 'w-full rounded-[16px] border border-neutral-200 bg-white p
 export const rowBase = cn('flex min-h-[56px] w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-pink-50 active:bg-pink-50 sm:px-6', tappable, ring);
 
 /* ── Field — label above, hint below; inputs stay 16px on a phone. */
-export const Field = ({ label, hint, htmlFor, children, count }) => (
+export const Field = ({ label, hint, htmlFor, children, count, error }) => (
   <div className="flex flex-col gap-1.5">
     <div className="flex items-baseline justify-between gap-2">
       <label htmlFor={htmlFor} className="text-[13px] font-semibold text-ink lg:text-[14px]">{label}</label>
       {count}
     </div>
     {children}
-    {hint && <p className="mb-0 text-[12px] text-muted lg:text-[12.5px]">{hint}</p>}
+    <FieldError id={htmlFor} message={error} className="" />
+    {hint && !error && <p className="mb-0 text-[12px] text-muted lg:text-[12.5px]">{hint}</p>}
   </div>
 );
