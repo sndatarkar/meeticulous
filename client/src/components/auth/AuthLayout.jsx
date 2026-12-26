@@ -39,7 +39,7 @@ const BellIcon = (p) => (
 const SIDES = {
   host: {
     mascot: '/brand/mascots/01-ankur-welcome-wave.svg',
-    headline: <>Whatever <br className="auth-br" />you’re great at,<br /><em>get booked for it.</em></>,
+    headline: <>Whatever <br className="auth-br" />you’re great at,<br /><span>get booked for it.</span></>,
     features: [
       [LinkIcon, 'Your own booking page', 'One link with your services, prices and open times. Clients pick a slot themselves.', 'Booking page'],
       [RupeeIcon, 'Paid before the session', 'Clients pay by UPI, card or netbanking. A paid slot is confirmed after the payment goes through.', 'Paid upfront'],
@@ -49,7 +49,7 @@ const SIDES = {
   },
   guest: {
     mascot: '/brand/mascots/10-pal-booked-slot.svg',
-    headline: <>Your bookings,<br /><em>in one place.</em></>,
+    headline: <>Your bookings,<br /><span>in one place.</span></>,
     features: [
       [MtCal, 'Upcoming sessions', 'The time, the host and the join link for each one.', 'Your sessions'],
       [MtClock, 'Change or cancel', 'Cancel from the booking page. Pick a new time if your host allows it.', 'Cancel online'],
