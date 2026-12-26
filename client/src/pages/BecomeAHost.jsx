@@ -81,12 +81,12 @@ const BecomeAHost = () => {
       <h1 className="auth-title">Create your booking page</h1>
       {/* Founder's public line, 2026-12-26. "Appointments" stays: Pro still pays commission on products,
           courses and memberships. The full cost is further down this page. */}
-      <p className="auth-sub">Get started for free. No commission on Pro appointments.</p>
+      <p className="auth-sub">Get started for free. <br />No commission on Pro appointments.</p>
 
       {desiredUsername && (
-        <p className="mt-4 rounded-full bg-primary-light px-3 py-1 text-xs font-medium text-ink">
+        <div className="mt-4 rounded-full bg-primary-light px-3 py-1 text-xs font-medium text-ink">
           Claiming <span className="font-semibold">meeticulous.com/{desiredUsername}</span>
-        </p>
+        </div>
       )}
 
       <div className="auth-body">
