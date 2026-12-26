@@ -52,7 +52,7 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
 import { FEES_LINE } from './planFacts';
 import AllInNote from '../../components/pricing/AllInNote';
 
@@ -175,10 +175,10 @@ function Eyebrow({ children, className = '' }) {
    ticks, and an optional mono corner label. Used for hero / gallery / about /
    final CTA imagery. */
 function Framed({ src, icon: Icon, alt, className = '', imgClassName = '', priority = false, label }) {
-  const tick = 'pointer-events-none absolute h-4 w-4';
+  const tick = 'pointer-events-none absolute h-5 w-5';
   return (
     <div className={`relative ${className}`}>
-      <div className="relative overflow-hidden bg-white" style={{ border: '1px solid rgba(26,34,48,0.16)' }}>
+      <div className="relative overflow-hidden rounded-lg bg-white" style={{ border: '1px solid rgba(26,34,48,0.16)' }}>
         {Icon ? (
           <div role="img" aria-label={alt} className={`grid w-full place-items-center bg-[color:var(--ca-cream)] ${imgClassName}`}>
             <Icon className="h-24 w-24" style={{ color: 'var(--ca-primary)' }} strokeWidth={1.25} aria-hidden="true" />
@@ -194,12 +194,12 @@ function Framed({ src, icon: Icon, alt, className = '', imgClassName = '', prior
         )}
       </div>
       {/* bronze drafting corner ticks */}
-      <span aria-hidden className={`${tick} -left-[3px] -top-[3px] border-l-2 border-t-2`} style={{ borderColor: 'var(--ca-accent)' }} />
-      <span aria-hidden className={`${tick} -right-[3px] -top-[3px] border-r-2 border-t-2`} style={{ borderColor: 'var(--ca-accent)' }} />
-      <span aria-hidden className={`${tick} -bottom-[3px] -left-[3px] border-b-2 border-l-2`} style={{ borderColor: 'var(--ca-accent)' }} />
-      <span aria-hidden className={`${tick} -bottom-[3px] -right-[3px] border-b-2 border-r-2`} style={{ borderColor: 'var(--ca-accent)' }} />
+      <span aria-hidden className={`${tick} -left-[3px] -top-[3px] border-l-2 border-t-2 rounded-tl-lg`} style={{ borderColor: 'var(--ca-accent)' }} />
+      <span aria-hidden className={`${tick} -right-[3px] -top-[3px] border-r-2 border-t-2 rounded-tr-lg`} style={{ borderColor: 'var(--ca-accent)' }} />
+      <span aria-hidden className={`${tick} -bottom-[3px] -left-[3px] border-b-2 border-l-2 rounded-bl-lg`} style={{ borderColor: 'var(--ca-accent)' }} />
+      <span aria-hidden className={`${tick} -bottom-[3px] -right-[3px] border-b-2 border-r-2 rounded-br-lg`} style={{ borderColor: 'var(--ca-accent)' }} />
       {label && (
-        <span className="absolute bottom-2 left-2 bg-white/90 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[color:var(--ca-ink)] backdrop-blur">
+        <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[color:var(--ca-ink)] backdrop-blur">
           {label}
         </span>
       )}
@@ -212,7 +212,7 @@ function SpecCard({ s, i }) {
   return (
     <Link
       to={START}
-      className="group relative flex h-full flex-col bg-white p-5 transition-colors hover:border-[color:var(--ca-accent)] hover:no-underline"
+      className="group relative flex h-full flex-col rounded-lg bg-white p-5 transition-colors hover:border-[color:var(--ca-accent)] hover:no-underline"
       style={{ border: '1px solid rgba(26,34,48,0.12)' }}
     >
       {/* drafting corner-mark (top-right) */}
@@ -223,7 +223,7 @@ function SpecCard({ s, i }) {
       </span>
       <h3 className="mt-3.5 font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{s.label}</h3>
       <span aria-hidden className="mt-2 block h-[3px] w-8" style={{ background: 'var(--ca-accent)' }} />
-      <p className="mt-2 text-[13px] leading-relaxed text-slate-500">{s.desc}</p>
+      <p className="mt-2 text-[13px] leading-relaxed text-slate-600">{s.desc}</p>
     </Link>
   );
 }
@@ -248,7 +248,7 @@ function FaqAccordion() {
         <AnimatePresence initial={false}>
           {isOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-500">{f.a}</p>
+              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-600">{f.a}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -303,7 +303,7 @@ export default function ArchitectPage() {
   };
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -345,14 +345,14 @@ export default function ArchitectPage() {
                 Meeticulous is appointment booking software for architects and interior designers — clients book consultations, site visits and reviews online, pay your fee upfront, and get automatic reminders.
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
-                <CtaButton to={START} className="w-full sm:w-auto">Create a Free Account <ArrowRight size={16} /></CtaButton>
+                <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
                 <Link to="/team/book-a-demo-for-meeticulous" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-accent)] hover:no-underline">
                   Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Reveal>
-              <Reveal instant delay={0.14} className="mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
+              <Reveal instant delay={0.14} className="lg:max-w-[28rem] mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
                 {HERO_TRUST.map((t) => (
-                  <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
+                  <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
                     <Check size={14} style={{ color: 'var(--ca-accent)' }} /> {t}
                   </span>
                 ))}
@@ -366,14 +366,14 @@ export default function ArchitectPage() {
         <div className="relative mx-auto grid max-w-7xl gap-3 px-5 pb-16 pt-12 sm:grid-cols-2 sm:gap-4 sm:px-8 lg:grid-cols-4 lg:pb-24 lg:pt-16">
           {BENEFITS.map((b, i) => (
             <Reveal key={b.title} delay={(i % 4) * 0.06}>
-              <div className="flex h-full flex-col bg-white p-4 transition-colors hover:border-[color:var(--ca-accent)]" style={{ border: '1px solid rgba(26,34,48,0.1)' }}>
+              <div className="flex h-full flex-col rounded-lg bg-white p-4 transition-colors hover:border-[color:var(--ca-accent)]" style={{ border: '1px solid rgba(26,34,48,0.1)' }}>
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'color-mix(in srgb, var(--ca-primary) 8%, transparent)', color: 'var(--ca-primary)' }}>
                     <b.icon size={18} />
                   </span>
                   <div className="text-sm font-bold text-[color:var(--ca-ink)]">{b.title}</div>
                 </div>
-                <p className="mt-2 text-xs leading-snug text-slate-500">{b.desc}</p>
+                <p className="mt-2 text-xs leading-snug text-slate-600">{b.desc}</p>
               </div>
             </Reveal>
           ))}
@@ -387,7 +387,7 @@ export default function ArchitectPage() {
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for architects, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-600">
               From discovery calls to site visits and handovers — each service with its own duration, fee and availability.
             </Reveal>
           </div>
@@ -401,7 +401,7 @@ export default function ArchitectPage() {
           <div className="mt-16">
             <Reveal as="div" className="flex items-end justify-between gap-4 border-b pb-3" style={{ borderColor: 'rgba(26,34,48,0.14)' }}>
               <Eyebrow>Drawing Set · Whatever You Design</Eyebrow>
-              <span className="font-mono text-[11px] text-slate-400">04 / 04</span>
+              <span className="font-mono text-[11px] text-slate-600">04 / 04</span>
             </Reveal>
             <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {PROJECT_TYPES.map((p, i) => (
@@ -416,7 +416,7 @@ export default function ArchitectPage() {
                     <figcaption className="mt-4">
                       <h3 className="font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{p.label}</h3>
                       <span aria-hidden className="mt-1.5 block h-[3px] w-8" style={{ background: 'var(--ca-accent)' }} />
-                      <p className="mt-2 text-[13px] leading-relaxed text-slate-500">{p.desc}</p>
+                      <p className="mt-2 text-[13px] leading-relaxed text-slate-600">{p.desc}</p>
                     </figcaption>
                   </figure>
                 </Reveal>
@@ -433,7 +433,7 @@ export default function ArchitectPage() {
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               From link to paid, <span style={{ color: 'var(--ca-primary)' }}>in three phases.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-3 text-base text-slate-500">No app to install, no code to ship — just three small steps.</Reveal>
+            <Reveal as="p" delay={0.08} className="mt-3 text-base text-slate-600">No app to install, no code to ship — just three small steps.</Reveal>
           </div>
 
           <div className="relative mt-16">
@@ -461,7 +461,7 @@ export default function ArchitectPage() {
                     <Eyebrow>{`Phase ${s.step}`}</Eyebrow>
                   </div>
                   <h3 className="mt-2 font-heading text-lg font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-                  <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-slate-500">{s.desc}</p>
+                  <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-slate-600">{s.desc}</p>
                 </Reveal>
               ))}
             </div>
@@ -476,14 +476,14 @@ export default function ArchitectPage() {
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Works with the tools you <span style={{ color: 'var(--ca-primary)' }}>already use.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.08} className="mt-3 text-base text-slate-600">
               Connect your calendar, meetings, payments and WhatsApp — Meeticulous fits your workflow, no rewiring.
             </Reveal>
           </div>
           <div className="mt-12 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {TOOLS.map((t, i) => (
               <Reveal key={t.name} delay={(i % 3) * 0.05}>
-                <div className="flex h-full items-center gap-3.5 bg-white px-4 py-4 transition-colors hover:border-[color:var(--ca-accent)]" style={{ border: '1px solid rgba(26,34,48,0.1)' }}>
+                <div className="flex h-full items-center gap-3.5 rounded-lg bg-white px-4 py-4 transition-colors hover:border-[color:var(--ca-accent)]" style={{ border: '1px solid rgba(26,34,48,0.1)' }}>
                   <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[16px] bg-[color:var(--ca-grey)]">
                     {t.logo
                       ? <img src={t.logo} alt={`${t.name} logo`} loading="lazy" className="h-6 w-6 object-contain" />
@@ -493,7 +493,7 @@ export default function ArchitectPage() {
                   </span>
                   <div className="min-w-0">
                     <div className="text-sm font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</div>
-                    <div className="mt-0.5 text-xs leading-snug text-slate-500">{t.sub}</div>
+                    <div className="mt-0.5 text-xs leading-snug text-slate-600">{t.sub}</div>
                   </div>
                 </div>
               </Reveal>
@@ -514,7 +514,7 @@ export default function ArchitectPage() {
             </Reveal>
           </div>
           {/* title-block table: bordered grid with internal dividers */}
-          <Reveal delay={0.1} className="mt-12 overflow-hidden border border-white/15">
+          <Reveal delay={0.1} className="mt-12 overflow-hidden rounded-2xl border border-white/15">
             <div className="grid grid-cols-2 lg:grid-cols-4">
               {IMPACT_STATS.map((s, i) => (
                 <div
@@ -527,11 +527,11 @@ export default function ArchitectPage() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="flex h-10 w-10 items-center justify-center rounded-[16px]" style={{ background: 'rgba(255,255,255,0.08)', color: 'var(--ca-accent)' }}><s.icon size={18} /></span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/35">{`0${i + 1}`}</span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/70">{`0${i + 1}`}</span>
                   </div>
                   <div className="mt-5 font-heading text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{s.value}</div>
                   <div className="mt-2 text-sm font-bold text-white/90">{s.label}</div>
-                  <p className="mt-1.5 text-xs leading-snug text-white/55">{s.desc}</p>
+                  <p className="mt-1.5 text-xs leading-snug text-white/70">{s.desc}</p>
                 </div>
               ))}
             </div>
@@ -546,12 +546,12 @@ export default function ArchitectPage() {
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               What hosts say about <span style={{ color: 'var(--ca-primary)' }}>Meeticulous.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.08} className="mt-3 text-base text-slate-600">
               Real Meeticulous hosts, in their own words — about the software.
             </Reveal>
           </div>
           {/* the "sheet": bordered frame, ledger rows split into two columns */}
-          <Reveal delay={0.1} className="mt-12 border" style={{ borderColor: 'rgba(26,34,48,0.14)' }}>
+          <Reveal delay={0.1} className="mt-12 overflow-hidden rounded-2xl border" style={{ borderColor: 'rgba(26,34,48,0.14)' }}>
             <div className="grid md:grid-cols-2">
               {TESTIMONIALS.map((t, i) => (
                 <figure
@@ -572,7 +572,7 @@ export default function ArchitectPage() {
                     <span className="flex h-9 w-9 items-center justify-center rounded-[16px] text-sm font-bold text-white" style={{ background: 'var(--ca-primary)' }}>{t.name.charAt(0)}</span>
                     <div>
                       <div className="text-[13px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
-                      <div className="text-[11px] text-slate-500">{t.role}</div>
+                      <div className="text-[11px] text-slate-600">{t.role}</div>
                     </div>
                   </figcaption>
                 </figure>
@@ -589,22 +589,22 @@ export default function ArchitectPage() {
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               The <span style={{ color: 'var(--ca-primary)' }}>Meeticulous</span> difference.
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mx-auto mt-4 max-w-xl text-base text-slate-500">
+            <Reveal as="p" delay={0.08} className="mx-auto mt-4 max-w-xl text-base text-slate-600">
               See how booking a consultation changes with and without Meeticulous.
             </Reveal>
           </div>
-          <Reveal delay={0.1} className="mt-12 overflow-hidden border bg-white" style={{ borderColor: 'rgba(26,34,48,0.14)' }}>
+          <Reveal delay={0.1} className="mt-12 overflow-hidden rounded-2xl border bg-white" style={{ borderColor: 'rgba(26,34,48,0.14)' }}>
             <div className="grid sm:grid-cols-2">
               {/* manual (light) */}
               <div className="p-7 sm:p-9" style={{ borderBottom: '1px solid rgba(26,34,48,0.1)' }}>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Col. A — Manual</span>
-                  <span className="font-mono text-[11px] text-slate-300">Ø</span>
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">Col. A — Manual</span>
+                  <span className="font-mono text-[11px] text-slate-600" aria-hidden>Ø</span>
                 </div>
                 <ul className="mt-6 space-y-4">
                   {WITHOUT.map((w) => (
-                    <li key={w} className="flex items-start gap-3 text-[15px] text-slate-500">
-                      <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[16px] bg-slate-100 text-slate-400"><X size={13} /></span>
+                    <li key={w} className="flex items-start gap-3 text-[15px] text-slate-600">
+                      <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[16px] bg-slate-100 text-slate-600"><X size={13} /></span>
                       {w}
                     </li>
                   ))}
@@ -615,7 +615,7 @@ export default function ArchitectPage() {
                 <div aria-hidden className="pointer-events-none absolute -right-12 -top-14 h-48 w-48 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(180,83,9,0.55), transparent)' }} />
                 <div className="relative flex items-center justify-between">
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">Col. B — With Meeticulous</span>
-                  <span className="font-mono text-[11px]" style={{ color: 'var(--ca-accent)' }}>✓</span>
+                  <span aria-hidden className="font-mono text-[11px] text-white/80">✓</span>
                 </div>
                 <ul className="relative mt-6 space-y-4">
                   {WITH_BAS.map((w) => (
@@ -639,12 +639,12 @@ export default function ArchitectPage() {
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your studio does.</span>
             </Reveal>
           </div>
-          <Reveal delay={0.08} amount={0.05} className="mt-10">
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
             <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> <span>{FEES_LINE}<AllInNote /></span></span>
-            <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
+            <span className="text-sm text-slate-600"><Lock size={14} className="mr-1.5 inline align-[-2px]" style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}<AllInNote /></span>
+            <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
           </Reveal>
@@ -667,7 +667,7 @@ export default function ArchitectPage() {
                   <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'color-mix(in srgb, var(--ca-primary) 8%, transparent)', color: 'var(--ca-primary)' }}><f.icon size={18} /></span>
                   <div>
                     <p className="text-[15px] font-bold text-[color:var(--ca-ink)]">{f.title}</p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-slate-500">{f.desc}</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-slate-600">{f.desc}</p>
                   </div>
                 </Reveal>
               ))}
@@ -675,7 +675,7 @@ export default function ArchitectPage() {
             {/* trust facts */}
             <Reveal delay={0.28} className="mt-8 flex flex-wrap justify-center gap-2.5 lg:flex-nowrap lg:justify-start">
               {TRUST_STRIP.map((it) => (
-                <span key={it.value} className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border bg-white px-3.5 py-2 text-sm font-semibold text-[color:var(--ca-ink)] lg:gap-1.5 lg:px-2 lg:text-xs" style={{ borderColor: 'rgba(26,34,48,0.12)' }}>
+                <span key={it.value} className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border bg-white px-3.5 py-2 text-sm font-semibold text-[color:var(--ca-ink)] lg:gap-1.5 lg:px-2 lg:text-xs" style={{ borderColor: 'rgba(26,34,48,0.12)' }}>
                   <it.icon size={15} style={{ color: 'var(--ca-accent)' }} /> {it.value}
                 </span>
               ))}
@@ -702,38 +702,11 @@ export default function ArchitectPage() {
                 Questions? <span style={{ color: 'var(--ca-primary)' }}>We&apos;ve got answers.</span>
               </Reveal>
             </div>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 12 · FINAL CTA (graphite + bronze mix-blend glow) ═══════════════ */}
-      <section className="relative overflow-hidden ft-fade-pad">
-        <FooterFade />
-        <div className="w-full overflow-hidden" style={{ background: 'var(--ca-ink)' }}>
-          <div className="relative px-8 py-16 sm:px-12 lg:py-20">
-            <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 h-72 w-72 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(180,83,9,0.55), transparent)' }} />
-            <div aria-hidden className="pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(circle_at_20%_20%,black,transparent_60%)]" style={gridBg} />
-            <div className="relative mx-auto w-full text-center lg:w-[70%]">
-              <Reveal as="h2" delay={0.06} className="font-heading text-[clamp(1.8rem,4.5vw,2.5rem)] font-extrabold leading-[1.1] tracking-tight text-white">
-                Spend less time arranging meetings. Spend more time designing.
-              </Reveal>
-              <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base leading-relaxed text-white/70">
-                Set up your studio&apos;s booking page today — free forever, ready to share in minutes.
-              </Reveal>
-              <Reveal delay={0.14} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              </Reveal>
-              <Reveal delay={0.18} className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2">
-                {['No credit card', 'Free forever', `${PRICES.proCut} on Pro`].map((t) => (
-                  <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70"><Check size={14} style={{ color: 'var(--ca-accent)' }} /> {t}</span>
-                ))}
-              </Reveal>
-            </div>
-          </div>
-        </div>
-      </section>
-
     </div>
   );
 }

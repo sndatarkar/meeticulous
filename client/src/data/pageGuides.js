@@ -83,34 +83,26 @@ export const PAGE_GUIDES = {
     { slug: 'digital-product-ideas-india', title: 'Digital Product Ideas for Indian Coaches and Tutors' },
     { slug: 'how-to-ask-customers-for-reviews', title: 'How to Ask Customers for Reviews (Without Sounding Needy)' },
     { to: '/templates#payment-reminders', title: 'Payment reminder messages, polite to firm' },
-    { to: '/templates#reminders', title: 'Appointment reminder messages to copy' },
   ],
   '/for/fitness': [
     { slug: 'how-to-become-freelance-personal-trainer', title: 'How to Become a Freelance Personal Trainer' },
     { slug: 'how-to-start-online-yoga-classes', title: 'How to Start Yoga Classes Online in India: Batches & UPI' },
     { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },
-    { to: '/features/payments', title: 'Take payment before the appointment' },
   ],
   '/for/life-coaches': [
     { slug: 'how-to-get-coaching-clients', title: 'How to Get Coaching Clients in India (Coaches, Consultants)' },
     { slug: 'how-to-ask-clients-for-feedback', title: 'How to Get Feedback From Clients: Templates + Timing' },
     { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },
-    { slug: 'get-started-with-meeticulous', title: 'Get Started with Meeticulous: A Beginner\'s Setup Guide' },
-    { to: '/templates#intake-questions', title: 'Client intake questions by profession' },
   ],
   '/for/business-consultant': [
     { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (December 2026)' },
     { slug: 'how-to-get-clients-as-a-consultant', title: 'How to Get Clients as a Consultant in India: 12 Ways' },
-    { slug: 'content-marketing-for-financial-advisors', title: 'Content Marketing for Financial Advisors: A 2026 Guide' },
     { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },
-    { slug: 'get-started-with-meeticulous', title: 'Get Started with Meeticulous: A Beginner\'s Setup Guide' },
-    { to: '/features/payments', title: 'Take payment before the appointment' },
   ],
   '/for/therapists': [
     { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (December 2026)' },
     { to: '/templates#intake-questions', title: 'Client intake questions by profession' },
     { to: '/templates#cancellation-policy', title: 'Cancellation and no-show policy templates' },
-    { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },
   ],
   '/for/yoga-instructors': [
     { slug: 'how-to-start-online-yoga-classes', title: 'How to Start Yoga Classes Online in India: Batches & UPI' },
@@ -118,7 +110,6 @@ export const PAGE_GUIDES = {
     { to: '/features/booking-pages', title: 'One booking page for your bio, Google and WhatsApp' },
   ],
   '/for/doctors': [
-    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (December 2026)' },
     { to: '/tools/no-show-cost-calculator', title: 'No-show cost calculator: what missed bookings cost you' },
     { to: '/templates#reminders', title: 'Appointment reminder messages to copy' },
     { to: '/templates#cancellation-policy', title: 'Cancellation and no-show policy templates' },
@@ -167,25 +158,20 @@ export const PAGE_GUIDES = {
     { slug: 'how-to-get-clients', title: 'How to Get Clients: 7 Channels Ranked for Solo Pros in India' },
     { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },
     { to: '/templates#intake-questions', title: 'Client intake questions by profession' },
-    { to: '/templates#payment-reminders', title: 'Payment reminder messages, polite to firm' },
   ],
   '/for/salon': [
     { slug: 'how-to-ask-customers-for-reviews', title: 'How to Ask Customers for Reviews (Without Sounding Needy)' },
-    { slug: 'how-to-thank-customers-for-feedback', title: 'How to Thank Customers for Feedback: 24 Templates' },
     { to: '/templates#reminders', title: 'Appointment reminder messages to copy' },
     { to: '/templates#cancellation-policy', title: 'Cancellation and no-show policy templates' },
-    { to: '/features/booking-pages', title: 'One booking page for your bio, Google and WhatsApp' },
   ],
   '/for/spa': [
     { slug: 'how-to-thank-customers-for-feedback', title: 'How to Thank Customers for Feedback: 24 Templates' },
     { to: '/templates#reminders', title: 'Appointment reminder messages to copy' },
     { to: '/templates#cancellation-policy', title: 'Cancellation and no-show policy templates' },
-    { to: '/features/booking-pages', title: 'One booking page for your bio, Google and WhatsApp' },
   ],
   '/for/photographers': [
     { slug: 'how-to-get-clients-as-a-freelancer', title: 'How to Get Clients for Freelancing in India (2026)' },
     { slug: 'how-to-ask-customers-for-reviews', title: 'How to Ask Customers for Reviews (Without Sounding Needy)' },
-    { to: '/features/payments', title: 'Take payment before the appointment' },
     { to: '/features/booking-pages', title: 'One booking page for your bio, Google and WhatsApp' },
   ],
   '/for/freelancers': [
@@ -204,19 +190,15 @@ export const PAGE_GUIDES = {
     { slug: 'how-to-get-clients', title: 'How to Get Clients: 7 Channels Ranked for Solo Pros in India' },
     { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },
     { to: '/features/booking-pages', title: 'One booking page for your bio, Google and WhatsApp' },
-    { slug: 'get-started-with-meeticulous', title: 'Get Started with Meeticulous: A Beginner\'s Setup Guide' },
   ],
   '/for/lawyers': [
     { slug: 'seo-marketing-for-law-firms', title: 'SEO Marketing for Law Firms: 2026 Growth Playbook' },
     { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },
-    { to: '/features/payments', title: 'Take payment before the appointment' },
     { to: '/templates#intake-questions', title: 'Client intake questions by profession' },
   ],
   '/for/chartered-accountants': [
     { slug: 'how-to-get-clients-for-ca-firm', title: 'How to Get Clients for a CA Firm (Within ICAI Rules)' },
-    { slug: 'content-marketing-for-financial-advisors', title: 'Content Marketing for Financial Advisors: A 2026 Guide' },
     { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },
-    { to: '/features/payments', title: 'Take payment before the appointment' },
     { to: '/templates#intake-questions', title: 'Client intake questions by profession' },
   ],
   '/for/architects': [
@@ -228,14 +210,12 @@ export const PAGE_GUIDES = {
   ],
   '/for/events': [
     { slug: 'how-to-ask-customers-for-reviews', title: 'How to Ask Customers for Reviews (Without Sounding Needy)' },
-    { to: '/features/payments', title: 'Take payment before the appointment' },
     { to: '/templates#cancellation-policy', title: 'Cancellation and no-show policy templates' },
     { to: '/templates#payment-reminders', title: 'Payment reminder messages, polite to firm' },
   ],
   '/for/agencies': [
     { slug: 'how-to-get-clients-for-digital-marketing', title: 'How to Get Clients for Digital Marketing (Agency Guide)' },
     { slug: 'how-to-get-clients-for-web-development', title: 'How to Get Clients for Web Development in India' },
-    { to: '/features/payments', title: 'Take payment before the appointment' },
     { to: '/templates#payment-reminders', title: 'Payment reminder messages, polite to firm' },
   ],
   '/for/driving-schools': [

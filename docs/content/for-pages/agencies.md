@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/for/agencies` |
-| Words live in | `client/src/pages/for/professionLandingData.js` |
+| Words live in | `client/src/pages/for/professionLandingV2Data.js` |
 | Primary keyword | scheduling software for agencies |
 | Supporting queries | client call booking for agencies; discovery call booking link; paid strategy session booking; agency audit call payment |
 | Word for the visit | session |

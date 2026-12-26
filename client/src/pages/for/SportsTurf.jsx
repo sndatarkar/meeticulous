@@ -1,3 +1,6 @@
+// Below the hero — Match night: services on team shirts · steps as passes up the pitch · flip-panel scoreboard · player-card testimonials · red card against green · match-ticket pricing.
+// (Where the older notes below differ, this line wins.)
+//
 // /for/sports-turf — bespoke, conversion-focused landing page for turf &
 // sports-arena owners in India (box cricket, football turf, badminton /
 // pickleball courts, coaching grounds).
@@ -29,7 +32,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star,
+  ArrowRight, Check, X, Star,
   CalendarCheck, LayoutDashboard, MessageCircle,
   Wallet, BellRing,
   Users, Clock3, Landmark,
@@ -49,7 +52,8 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
+import { ServiceCards, StepScene, ComparePair, Person } from './handParts';
 import { FEES_LINE } from './planFacts';
 import AllInNote from '../../components/pricing/AllInNote';
 
@@ -58,12 +62,6 @@ const START = '/become-a-host';      // real host signup funnel
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian venues'];
 
-const BENEFITS = [
-  { icon: CalendarCheck, title: 'Fill Your Slots', desc: 'Players book open slots online — no calls, no chasing.' },
-  { icon: Wallet, title: 'Paid Upfront', desc: 'Collect the full slot fee online before they arrive.' },
-  { icon: BellRing, title: 'Fewer No-Shows', desc: 'Automatic WhatsApp reminders before every slot.' },
-  { icon: LayoutDashboard, title: 'One Clear Calendar', desc: 'Every booking for your ground in a single view.' },
-];
 
 const USE_CASES = [
   { icon: Target, label: 'Box Cricket', desc: 'Hourly box-cricket and nets slots.' },
@@ -140,51 +138,55 @@ const FAQ = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
-/* Sport-category "scoreboard tile" — uniform dark floodlit card with a lime
-   top-accent bar and a faint diagonal stripe; the icon lights up lime on hover.
-   (Distinct from the CA page's alternating checkerboard grid.) */
-function UseCaseCard({ u }) {
+const LIME = '#A3E635'; // the page's floodlit lime, on dark or as a fill only
+/* A team shirt with the sport on its chest. */
+function Shirt({ i, icon: Icon }) {
+  const [body, trim] = [[LIME, '#fff'], ['var(--ca-primary)', LIME], ['var(--ca-ink)', LIME], ['var(--ca-accent)', '#fff']][i % 4];
   return (
-    <Link to={START} className="group relative flex h-full flex-col overflow-hidden rounded-[14px] border border-white/10 bg-[#0F1613] p-5 transition-colors duration-300 hover:border-[#A3E635]/50 hover:no-underline">
-      <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: 'linear-gradient(90deg, #15803D, #A3E635)' }} />
-      <span aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(163,230,53,0.07) 0 1.5px, transparent 1.5px 12px)', maskImage: 'radial-gradient(circle at 88% 90%, #000, transparent 60%)', WebkitMaskImage: 'radial-gradient(circle at 88% 90%, #000, transparent 60%)' }} />
-      <div className="relative flex items-start justify-between">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[rgba(163,230,53,0.14)] text-[#A3E635] transition-colors duration-300 group-hover:bg-[#A3E635] group-hover:text-[#0F1613]">
-          <u.icon size={22} />
-        </span>
-        <ArrowRight size={16} className="mt-1 text-white/25 transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-[#A3E635]" />
-      </div>
-      <h3 className="relative mt-4 font-heading text-[15px] font-bold text-white">{u.label}</h3>
-      <p className="relative mt-1 text-[13px] leading-snug text-white/60">{u.desc}</p>
-    </Link>
+    <span className="relative block h-[58px] w-16 flex-shrink-0">
+      <svg aria-hidden="true" viewBox="0 0 160 144" className="absolute inset-0 h-full w-full" strokeLinejoin="round">
+        <path d="M54 8 14 26 2 66l28 8 6-16v78h88V58l6 16 28-8-12-40-40-18q-26 22-52 0Z" fill={body} /><path d="M54 8q26 22 52 0l-6-4q-20 16-40 0Z" fill={trim} /><path d="M4 58l28 9M156 58l-28 9M36 122h88" stroke={trim} strokeWidth="7" />
+      </svg>
+      <span className="absolute inset-x-0 top-[21px] flex justify-center" style={{ color: i % 4 === 1 || i % 4 === 2 ? 'var(--mt-white)' : 'var(--ca-ink)' }}><Icon size={18} strokeWidth={2.4} aria-hidden="true" /></span>
+    </span>
   );
 }
-
-/* How-it-works: left image tracks the active step; steps auto-advance every 2.5s
-   (looping) and a click selects a step and restarts the timer. */
-/* Turf "playbook" — a horizontal 3-step row with big faint numbers, an icon badge
-   and a connecting line. (Distinct from the CA page's image + auto-advance timeline.) */
-function HowItWorks({ steps }) {
+/* The referee's card: red or green. */
+function RefCard({ good }) {
   return (
-    <div className="relative mt-16 grid gap-6 md:grid-cols-3">
-      <span aria-hidden className="pointer-events-none absolute left-8 right-8 top-[3.4rem] hidden h-px md:block" style={{ background: 'linear-gradient(90deg, transparent, rgba(21,128,61,0.35), transparent)' }} />
-      {steps.map((s, i) => (
-        <Reveal key={s.title} delay={i * 0.1} className="relative">
-          <div className="flex h-full flex-col rounded-[16px] border border-black/[0.06] bg-white p-6 shadow-[0_14px_34px_-24px_rgba(17,17,17,0.3)]">
-            <div className="flex items-center justify-between">
-              <span className="font-heading text-5xl font-extrabold leading-none tracking-tight" style={{ color: 'rgba(21,128,61,0.18)' }}>{String(i + 1).padStart(2, '0')}</span>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-[0_8px_20px_-10px_rgba(21,128,61,0.8)]" style={{ background: 'var(--ca-primary)' }}>
-                <s.icon size={22} />
-              </span>
-            </div>
-            <h3 className="mt-5 font-heading text-lg font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{s.desc}</p>
-          </div>
-        </Reveal>
-      ))}
+    <svg viewBox="22 -2 96 116" className="h-[72px] w-[60px]">
+      <g transform={`rotate(${good ? 7 : -9} 70 60)`}><rect x="34" y="6" width="72" height="100" rx="10" fill={good ? 'var(--ca-accent)' : 'var(--danger, #C4320A)'} /><path d={good ? 'm52 56 14 14 24-28' : 'M54 40l32 32M86 40 54 72'} fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" /></g>
+    </svg>
+  );
+}
+function Ball({ on }) {
+  return <svg aria-hidden="true" viewBox="0 0 48 48" className="h-8 w-8 flex-shrink-0 transition-transform duration-200 motion-reduce:transition-none" style={{ transform: on ? 'rotate(72deg)' : 'none' }}><circle cx="24" cy="24" r="21" fill={on ? LIME : '#fff'} stroke="var(--ca-ink)" strokeWidth="3" /><path d="m24 14 9.5 7-3.6 11H18l-3.6-11Z" fill="var(--ca-ink)" /><path d="M24 14V4M33.500 21l9-4M30 32l6 8M18 32l-6 8M14.500 21l-9-4" stroke="var(--ca-ink)" strokeWidth="3" /></svg>;
+}
+
+
+/* Floating glass card over the hero — mirrors the homepage hero. */
+function GlassCard({ icon: Icon, label, value, accent, className = '', float = '' }) {
+  return (
+    <div className={`brand-glass ${float} absolute flex items-center gap-3 rounded-2xl px-4 py-3 ${className}`}>
+      <span
+        className="flex h-10 w-10 items-center justify-center rounded-xl"
+        style={accent
+          ? { backgroundColor: 'color-mix(in srgb, var(--ca-accent) 16%, transparent)', color: 'var(--ca-accent)' }
+          : { backgroundColor: 'rgba(17,17,17,0.05)', color: '#404040' }}
+      >
+        <Icon size={18} />
+      </span>
+      <div>
+        <div className="text-[11px] font-medium text-neutral-500">{label}</div>
+        <div className="text-sm font-semibold" style={{ color: accent ? 'var(--ca-accent)' : 'var(--ca-ink)' }}>{value}</div>
+      </div>
     </div>
   );
 }
+
+
+/* How-it-works: left image tracks the active step; steps auto-advance every 2.5s
+   (looping) and a click selects a step and restarts the timer. */
 
 /* Decorative CSS pattern behind a card — grid / dots / rings / stripes, faded from
    one corner so it adds life without touching the text. */
@@ -212,7 +214,7 @@ function IntegrationHub() {
   return (
     <div className="relative mx-auto max-w-5xl">
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-[46rem] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(21,128,61,0.10), transparent)' }} />
-      <div className="relative grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      <div className="relative grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {TOOLS_ALL.map((t, i) => (
           <Reveal key={t.name} delay={(i % 3) * 0.06}>
             <ToolCard t={t} />
@@ -234,12 +236,10 @@ function FaqAccordion() {
           type="button"
           onClick={() => setOpen(isOpen ? -1 : i)}
           aria-expanded={isOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
+          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'rgba(22,163,74,0.1)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <Ball on={isOpen} />
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
@@ -252,7 +252,7 @@ function FaqAccordion() {
     );
   };
   return (
-    <div className="space-y-3">{FAQ.map((f, i) => renderItem(f, i))}</div>
+    <div className="space-y-2.5">{FAQ.map((f, i) => renderItem(f, i))}</div>
   );
 }
 
@@ -294,7 +294,7 @@ export default function SportsTurf() {
   };
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -328,9 +328,9 @@ export default function SportsTurf() {
 
           {/* TEXT — left, over the black */}
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
-            <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
+            <div className="w-full py-14 text-center sm:py-16 lg:max-w-[26rem] xl:max-w-[38rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="text-[clamp(1.5rem,3.6vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-white">
-                Online booking software for{' '}
+                Appointment booking software for{' '}
                 <span style={{ color: '#A3E635' }}>sports turfs and arenas.</span> Slots paid before the game.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg lg:mx-0">
@@ -342,7 +342,7 @@ export default function SportsTurf() {
                   className="btn flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgba(22,163,74,0.7)] transition-opacity hover:opacity-90 hover:no-underline sm:w-auto"
                   style={{ background: 'var(--ca-primary)' }}
                 >
-                  Create a Free Account <ArrowRight size={16} />
+                  Create Your Booking Page <ArrowRight size={16} />
                 </Link>
                 <Link to="/team/book-a-demo-for-meeticulous" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#A3E635] hover:no-underline">
                   Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
@@ -360,26 +360,10 @@ export default function SportsTurf() {
 
         </div>
 
-        {/* Four benefits — scoreboard-style tiles, below the hero */}
-        <div className="relative mx-auto grid max-w-7xl gap-3 px-5 pb-14 pt-10 sm:grid-cols-2 sm:gap-4 sm:px-8 lg:grid-cols-4 lg:pb-16">
-          {BENEFITS.map((b, i) => (
-            <Reveal key={b.title} delay={(i % 4) * 0.06}>
-              <div className="group flex h-full flex-col rounded-[24px] border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm transition-colors hover:border-[#A3E635]/40">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[rgba(163,230,53,0.14)] text-[#A3E635] transition-colors duration-300 group-hover:bg-[#A3E635] group-hover:text-[#12321f]">
-                    <b.icon size={18} />
-                  </span>
-                  <div className="font-heading text-sm font-bold text-white">{b.title}</div>
-                </div>
-                <p className="mt-2 text-xs leading-snug text-white/70">{b.desc}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </section>
 
       {/* ═══════════════ 3 · SPORT USE CASES ═══════════════ */}
-      <section id="usecases" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section id="usecases" className="px-5 py-14 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -389,18 +373,22 @@ export default function SportsTurf() {
               From box cricket to badminton courts, take every slot booking in one place.
             </Reveal>
           </div>
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {USE_CASES.map((u, i) => (
-              <Reveal key={u.label} delay={(i % 4) * 0.05}>
-                <UseCaseCard u={u} />
-              </Reveal>
-            ))}
+          <div className="[&>div]:!mt-8">
+          <ServiceCards items={USE_CASES} cols={4} grid="gap-4 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-4">
+            {(u, i) => (
+              // one plain card per sport, with its team shirt beside the text
+              <span className="flex h-full items-center gap-4 rounded-xl bg-white p-4 transition-colors duration-200 group-hover:bg-[color:color-mix(in_srgb,var(--ca-primary)_12%,white)]">
+                <Shirt i={i} icon={u.icon} />
+                <span><span className="block font-heading text-[16px] font-bold leading-snug">{u.label}</span><span className="mt-0.5 block text-[13.5px] leading-snug text-neutral-600">{u.desc}</span></span>
+              </span>
+            )}
+          </ServiceCards>
           </div>
         </div>
       </section>
 
       {/* ═══════════════ 4 · HOW IT WORKS ═══════════════ */}
-      <section id="how" className="px-5 pb-10 pt-20 sm:px-8 lg:pb-14 lg:pt-28">
+      <section id="how" className="px-5 pb-8 pt-14 sm:px-8 lg:pb-10 lg:pt-16">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -411,12 +399,20 @@ export default function SportsTurf() {
             </Reveal>
           </div>
 
-          <HowItWorks steps={STEPS} />
+          <div className="relative">
+            {/* three passes up the pitch */}
+            <svg aria-hidden="true" viewBox="0 0 900 200" preserveAspectRatio="none" className="absolute inset-x-0 top-0 hidden h-[152px] w-full rounded-2xl md:block" fill="none">
+              <rect width="900" height="200" fill="var(--ca-primary)" />{[0, 2, 4, 6, 8].map((n) => <rect key={n} x={n * 100} width="100" height="200" fill="rgba(255,255,255,.07)" />)}
+              <g stroke="rgba(255,255,255,.65)" strokeWidth="3" ><path d="M12 12h876v176H12ZM450 12v176M12 56h70v88H12M888 56h-70v88h70" vectorEffect="non-scaling-stroke" /></g>
+              <path d="M150 100C230 10 370 10 450 100S670 190 750 100" stroke={LIME} strokeWidth="4" strokeDasharray="10 9" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <StepScene steps={STEPS} cols="md:grid-cols-3" grid="!mt-8 gap-x-6 !gap-y-9" artClass="h-[108px] md:h-[152px] !items-center max-md:rounded-2xl max-md:bg-[color:var(--ca-primary)]" art={(i, st) => <span className="relative flex h-20 w-20 items-center justify-center rounded-full border-[6px]" style={{ background: 'var(--ca-ink)', borderColor: LIME, color: LIME }}><st.icon size={30} /></span>} />
+          </div>
         </div>
       </section>
 
       {/* ═══════════════ 5 · INTEGRATIONS HUB ═══════════════ */}
-      <section id="features" className="px-5 pb-20 pt-6 sm:px-8 lg:pb-28 lg:pt-8">
+      <section id="features" className="px-5 pb-14 pt-4 sm:px-8 lg:pb-16 lg:pt-6">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -426,8 +422,8 @@ export default function SportsTurf() {
               Connect your calendar, payments and WhatsApp — Meeticulous fits your workflow, no rewiring.
             </Reveal>
           </div>
-          <div className="mt-12"><IntegrationHub /></div>
-          <Reveal delay={0.1} className="mt-14 text-center">
+          <div className="mt-8"><IntegrationHub /></div>
+          <Reveal delay={0.1} className="mt-7 text-center">
             <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
@@ -436,7 +432,7 @@ export default function SportsTurf() {
       </section>
 
       {/* ═══════════════ 6 · IMPACT (scoreboard band) ═══════════════ */}
-      <section className="relative overflow-hidden px-5 py-20 text-white sm:px-8 lg:py-24" style={{ background: 'var(--ca-ink)' }}>
+      <section className="relative overflow-hidden px-5 py-12 text-white sm:px-8 lg:py-14" style={{ background: 'var(--ca-ink)' }}>
         <div aria-hidden className="pointer-events-none absolute -top-20 left-1/2 h-64 w-[46rem] max-w-full -translate-x-1/2 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(163,230,53,0.14), transparent)' }} />
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 84px)', maskImage: 'linear-gradient(180deg, transparent, #000 40%, transparent)', WebkitMaskImage: 'linear-gradient(180deg, transparent, #000 40%, transparent)' }} />
         <div className="relative z-10 mx-auto max-w-6xl">
@@ -450,28 +446,31 @@ export default function SportsTurf() {
           </div>
 
           {/* scoreboard row */}
-          <div className="mt-12 grid gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-3">
-            {[
+          <div className="mt-8 rounded-3xl border-[6px] border-white/15 p-4 sm:p-5" style={{ background: '#000' }}>
+            <div className="grid gap-6 sm:grid-cols-3">
+              {[
               { v: '24/7', l: 'Bookings taken, day or night', note: 'Your page never sleeps' },
               { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'You pay only the payment charge and tax' },
               { v: '₹0', l: 'To get started', note: 'Free forever, no card' },
-            ].map((s, i) => (
-              <Reveal key={s.l} delay={i * 0.08} className="bg-ink p-8 text-center">
-                <div className="font-heading text-5xl font-extrabold tracking-tight sm:text-6xl" style={{ color: '#A3E635' }}>{s.v}</div>
-                <div className="mt-3 text-sm font-semibold text-white">{s.l}</div>
-                <p className="mt-1 text-xs text-white/55">{s.note}</p>
-              </Reveal>
-            ))}
+              ].map((s, i) => (
+                <Reveal key={s.l} delay={i * 0.08} className="text-center">
+                  {/* a flip panel, split across the middle */}
+                  <div className="relative flex h-24 items-center justify-center overflow-hidden rounded-lg font-heading text-5xl font-extrabold tracking-tight" style={{ background: 'linear-gradient(#1b2420 50%, #101714 50%)', color: LIME }}>{s.v}<span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-black" /></div>
+                  <div className="mt-3 text-[15px] font-bold text-white">{s.l}</div>
+                  <p className="mt-1 text-[13px] text-white/75">{s.note}</p>
+                </Reveal>
+              ))}
+            </div>
           </div>
 
           {/* community CTA bar */}
           <Reveal delay={0.12} className="mt-4">
-            <a href="https://whatsapp.com/channel/0029Vb8ZyHP6GcG6LRA2K81Y" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 rounded-[20px] border border-[#A3E635]/30 bg-[#A3E635]/[0.08] p-6 hover:no-underline sm:p-7">
+            <a href="https://whatsapp.com/channel/0029Vb8ZyHP6GcG6LRA2K81Y" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 rounded-[20px] border border-[#A3E635]/30 bg-[#A3E635]/[0.08] px-5 py-4 hover:no-underline sm:px-6">
               <div>
                 <div className="font-heading text-lg font-extrabold text-white sm:text-xl">Join the community</div>
                 <p className="mt-1 text-sm text-white/60">Connect with fellow turf owners growing on Meeticulous.</p>
               </div>
-              <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-ink transition-transform group-hover:translate-x-1" style={{ background: '#A3E635' }}>
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-ink transition-transform group-hover:translate-x-1" style={{ background: '#A3E635' }}>
                 <ArrowRight size={20} />
               </span>
             </a>
@@ -480,122 +479,63 @@ export default function SportsTurf() {
       </section>
 
       {/* ═══════════════ 7 · TESTIMONIALS ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
-            <Reveal as="h2" delay={0.05} className="mt-4 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+            <Reveal as="h2" delay={0.05} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               What hosts say about <span style={{ color: 'var(--ca-primary)' }}>Meeticulous.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-3 text-base text-neutral-500">
               Hear how hosts fill more slots and cut the admin with Meeticulous.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-5 lg:grid-cols-5">
-            {/* featured quote */}
-            <Reveal className="lg:col-span-2">
-              <figure className="relative flex h-full flex-col justify-between overflow-hidden rounded-[20px] p-8 text-white" style={{ background: 'var(--ca-ink)' }}>
-                <span aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(163,230,53,0.06) 0 1.5px, transparent 1.5px 12px)', maskImage: 'radial-gradient(circle at 90% 90%, #000, transparent 60%)', WebkitMaskImage: 'radial-gradient(circle at 90% 90%, #000, transparent 60%)' }} />
-                <div className="relative">
-                  <blockquote className="mt-5 font-heading text-xl font-semibold leading-snug text-white sm:text-2xl">&ldquo;{CA_TESTIMONIALS[0].quote}&rdquo;</blockquote>
-                </div>
-                <figcaption className="relative mt-8 flex items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl text-base font-bold" style={{ background: '#A3E635', color: '#0B0F12' }}>{CA_TESTIMONIALS[0].name.charAt(0)}</span>
-                  <div>
-                    <div className="text-sm font-bold text-white">{CA_TESTIMONIALS[0].name}</div>
-                    <div className="text-xs text-white/55">{CA_TESTIMONIALS[0].role}</div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {CA_TESTIMONIALS.map((t, i) => (
+              <Reveal key={t.name} delay={(i % 3) * 0.05} className="h-full">
+                {/* a player card */}
+                <figure className="flex h-full flex-col overflow-hidden rounded-2xl border-4 bg-white" style={{ borderColor: i % 2 ? LIME : 'var(--ca-primary)' }}>
+                  <div aria-hidden="true" className="flex h-16 items-end justify-between px-5" style={{ background: 'var(--ca-ink)', backgroundImage: 'repeating-linear-gradient(135deg, rgba(163,230,53,.16) 0 2px, transparent 2px 14px)' }}>
+                    <span className="pb-3 font-heading text-4xl font-extrabold leading-none" style={{ color: LIME }}>{[7, 10, 4, 11, 1, 9][i]}</span>
+                    <span className="flex h-14 w-14 translate-y-4 items-center justify-center rounded-full border-4 border-white font-heading text-xl font-extrabold" style={{ background: LIME, color: 'var(--ca-ink)' }}>{t.name.replace(/^(Ar|Dr)\. /, '').charAt(0)}</span>
                   </div>
-                </figcaption>
-              </figure>
-            </Reveal>
-
-            {/* supporting cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-3">
-              {CA_TESTIMONIALS.slice(1).map((t, i) => (
-                <Reveal key={t.name} delay={(i % 2) * 0.06}>
-                  <figure className="flex h-full flex-col rounded-[16px] border border-black/[0.06] bg-white p-5 shadow-[0_8px_30px_rgba(17,17,17,0.05)]">
-                    <blockquote className="mt-3 text-[13.5px] leading-relaxed text-neutral-600">&ldquo;{t.quote}&rdquo;</blockquote>
-                    <figcaption className="mt-4 flex items-center gap-2.5">
-                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white" style={{ background: 'var(--ca-primary)' }}>{t.name.charAt(0)}</span>
-                      <div>
-                        <div className="text-[13px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
-                        <div className="text-[11px] text-neutral-500">{t.role}</div>
-                      </div>
-                    </figcaption>
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
+                  <blockquote className="flex-1 px-5 pt-6 text-[15px] font-medium leading-relaxed text-[color:var(--ca-ink)]">&ldquo;{t.quote}&rdquo;</blockquote>
+                  <Person t={t} className="px-5 pb-5 pt-3.5" />
+                </figure>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ═══════════════ 8 · OLD WAY vs Meeticulous ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section className="px-5 py-14 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
-            <Reveal as="h2" delay={0.05} className="mt-4 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+            <Reveal as="h2" delay={0.05} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               The old way vs <span style={{ color: 'var(--ca-primary)' }}>a better way to run your ground.</span>
             </Reveal>
           </div>
 
-          <Reveal className="relative mt-14 grid overflow-hidden rounded-[24px] shadow-[0_24px_60px_-30px_rgba(17,17,17,0.4)] lg:grid-cols-2">
-            {/* VS badge on the seam */}
-            <div aria-hidden className="absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 lg:block">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white font-heading text-lg font-extrabold text-white shadow-xl" style={{ background: 'var(--ca-primary)' }}>VS</span>
-            </div>
-
-            {/* OLD WAY half */}
-            <div className="bg-white p-7 sm:p-9">
-              <h3 className="flex items-center gap-2 font-heading text-lg font-bold text-neutral-500"><X size={18} className="text-error-fg" /> The old way</h3>
-              <div className="mt-6 flex flex-col gap-4">
-                {OLD_WAY.map((item) => (
-                  <div key={item.title} className="flex gap-3">
-                    <item.icon size={17} className="mt-0.5 shrink-0 text-error-fg" />
-                    <div>
-                      <p className="text-[14px] font-semibold text-neutral-700">{item.title}</p>
-                      <p className="mt-0.5 text-[13px] leading-snug text-neutral-500">{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* NEW WAY half — dark floodlit */}
-            <div className="relative overflow-hidden p-7 text-white sm:p-9" style={{ background: 'var(--ca-ink)' }}>
-              <span aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(163,230,53,0.06) 0 1.5px, transparent 1.5px 12px)', maskImage: 'radial-gradient(circle at 92% 8%, #000, transparent 65%)', WebkitMaskImage: 'radial-gradient(circle at 92% 8%, #000, transparent 65%)' }} />
-              <h3 className="relative flex items-center gap-2 font-heading text-lg font-bold text-white"><Check size={18} style={{ color: '#A3E635' }} /> With Meeticulous</h3>
-              <div className="relative mt-6 flex flex-col gap-4">
-                {NEW_WAY.map((item) => (
-                  <div key={item.title} className="flex gap-3">
-                    <item.icon size={17} className="mt-0.5 shrink-0" style={{ color: '#A3E635' }} />
-                    <div>
-                      <p className="text-[14px] font-semibold text-white">{item.title}</p>
-                      <p className="mt-0.5 text-[13px] leading-snug text-white/60">{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
+          <ComparePair old={OLD_WAY} now={NEW_WAY} oldTitle="The old way" art={(good) => <RefCard good={good} />} compact />
         </div>
       </section>
 
       {/* ═══════════════ 10 · PRICING ═══════════════ */}
-      <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="pricing" className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
-            <Reveal as="h2" delay={0.05} className="mt-4 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+            <Reveal as="h2" delay={0.05} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your bookings do.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-4 text-base text-neutral-500">
               Choose a plan that fits your ground today. Upgrade when you need more.
             </Reveal>
           </div>
-          <Reveal delay={0.08} amount={0.05} className="mt-10">
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
             <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} className="text-success-fg" /> <span>{FEES_LINE}<AllInNote /></span></span>
+            <span className="text-sm text-neutral-500"><Lock size={14} className="mr-1.5 inline align-[-2px] text-success-fg" /> {FEES_LINE}<AllInNote /></span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -604,8 +544,8 @@ export default function SportsTurf() {
       </section>
 
       {/* ═══════════════ 11 · ABOUT ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <section className="px-5 py-14 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
+        <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2 lg:gap-14">
           {/* LEFT — icon art */}
           <Reveal className="relative order-2 mx-auto w-full max-w-xl lg:order-1 lg:mx-0">
             <img src="/images/ca-about.png" alt="Meeticulous mascots with a laptop, booking calendar and checklist" loading="lazy" width={588} height={425} className="mx-auto h-auto w-full max-w-xl object-contain" />
@@ -613,7 +553,7 @@ export default function SportsTurf() {
 
           {/* RIGHT — text */}
           <div className="order-1 text-center lg:order-2 lg:text-left">
-            <Reveal as="h2" delay={0.05} className="mt-4 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+            <Reveal as="h2" delay={0.05} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Small businesses deserve better tools.
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-neutral-600">
@@ -622,7 +562,7 @@ export default function SportsTurf() {
             <Reveal as="p" delay={0.1} className="mt-4 text-[15px] font-medium text-neutral-500">
               Built for Indian businesses. Designed for the way modern venues actually run.
             </Reveal>
-            <Reveal delay={0.12} className="mt-8 grid gap-x-6 gap-y-5 text-left sm:grid-cols-2">
+            <Reveal delay={0.12} className="mt-6 grid gap-x-6 gap-y-4 text-left sm:grid-cols-2">
               {TRUST_STRIP.map((it) => (
                 <div key={it.label} className="flex items-start gap-3">
                   <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white" style={{ background: 'var(--ca-primary)' }}>
@@ -635,7 +575,7 @@ export default function SportsTurf() {
                 </div>
               ))}
             </Reveal>
-            <Reveal delay={0.14} className="mt-8">
+            <Reveal delay={0.14} className="mt-6">
               <Link to="/about" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
                 Know More About Us <ArrowRight size={16} />
               </Link>
@@ -648,36 +588,17 @@ export default function SportsTurf() {
       <PageByline />
       <PageGuides />
 
-      <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="faq" className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-primary)' }}>We&apos;ve got answers.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 13 · FINAL CTA (floodlit) ═══════════════ */}
-      <section className="ft-fade-pad relative overflow-hidden px-5 py-24 text-center sm:px-8" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #123A24 0%, #0B0F12 60%)' }}>
-        <FooterFade />
-        <div aria-hidden className="pointer-events-none absolute -top-16 left-1/2 h-56 w-[42rem] -translate-x-1/2 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(163,230,53,0.18), transparent)' }} />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-
-          <Reveal as="h2" delay={0.06} className="font-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-            Spend less time on the phone. <span style={{ color: '#A3E635' }}>Spend more time filling your ground.</span>
-          </Reveal>
-          <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base text-white/60">
-            Set up your booking page today and give players a simpler way to reserve a slot.
-          </Reveal>
-          <Reveal delay={0.14} className="mt-8">
-          </Reveal>
-          <Reveal as="p" delay={0.18} className="mt-4 text-xs text-white/60">No credit card required</Reveal>
-        </div>
-      </section>
-
     </div>
   );
 }

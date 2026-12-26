@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/for/therapists` |
-| Words live in | `client/src/pages/for/professionLandingData.js` |
+| Words live in | `client/src/pages/for/professionLandingV2Data.js` |
 | Primary keyword | therapist booking software |
 | Supporting queries | booking software for psychologists; counselling session booking India; online therapy session payment; therapist cancellation policy |
 | Word for the visit | session |

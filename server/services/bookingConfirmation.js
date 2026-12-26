@@ -204,6 +204,8 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
   // 2a-ii) Activation funnel: emit host_first_booking (host-keyed) on the host's
   //        first paid booking. Never throws.
   const firstBooking = await require('./hostActivation').maybeTrackFirstBooking({ host, booking });
+  // Free bookings reported theirs in createBooking; a resent confirmation must not repeat it.
+  if (Number(booking.customer_total) > 0) await require('./hostActivation').trackFirstBookingOfAnyKind(booking);
 
   // 2a-ii-b) Celebrate that first paid booking — the host's aha moment (email now;
   //          WhatsApp later). Reuses the existing MILESTONE_FIRST_BOOKING template

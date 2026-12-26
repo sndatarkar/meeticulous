@@ -35,38 +35,39 @@ const TRUST = [
 ];
 
 // `lift={false}` turns off the hover lift (the photo-studio page has none).
-export function V2Integrations({ wrap, Decor = null, cardClass = 'rounded-[24px] border border-black/[0.08]', lift = true }) {
+// `tight` (here and below) is the smaller size: less padding, smaller cards and type.
+export function V2Integrations({ wrap, Decor = null, cardClass = 'rounded-[24px] border border-black/[0.08]', lift = true, tight = false }) {
   return (
-    <section id="integrations" className="px-5 py-20 sm:px-8 lg:py-24">
+    <section id="integrations" className={`px-5 sm:px-8 ${tight ? 'py-12 lg:py-16' : 'py-20 lg:py-24'}`}>
       <div className={`mx-auto ${wrap}`}>
         <div className="mx-auto max-w-2xl text-center">
           <Reveal as="h2" className="font-heading text-[clamp(1.7rem,3.3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.02em]">
             Works with the tools you <span style={{ color: 'var(--v2-heading-accent)' }}>already use.</span>
           </Reveal>
-          <Reveal as="p" delay={0.06} className="mt-4 text-[15.5px] leading-relaxed text-black/55">
+          <Reveal as="p" delay={0.06} className="mt-4 text-[15.5px] leading-relaxed text-black/60">
             Connect your calendar, meetings, payments and WhatsApp. Meeticulous fits how you already work, no rewiring.
           </Reveal>
         </div>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={tight ? 'mt-8 flex flex-wrap justify-center gap-3' : 'mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>
           {TOOLS.map((t, i) => (
-            <Reveal key={t.name} delay={(i % 3) * 0.05}>
-              <div className={`group relative flex h-full items-start gap-4 bg-white p-5 ${lift ? 'transition-transform duration-200 hover:-translate-y-0.5' : ''} ${cardClass}`}>
+            <Reveal key={t.name} delay={(i % 3) * 0.05} className={tight ? 'w-[calc(50%-6px)] lg:w-[calc(25%-9px)]' : undefined}>
+              <div className={`group relative flex h-full items-start bg-white ${tight ? 'flex-col gap-2 p-3.5 sm:flex-row sm:gap-3' : 'gap-4 p-5'} ${lift ? 'transition-transform duration-200 hover:-translate-y-0.5' : ''} ${cardClass}`}>
                 {Decor && <Decor />}
-                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full" style={{ background: 'var(--v2-wash)' }}>
+                <span className={`flex flex-shrink-0 items-center justify-center rounded-full ${tight ? 'h-9 w-9' : 'h-11 w-11'}`} style={{ background: 'var(--v2-wash)' }}>
                   {t.logo
-                    ? <img src={t.logo} alt={`${t.name} logo`} loading="lazy" className="h-6 w-6 object-contain" />
-                    : <ToolLogo name={t.icon} size={24} className="h-6 w-6" />}
+                    ? <img src={t.logo} alt={`${t.name} logo`} loading="lazy" className={`object-contain ${tight ? 'h-5 w-5' : 'h-6 w-6'}`} />
+                    : <ToolLogo name={t.icon} size={tight ? 20 : 24} className={tight ? 'h-5 w-5' : 'h-6 w-6'} />}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-heading text-[15px] font-bold" style={{ margin: 0 }}>{t.name}</h3>
-                  <p className="mt-1 text-[13px] leading-relaxed text-black/55">{t.sub}</p>
+                  <h3 className={`font-heading font-bold ${tight ? 'text-[14px]' : 'text-[15px]'}`} style={{ margin: 0 }}>{t.name}</h3>
+                  <p className={tight ? 'mt-0.5 text-[12.5px] leading-snug text-black/60' : 'mt-1 text-[13px] leading-relaxed text-black/60'}>{t.sub}</p>
                 </div>
               </div>
             </Reveal>
           ))}
         </div>
-        <Reveal delay={0.1} className="mt-10 text-center">
-          <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose" style={{ color: 'var(--v2-accent-ink)' }}>
+        <Reveal delay={0.1} className={`${tight ? 'mt-6' : 'mt-10'} text-center`}>
+          <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline" style={{ color: 'var(--v2-accent-ink)' }}>
             Explore all features <ArrowRight size={16} />
           </Link>
         </Reveal>
@@ -78,19 +79,19 @@ export function V2Integrations({ wrap, Decor = null, cardClass = 'rounded-[24px]
 /* The shared plan cards in this page's colours. They have no hover lift, so a skin's
    `lift={false}` always holds. `wrap` (optional) widens pricing to the page's full
    content width instead of max-w-5xl. */
-export function V2Pricing({ Decor = null, cardClass = 'rounded-[24px] border border-black/[0.08]', wrap = 'max-w-5xl' }) {
+export function V2Pricing({ Decor = null, cardClass = 'rounded-[24px] border border-black/[0.08]', wrap = 'max-w-5xl', tight = false }) {
   return (
-    <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-24">
-      <div className={`mx-auto ${wrap}`}>
+    <section id="pricing" className={`px-5 sm:px-8 ${tight ? 'py-12 lg:py-16' : 'py-20 lg:py-24'}`}>
+      <div className={`mx-auto ${tight ? 'max-w-5xl' : wrap}`}>
         <div className="mx-auto max-w-2xl text-center">
           <Reveal as="h2" className="font-heading text-[clamp(1.7rem,3.3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.02em]">
             Start free. <span style={{ color: 'var(--v2-accent-ink)' }}>Upgrade when you are ready.</span>
           </Reveal>
-          <Reveal as="p" delay={0.06} className="mt-4 text-[15.5px] leading-relaxed text-black/55">
+          <Reveal as="p" delay={0.06} className="mt-4 text-[15.5px] leading-relaxed text-black/60">
             One price, GST included. No setup fee, no lock-in, cancel anytime. {FEES_LINE}
           </Reveal>
         </div>
-        <Reveal delay={0.08} amount={0.05} className="mt-10">
+        <Reveal delay={0.08} amount={0.05} className="mt-7">
           <BlogSeoPricing theme="var(--v2-accent-cta)" Decor={Decor} cardClass={cardClass} />
         </Reveal>
         <Reveal delay={0.1} className="mt-8 text-center">
@@ -103,19 +104,19 @@ export function V2Pricing({ Decor = null, cardClass = 'rounded-[24px] border bor
   );
 }
 
-export function V2About({ wrap, label, background = 'var(--v2-wash)', Decor = null, cardClass = 'rounded-[24px] border border-black/[0.08]', compact = false, cardsOnLeft = false }) {
+export function V2About({ wrap, label, background = 'var(--v2-wash)', Decor = null, cardClass = 'rounded-[24px] border border-black/[0.08]', compact = false, cardsOnLeft = false, tight = false }) {
   const trustCards = (
           <div className="grid gap-3 sm:grid-cols-2">
           {TRUST.map((it, i) => (
             <Reveal key={it.value} delay={i * 0.05}>
-              <div className={`group relative flex h-full items-start gap-3 bg-white p-5 ${cardClass}`}>
+              <div className={`group relative flex h-full items-start gap-3 bg-white ${tight ? 'p-3.5' : 'p-5'} ${cardClass}`}>
                 {Decor && <Decor />}
                 <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full" style={{ background: 'var(--v2-wash)', color: 'var(--v2-accent-ink)' }}>
                   <it.icon size={18} />
                 </span>
                 <div>
                   <div className="text-[14px] font-bold">{it.value}</div>
-                  <div className="mt-0.5 text-[12.5px] leading-snug text-black/55">{it.label}</div>
+                  <div className="mt-0.5 text-[12.5px] leading-snug text-black/60">{it.label}</div>
                 </div>
               </div>
             </Reveal>
@@ -144,7 +145,7 @@ export function V2About({ wrap, label, background = 'var(--v2-wash)', Decor = nu
               ))}
             </Reveal>
             <Reveal delay={0.14} className="mt-6">
-              <Link to="/about" className="inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose" style={{ color: 'var(--v2-accent-ink)' }}>
+              <Link to="/about" className="inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline" style={{ color: 'var(--v2-accent-ink)' }}>
                 Know more about us <ArrowRight size={16} />
               </Link>
             </Reveal>
@@ -154,7 +155,7 @@ export function V2About({ wrap, label, background = 'var(--v2-wash)', Decor = nu
     );
   }
   return (
-    <section id="about" className="px-5 py-20 sm:px-8 lg:py-24" style={{ background }}>
+    <section id="about" className={`px-5 sm:px-8 ${tight ? 'py-12 lg:py-16' : 'py-20 lg:py-24'}`} style={{ background }}>
       <div className={`mx-auto grid ${wrap} items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16`}>
         <div className="text-center lg:text-left">
           <Reveal as="h2" className="font-heading text-[clamp(1.7rem,3.3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.02em]">
@@ -167,7 +168,7 @@ export function V2About({ wrap, label, background = 'var(--v2-wash)', Decor = nu
           </Reveal>
           {cardsOnLeft && <div className="mt-6 text-left">{trustCards}</div>}
           <Reveal delay={0.1} className="mt-8">
-            <Link to="/about" className="inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose" style={{ color: 'var(--v2-accent-ink)' }}>
+            <Link to="/about" className="inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline" style={{ color: 'var(--v2-accent-ink)' }}>
               Know more about us <ArrowRight size={16} />
             </Link>
           </Reveal>
