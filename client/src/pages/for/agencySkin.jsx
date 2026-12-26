@@ -126,7 +126,7 @@ export default function AgencySections({ data, wrap, Counter, routeStart }) {
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className={`mx-auto ${wrap}`}>
           <SectionHead title={whatYouGet.title} accent={whatYouGet.accent} lead={whatYouGet.lead} />
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-4">
             {whatYouGet.items.map((it, i) => {
               const Icon = SERVICE_ICONS[i % SERVICE_ICONS.length];
               return (

@@ -2395,9 +2395,9 @@ export const V2_LANDING = {
       accent: 'own client-services lead.',
       lead: 'Calls, paid sessions and reminders, off your team’s plate.',
       items: [
-        { title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Prospects reserve calls while your team is deep in delivery.' },
+        { title: 'Bookings around the clock', desc: 'Your page is live 24/7. Prospects book calls while your team is deep in delivery.' },
         { title: 'Paid sessions upfront', desc: 'Charge for strategy sessions, audits or workshops via UPI, card or netbanking.' },
-        { title: 'Reminders that cut no-shows', desc: `Email + WhatsApp reminders send themselves before every call — no one on the team chases leads. ${WHATSAPP_LINE}` },
+        { title: 'Reminders that cut no-shows', desc: 'Email and WhatsApp, before every call. On Starter, WhatsApp covers your first 14 days.' },
         { title: 'Serious leads only', desc: 'Paid strategy slots filter tyre-kickers before they reach your calendar.' },
         { title: 'Google Calendar sync', desc: 'Busy times are blocked, so a prospect only sees slots you can actually take.' },
         { title: 'Meet links included', desc: 'A Google Meet link is added to every online booking automatically.' },
