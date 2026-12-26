@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/for/tutors` |
-| Words live in | `client/src/pages/for/professionLandingData.js` |
+| Words live in | `client/src/pages/for/professionLandingV2Data.js` |
 | Primary keyword | tutor booking software |
 | Supporting queries | tutor scheduling software; home tutor booking and fee collection; demo class booking; how to collect tuition fees online |
 | Word for the visit | session |

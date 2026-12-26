@@ -31,6 +31,7 @@ const canFetch = typeof fetch === 'function'; // Node 18+ global fetch
 
 // Internal event name → { ga4: GA4 event name, meta: Meta standard event }.
 // Only events listed here fan out to ad networks; everything else is PostHog-only.
+// null = that tool does not get the event.
 const CONVERSIONS = {
   booking_paid:          { ga4: 'purchase',       meta: 'Purchase' },
   product_purchased:     { ga4: 'purchase',       meta: 'Purchase' },
@@ -41,12 +42,15 @@ const CONVERSIONS = {
   subscription_renewed:  { ga4: 'purchase',       meta: 'Subscribe' },
   booking_created:       { ga4: 'begin_checkout', meta: 'InitiateCheckout' },
   user_registered:       { ga4: 'sign_up',        meta: 'CompleteRegistration' },
-  lead_captured:         { ga4: 'generate_lead',  meta: 'Lead' },
+  // Sent at the same moment as user_registered. sign_up and generate_lead are both key
+  // events in GA4, so a lead there counted every new host twice. Meta uses Lead for audiences.
+  lead_captured:         { ga4: null,             meta: 'Lead' },
   // Activation milestone (host received their first paid booking). CUSTOM names,
   // NOT 'purchase'/'Purchase' — the guest's payment already fired booking_paid, so
   // reusing Purchase here would double-count revenue. Sent so Meta/GA4 can build an
   // "activated hosts" audience to exclude from acquisition ads and optimize toward.
   host_first_booking:    { ga4: 'host_first_booking', meta: 'HostFirstBooking' },
+  booking_cancelled:     { ga4: 'booking_cancelled', meta: null },
 };
 
 // ── Consent ──────────────────────────────────────────────────────────────────
@@ -70,20 +74,42 @@ function normPhone(p) {
   return d;
 }
 
-// GA4 Measurement Protocol requires a client_id. The browser's _ga client_id is
-// ideal (joins the web session) — pass it via conversion.gaClientId. When absent
-// (pure server context like a webhook), we synthesize a stable id from distinctId
-// so the same person maps consistently, accepting it won't stitch to their web hits.
+// Google's own cookies name the browser (_ga = GA1.1.<a>.<b>) and the visit
+// (_ga_<stream> = GS1.1.<session>.… or GS2.1.s<session>$…). GA4 needs both to give a
+// server event the traffic source of that visit. The visitor can edit cookies, so only
+// digits get through. Call only with Analytics consent, and never log the result.
+const GA_CLIENT_RE = /^\d{1,20}\.\d{1,20}$/;
+function gaIds(req) {
+  const clientId = /^GA\d\.\d+\.(\d{1,20}\.\d{1,20})$/.exec(readCookie(req, '_ga') || '')?.[1];
+  if (!clientId) return {};
+  const visit = GA4_ID && readCookie(req, `_ga_${GA4_ID.replace(/^G-/, '')}`);
+  const m = /^GS(?:1\.\d+\.(\d{1,20})\.|2\.\d+\.s(\d{1,20})\$)/.exec(visit || '');
+  return { clientId, sessionId: m?.[1] || m?.[2] };
+}
+
+// The ids for one event. An id the caller passed wins over the cookie; the cookie's
+// visit is then used only if it belongs to that same browser.
+function resolveGaIds({ req, gaClientId, gaSessionId }) {
+  const cookie = gaIds(req);
+  if (!GA_CLIENT_RE.test(gaClientId || '')) return cookie;
+  return { clientId: String(gaClientId), sessionId: gaSessionId || (cookie.clientId === gaClientId ? cookie.sessionId : undefined) };
+}
+
+// GA4 Measurement Protocol requires a client_id. The browser's own id is ideal (see
+// gaIds above). When absent (pure server context like a webhook), we synthesize a stable
+// id from distinctId so the same person maps consistently, accepting it won't stitch to
+// their web hits.
 function ga4ClientId(distinctId, gaClientId) {
   if (gaClientId) return gaClientId;
   const h = crypto.createHash('md5').update(String(distinctId || 'anon')).digest('hex');
   return `${parseInt(h.slice(0, 8), 16)}.${parseInt(h.slice(8, 16), 16)}`;
 }
 
-function sendGA4(distinctId, map, { value, currency = 'INR', gaClientId, eventId, consent }) {
+function sendGA4(distinctId, map, { value, currency = 'INR', gaClientId, gaSessionId, req, eventId, consent }) {
   if (!GA4_ID || !GA4_SECRET || !canFetch) return;
+  const ga = resolveGaIds({ req, gaClientId, gaSessionId });
   const body = {
-    client_id: ga4ClientId(distinctId, gaClientId),
+    client_id: ga4ClientId(distinctId, ga.clientId),
     user_id: distinctId ? String(distinctId) : undefined,
     consent: {
       ad_user_data: consent.marketing ? 'GRANTED' : 'DENIED',
@@ -96,6 +122,7 @@ function sendGA4(distinctId, map, { value, currency = 'INR', gaClientId, eventId
         value: Number(value) || 0,
         transaction_id: eventId,
         engagement_time_msec: 1,
+        ...(ga.sessionId ? { session_id: ga.sessionId } : {}),
       },
     }],
   };
@@ -185,18 +212,26 @@ function sendMetaCapi(map, { value, currency = 'INR', eventId, ...match }) {
 
 // trackServer(distinctId, event, properties, conversion?)
 //   - distinctId/event/properties: identical contract to posthog capture()
-//   - conversion (optional): { value, currency, email, phone, name, gaClientId, eventId }
+//   - conversion (optional): { value, currency, email, phone, name, gaClientId, gaSessionId, eventId }
 //     supplied for money/acquisition events so GA4 MP + Meta CAPI get amount + match keys.
 //     eventId should be stable+unique per conversion (e.g. razorpay_payment_id) so the
 //     browser pixel and this server hit de-dupe into one conversion.
 //     Pass req (its cookie holds the visitor's consent) or its raw value as `consent`; without
-//     either, nothing goes to GA4 or Meta.
-function trackServer(distinctId, event, properties = {}, conversion = {}) {
+//     either, nothing goes to GA4 or Meta. GA4's browser and visit ids are read from req's
+//     cookies too; pass gaClientId/gaSessionId only when those cookies cannot be there.
+//     ga4: { name, value } replaces what GA4 gets for this one call (a free booking is not a
+//     checkout); PostHog and Meta are not affected.
+// Never throws: it runs inside bookings and cancellations that are already saved.
+function trackServer(...args) {
+  try { fanOut(...args); } catch (e) { console.error('trackServer error (non-fatal):', e.message); }
+}
+
+function fanOut(distinctId, event, properties = {}, conversion = {}) {
   const flags = conversion.consent || consentValue(conversion.req);
   phCapture(distinctId, event, properties, ...(flags ? [flags] : [])); // decides on identity itself
   if (isTest) return;
-  const map = CONVERSIONS[event];
-  if (!map) return;
+  const map = { ...CONVERSIONS[event], ...(conversion.ga4 && { ga4: conversion.ga4.name }) };
+  if (!map.ga4 && !map.meta) return;
   const consent = parseConsent(flags);
   // Enrich with Meta match keys: IP/UA/fbp/fbc from the browser req (conversion.req,
   // present only on genuine browser call sites) + external_id from the distinctId we
@@ -208,8 +243,8 @@ function trackServer(distinctId, event, properties = {}, conversion = {}) {
     externalId: distinctId ? String(distinctId) : undefined,
     consent,
   };
-  if (consent.analytics) try { sendGA4(distinctId, map, enriched); } catch (e) { console.error('ga4 fanout error:', e.message); }
-  if (consent.marketing) try { sendMetaCapi(map, enriched); } catch (e) { console.error('meta fanout error:', e.message); }
+  if (map.ga4 && consent.analytics) try { sendGA4(distinctId, map, { ...enriched, ...conversion.ga4 }); } catch (e) { console.error('ga4 fanout error:', e.message); }
+  if (map.meta && consent.marketing) try { sendMetaCapi(map, enriched); } catch (e) { console.error('meta fanout error:', e.message); }
 }
 
 // ── CRM Lead offline events (Meta "CRM implementation guide") ────────────────
@@ -264,6 +299,6 @@ function sendMetaCrmLead(opts = {}) {
 }
 
 module.exports = {
-  trackServer, CONVERSIONS, FB_API_VER, sendMetaCrmLead, parseConsent, consentValue,
+  trackServer, CONVERSIONS, FB_API_VER, sendMetaCrmLead, parseConsent, consentValue, gaIds,
   _internal: { sha256, nameKeys, buildMetaUserData, normPhone, ga4ClientId, metaMatchFromReq, buildCrmLeadPayload },
 };

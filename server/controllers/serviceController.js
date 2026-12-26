@@ -40,7 +40,8 @@ const applyCancellationPreset = async (payload, body, userId) => {
   payload.cancellation_policy = policyFromPreset(body.cancellation_preset, { isPro: await hostIsPro(userId) });
 };
 const { getPublicAppearanceData } = require('./appearanceController');
-const { capture: phCapture } = require('../utils/posthog');
+const { trackServer } = require('../utils/trackServer');
+const { runInBackground } = require('../utils/background');
 
 // Clamp service money/time fields to safe bounds (audit P1-11). parseFloat/parseInt
 // alone let a negative price through (parseFloat('-500') === -500), which breaks
@@ -274,6 +275,14 @@ const updateSafe = async (id, hostId, updates) => {
   return r;
 };
 
+// ponytail: a host who deletes their only service and adds a new one counts as first again
+// (deletes are hard, nothing remembers them). Store a first-published date if that matters.
+const isOnlyService = async (hostId) => {
+  const { count } = await supabaseAdmin
+    .from('services').select('id', { count: 'exact', head: true }).eq('host_id', hostId);
+  return count === 1;
+};
+
 // ─── POST /api/services  (vendor creates service) ────────────────────────────
 
 const createService = async (req, res) => {
@@ -318,9 +327,15 @@ const createService = async (req, res) => {
     bustPublicReadCaches();
     // Activation: a host published a live service. Services are created active
     // (is_active=true), so this IS a publish. PostHog's first-occurrence-per-user
-    // gives the activation funnel; PostHog-only (not an ad conversion).
-    phCapture(req.user.id, "service_published", { service_id: data?.id, price: Number(p.price ?? 0), category: p.category });
+    // gives the activation funnel; not an ad conversion. GA4 hears only of the host's first
+    // one, as first_service_published (the browser already sends it service_published).
+    // Every live service is made here, onboarding v1 and v2 included; a duplicate is never a first.
     res.status(201).json(data);
+    runInBackground('createService:track', async () => {
+      const first = await isOnlyService(req.user.id).catch(() => false);
+      trackServer(req.user.id, "service_published", { service_id: data?.id, price: Number(p.price ?? 0), category: p.category },
+        first ? { req, eventId: data?.id, ga4: { name: 'first_service_published' } } : {});
+    });
   } catch (err) {
     safeError(res, err);
   }

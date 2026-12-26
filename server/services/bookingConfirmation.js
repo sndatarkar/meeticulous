@@ -20,7 +20,6 @@
  * additionally self-guards on an already-present meeting_link.
  */
 
-const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { createCalendarEvent } = require('../config/google');
@@ -203,22 +202,14 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
 
   // 2a-ii) Activation funnel: emit host_first_booking (host-keyed) on the host's
   //        first paid booking. Never throws.
-  const firstBooking = await require('./hostActivation').maybeTrackFirstBooking({ host, booking });
+  await require('./hostActivation').maybeTrackFirstBooking({ host, booking });
+  // Free bookings reported theirs in createBooking; a resent confirmation must not repeat it.
+  if (Number(booking.customer_total) > 0) await require('./hostActivation').trackFirstBookingOfAnyKind(booking);
 
-  // 2a-ii-b) Celebrate that first paid booking — the host's aha moment (email now;
-  //          WhatsApp later). Reuses the existing MILESTONE_FIRST_BOOKING template
-  //          (Durga). NotificationEngine never throws, so a celebration failure
-  //          can't affect the confirmation.
-  if (firstBooking && firstBooking.tracked) {
-    await NotificationEngine.send({
-      event: 'MILESTONE_FIRST_BOOKING',
-      data: {
-        email: host.email, phone: host.phone, name: host.name,
-        emailUser: { name: host.name, email: host.email, username: host.username },
-        emailData: { ...emailData, first_name: firstNameOf(host.name, 'there') },
-        recipientUserId: booking.host_id, bookingId: booking.id,
-      },
-    });
+  // 2a-ii-b) Congratulate the host on their first booking, once per host. A booking with
+  //          nothing to pay did this in createBooking; a resend must not repeat it.
+  if (Number(booking.customer_total) > 0) {
+    await require('./firstBookingEmail').sendFirstBookingEmail({ host, booking, emailData });
   }
 
   // 2a-iv) Free host crossing the commission threshold → email upgrade nudge

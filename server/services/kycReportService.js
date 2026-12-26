@@ -220,7 +220,7 @@ async function buildKycReport({ now = new Date() } = {}) {
     definitions: {
       kyc: 'kyc_submissions, one row per host; submitted = created_at (first submit) in window; decided = reviewed_at in window (manual review or autopilot), by CURRENT status — a rejected host who resubmitted is pending again and no longer counts as a rejection (no decision history table)',
       queue: `pending submissions aged from the latest submit (updated_at; a resubmission after rejection restarts the clock); stuck = waiting more than ${STUCK_DAYS} days`,
-      activation_funnel: 'real hosts in host_activation (non-banned, internal/test accounts excluded); strict steps, each requires every earlier one: profile_completed = onboarding done, priced_service = active service with price > 0, kyc_approved = KYC status approved, first_booking = any booking, first_payout = a paid booking transfer released/settled',
+      activation_funnel: 'real hosts in host_activation (non-banned, our team (Supreme plan) and test accounts excluded); strict steps, each requires every earlier one: profile_completed = onboarding done, priced_service = active service with price > 0, kyc_approved = KYC status approved, first_booking = a real booking (not demo, unfinished or cancelled), first_payout = a paid booking transfer released/settled',
       paid_booking_without_approved_kyc: 'real hosts with a paid booking but no approved KYC (payout waiting on KYC)',
       nudges: 'the 4 activation nudge notification_events (v3.163); logged = notification_logs rows (any channel, any status)',
       badges: 'active (unrevoked) vendor_badges of non-banned hosts, by badge slug; google/linkedin = their engine-owned verification badges, whatsapp = hosts with profiles.whatsapp_verified',

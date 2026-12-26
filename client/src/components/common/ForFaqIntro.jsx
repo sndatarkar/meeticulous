@@ -4,7 +4,6 @@
 
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import ForEvidence from './ForEvidence';
 
 export default function ForFaqIntro({ accent = 'currentColor' }) {
   return (
@@ -16,13 +15,11 @@ export default function ForFaqIntro({ accent = 'currentColor' }) {
       </p>
       <Link
         to="/contact"
-        className="mt-5 inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose"
+        className="mt-5 inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline"
         style={{ color: accent }}
       >
         Ask us anything <ArrowRight size={16} />
       </Link>
-      {/* Cited, verifiable evidence — mounts on every /for page for GEO/AEO. */}
-      <ForEvidence accent={accent} />
     </>
   );
 }

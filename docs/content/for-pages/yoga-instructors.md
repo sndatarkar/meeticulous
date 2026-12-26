@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/for/yoga-instructors` |
-| Words live in | `client/src/pages/for/professionLandingData.js` |
+| Words live in | `client/src/pages/for/professionLandingV2Data.js` |
 | Primary keyword | yoga booking software |
 | Supporting queries | private yoga session booking; yoga booking software for instructors; home yoga class booking India; online yoga trainer payment |
 | Word for the visit | session |
