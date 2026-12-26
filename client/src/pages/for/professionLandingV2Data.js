@@ -2149,7 +2149,7 @@ export const V2_LANDING = {
       items: [
         { title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Clients reserve shoots while you’re on set or editing.' },
         { title: 'Paid upfront', desc: 'Collect the full fee via UPI, card or netbanking. For an advance, list a service at that price.' },
-        { title: 'Reminders that cut no-shows', desc: `Email + WhatsApp reminders send themselves before every shoot — you never chase a client. ${WHATSAPP_LINE}` },
+        { title: 'Reminders, sent for you', desc: 'Email and WhatsApp, before every shoot. On Starter, WhatsApp covers your first 14 days.' },
         { title: 'No double-booked dates', desc: 'Every slot locks once it’s paid for, and Google Calendar busy times are blocked too.' },
         { title: 'A service per shoot', desc: 'Portrait, pre-wedding, product — each with its own duration and fee, up to a full day.' },
         { title: 'A page that looks the part', desc: 'A clean branded page with Razorpay checkout — the polish premium clients expect.' },
