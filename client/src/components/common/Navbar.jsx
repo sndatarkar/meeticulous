@@ -76,6 +76,7 @@ const WHOFOR_MENU = [
     { label: 'Business Consultants',  href: '/for/business-consultant', desc: 'Book advisory calls that pay', icon: Briefcase, tone: 'amber' },
     { label: 'Lawyers',               href: '/for/lawyers',             desc: 'Book paid legal consults',     icon: Scale, tone: 'red' },
     { label: 'Beauticians',           href: '/for/salon',               desc: 'Fill your chair all week',     icon: Scissors, tone: 'fuchsia' },
+    { label: 'Agencies', href: '/for/agencies', desc: 'Book paid discovery calls', icon: Building2, tone: 'indigo' },
   ] },
   { header: 'Medical Specialists', items: [
     { label: 'Dentists',          href: '/for/dentists',             desc: 'Cut no-shows, fill chairs',   icon: Smile, tone: 'sky' },
@@ -92,6 +93,9 @@ const WHOFOR_MENU = [
     { label: 'Spas',               href: '/for/spa',                  desc: 'Fill slots, kill no-shows',      icon: Flower2, tone: 'teal' },
     { label: 'Life Coaches',       href: '/for/life-coaches',         desc: 'Book paid coaching sessions',    icon: Target, tone: 'emerald' },
     { label: 'Veterinarians',      href: '/for/veterinarians',        desc: 'Book pet visits online',         icon: PawPrint, tone: 'teal' },
+    { label: 'Therapists', href: '/for/therapists', desc: 'Book private sessions online', icon: MessageCircle, tone: 'blue' },
+    { label: 'Fitness Trainers', href: '/for/fitness', desc: 'Get paid before the workout', icon: Activity, tone: 'emerald' },
+    { label: 'Yoga Instructors', href: '/for/yoga-instructors', desc: 'Fill every class', icon: Flower2, tone: 'teal' },
   ] },
   { header: 'Creators', items: [
     { label: 'Coaches',          href: '/for/coaches',            desc: 'Book paid coaching sessions',    icon: Target, tone: 'emerald' },
@@ -100,6 +104,8 @@ const WHOFOR_MENU = [
     { label: 'Musicians',        href: '/for/musicians',         desc: 'Book lessons & gigs',            icon: Music, tone: 'violet' },
     { label: 'Language Teachers',href: '/for/language-teachers', desc: 'Fill your lesson calendar',      icon: Languages, tone: 'cyan' },
     { label: 'Freelancers',      href: '/for/freelancers',            desc: 'Book paid discovery calls',      icon: Laptop, tone: 'teal' },
+    { label: 'Tutors', href: '/for/tutors', desc: 'Book demo classes and lessons', icon: BookOpen, tone: 'blue' },
+    { label: 'Photographers', href: '/for/photographers', desc: 'Book shoots, paid upfront', icon: Camera, tone: 'fuchsia' },
   ] },
   { header: 'Venues & Experiences', items: [
     { label: 'Sports Arena',    href: '/for/sports-turf',             desc: 'Book courts & turf by the hour', icon: Trophy, tone: 'lime' },
@@ -107,6 +113,7 @@ const WHOFOR_MENU = [
     { label: 'Conference Halls',href: '/for/conference-halls',   desc: 'Book your hall online',          icon: Presentation, tone: 'indigo' },
     { label: 'Coworking Space', href: '/for/coworking-spaces',         desc: 'Book desks & meeting rooms',     icon: Building2, tone: 'sky' },
     { label: 'Photo Studio',    href: '/for/photo-studios',      desc: 'Book studio time & shoots',      icon: Camera, tone: 'fuchsia' },
+    { label: 'Event Planners', href: '/for/events', desc: 'Book paid consultations', icon: Gift, tone: 'pink' },
     { label: 'Coming More',     href: '/solutions',                   desc: 'More industries soon',           icon: Plus, tone: 'violet' },
   ] },
 ];
@@ -164,19 +171,23 @@ export const PUBLIC_MENUS = {
   solutions: { width: 1120, columns: [
     { header: 'Healthcare & Clinics', items: [
       { label: 'Dentists', href: '/for/dentists', icon: Smile }, { label: 'Doctors', href: '/for/doctors', icon: Stethoscope },
-      { label: 'Dermatologists', href: '/for/dermatologists', icon: Sun }, { label: 'All Healthcare', href: '/solutions', icon: HeartPulse },
+      { label: 'Dermatologists', href: '/for/dermatologists', icon: Sun }, { label: 'Therapists', href: '/for/therapists', icon: MessageCircle },
+      { label: 'All Healthcare', href: '/solutions', icon: HeartPulse },
     ] },
     { header: 'Advisory & Professional', items: [
       { label: 'Chartered Accountants', href: '/for/chartered-accountants', icon: Calculator }, { label: 'Lawyers', href: '/for/lawyers', icon: Scale },
-      { label: 'Astrologers', href: '/for/astrologers', icon: Sparkles }, { label: 'All Advisory', href: '/solutions', icon: Briefcase },
+      { label: 'Astrologers', href: '/for/astrologers', icon: Sparkles }, { label: 'Agencies', href: '/for/agencies', icon: Building2 },
+      { label: 'Event Planners', href: '/for/events', icon: Gift }, { label: 'All Advisory', href: '/solutions', icon: Briefcase },
     ] },
     { header: 'Coaching, Beauty & Creators', items: [
       { label: 'Salons', href: '/for/salon', icon: Scissors }, { label: 'Life Coaches', href: '/for/life-coaches', icon: Target },
-      { label: 'Spas', href: '/for/spa', icon: Flower2 }, { label: 'All Wellness & Creators', href: '/solutions', icon: Users },
+      { label: 'Spas', href: '/for/spa', icon: Flower2 }, { label: 'Fitness Trainers', href: '/for/fitness', icon: Activity },
+      { label: 'Yoga Instructors', href: '/for/yoga-instructors', icon: Flower2 }, { label: 'All Wellness & Creators', href: '/solutions', icon: Users },
     ] },
     { header: 'Miscellaneous', items: [
       { label: 'Educators & Coaches', href: '/for/educators', icon: GraduationCap }, { label: 'Engineers & Managers', href: '/for/business-consultant', icon: Briefcase },
-      { label: 'Turfs & Arena', href: '/for/sports-turf', icon: Trophy }, { label: 'Explore all 30+ industries', href: '/solutions', icon: Plus },
+      { label: 'Turfs & Arena', href: '/for/sports-turf', icon: Trophy }, { label: 'Tutors', href: '/for/tutors', icon: BookOpen },
+      { label: 'Photographers', href: '/for/photographers', icon: Camera }, { label: 'Explore all 30+ industries', href: '/solutions', icon: Plus },
     ] },
   ] },
   resources: { width: 880, columns: [
@@ -225,6 +236,10 @@ const PUBLIC_MOBILE_MENUS = {
       ['Creators', '/for/content-creators'], ['Educators', '/for/educators'],
       ['Architects', '/for/architects'], ['Sports Turf', '/for/sports-turf'],
       ['Coworking', '/for/coworking-spaces'], ['Pet Care', '/for/veterinarians'],
+      ['Therapists', '/for/therapists'], ['Tutors', '/for/tutors'],
+      ['Fitness', '/for/fitness'], ['Yoga', '/for/yoga-instructors'],
+      ['Photographers', '/for/photographers'], ['Events', '/for/events'],
+      ['Agencies', '/for/agencies'],
     ] },
     { featured: ['Explore all 30+ industries', '/solutions'] },
   ],

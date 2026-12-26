@@ -1,7 +1,6 @@
 // /solutions — the by-profession hub for professionals (guests use /explore).
 //
-// The category grid and the "More for clinics" line below it link every
-// /for/:profession page in static HTML, so those pages aren't orphaned in the
+// The category grid links every /for/:profession page in static HTML, so those pages aren't orphaned in the
 // SEO audit (its original job). CATEGORIES is hand-mapped to the /for/* profession
 // pages — keep it in sync with scripts/prerender.mjs when a profession is added.
 //
@@ -16,7 +15,7 @@ import Seo from '../components/common/Seo';
 import Reveal from '../components/home/Reveal';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, marketingEntityJsonLd } from '../utils/seo';
-import { CATEGORIES, MORE_CATEGORIES } from '../data/solutionProfessions';
+import { CATEGORIES } from '../data/solutionProfessions';
 import ProfessionCategories from '../components/solutions/ProfessionCategories';
 import SolutionsHeroVisual from '../components/solutions/SolutionsHeroVisual';
 import WhyMeeticulous from '../components/solutions/WhyMeeticulous';
@@ -32,11 +31,11 @@ const CHIPS = [
   { label: 'Tutors', to: '/for/tutors' },
 ];
 
-// The page for what someone typed, by label, subtitle or tag.
+// The page for what someone typed, by label, subtitle, tag or search word.
 const findProfession = (q) => {
   const s = q.trim().toLowerCase();
   if (!s) return undefined;
-  return [...CATEGORIES, ...MORE_CATEGORIES].find((c) => [c.label, c.sub, ...(c.tags || [])].join(' ').toLowerCase().includes(s));
+  return CATEGORIES.find((c) => [c.label, c.sub, ...c.tags, c.search].join(' ').toLowerCase().includes(s));
 };
 
 // Unverified marketing figures (50K+ sessions, 4.9/5, 10K+ experts) removed
@@ -55,7 +54,7 @@ export default function Solutions() {
     else document.getElementById('professions')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const jsonLdItems = [...CATEGORIES, ...MORE_CATEGORIES].map((c) => ({ name: c.label, url: c.to }));
+  const jsonLdItems = CATEGORIES.map((c) => ({ name: c.label, url: c.to }));
 
   return (
     <div className="overflow-x-clip bg-canvas text-ink">
@@ -134,17 +133,6 @@ export default function Solutions() {
       <section id="professions" className="solutions-directory scroll-mt-20 px-5 py-16 sm:px-8 lg:py-24">
         <div className="mx-auto max-w-6xl">
           <ProfessionCategories />
-
-          {/* Professions with a page but no illustrated card yet. */}
-          <p className="mt-6 text-sm text-neutral-500">
-            More professions:{' '}
-            {MORE_CATEGORIES.map((c, i) => (
-              <span key={c.to}>
-                {i > 0 && ', '}
-                <Link to={c.to} className="font-semibold text-ink underline underline-offset-2 hover:text-primary">{c.label}</Link>
-              </span>
-            ))}.
-          </p>
 
           {/* Keep related discovery hubs reachable from the profession directory. */}
           <p className="mt-6 text-sm text-neutral-500">
