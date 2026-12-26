@@ -102,6 +102,15 @@ describe('seoCrawler', () => {
     expect(fetchUrl).not.toHaveBeenCalled();
   });
 
+  test('tells the scorer when a host has guest reviews off', async () => {
+    const off = jest.spyOn(require('../../services/hostReviews'), 'reviewsOff').mockImplementation(async ({ username }) => username === 'jane');
+    const seed = { url: 'https://meeticulous.com/jane/products/guide', pageType: 'product', inSitemap: true };
+    expect((await crawlOne(seed)).contentModel.reviewsOff).toBe(true);
+    off.mockResolvedValue(false);
+    expect((await crawlOne(seed)).contentModel.reviewsOff).toBe(false);
+    off.mockRestore();
+  });
+
   test('run() crawls, scores and persists', async () => {
     const id = await run({ trigger: 'manual' });
     expect(id).toBe('crawl1');

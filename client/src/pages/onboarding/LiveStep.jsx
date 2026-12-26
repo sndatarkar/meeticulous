@@ -55,7 +55,7 @@ const LiveStep = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
   const ready = useOnboardingGuard();
-  const { user } = useAuth() || {};
+  const { user, updateUser } = useAuth() || {};
   const firedRef = useRef(false);
 
   const published = !!state?.published;
@@ -82,7 +82,10 @@ const LiveStep = () => {
     if (!ready || firedRef.current) return;
     firedRef.current = true;
     if (published) fireCelebration();
-    markOnboardingComplete().catch((error) => {
+    markOnboardingComplete().then(({ data }) => {
+      // Some professions start with guest reviews off: Settings must show that without a reload.
+      if (typeof data?.reviews_enabled === 'boolean') updateUser?.({ reviews_enabled: data.reviews_enabled });
+    }).catch((error) => {
       const msg = error.response?.data?.message || '';
       if (/categor/i.test(msg)) navigate(`/vendor-register/${slug}/claim`);
     });

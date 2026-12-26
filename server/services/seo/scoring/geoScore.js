@@ -62,7 +62,7 @@ const DIMS = [
     key: 'evidence', label: 'Evidence', evidence: 'industry',
     fn: (s) => {
       let sc = 0; const miss = [];
-      const noReviews = HOST_DATA_TYPES.has(s.type) && !REVIEWED_TYPES.has(s.type);
+      const noReviews = HOST_DATA_TYPES.has(s.type) && (s.reviewsOff || !REVIEWED_TYPES.has(s.type));
       if (s.stats >= 3) sc += 0.35; else miss.push('few concrete statistics');
       if (s.externalCitations >= 2) sc += 0.4; else if (s.externalCitations >= 1) sc += 0.2; else miss.push('no citations to sources');
       if (noReviews) sc /= 0.75; // no review points to win here, so the rest is worth the full score
@@ -78,7 +78,7 @@ const DIMS = [
         const todo = [];
         if (s.externalCitations < 2) todo.push('add 2+ social or website links in profile settings (Instagram, LinkedIn, YouTube, website)');
         if (!noReviews && (s.quotes < 1 || s.reviewCount < 3)) todo.push('collect 3+ guest reviews');
-        const reason = todo.length ? `Thin supporting evidence: ${miss.join(', ') || 'few reviews'}.` : 'Backed by reviews, social links and concrete figures.';
+        const reason = todo.length ? `Thin supporting evidence: ${miss.join(', ') || (noReviews ? 'only one outside link' : 'few reviews')}.` : 'Backed by reviews, social links and concrete figures.';
         return { score: sc, reason, fix: todo.length ? `${todo.join('; ')}.`.replace(/^./, (c) => c.toUpperCase()) : null };
       }
       return { score: sc, reason: miss.length ? `Thin supporting evidence: ${miss.join(', ')}.` : 'Backed by statistics, citations and/or quotations.', fix: miss.length ? 'Add concrete statistics, quotations and citations to reputable sources.' : null };
