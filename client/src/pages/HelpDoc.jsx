@@ -1,5 +1,4 @@
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import Seo from '../components/common/Seo';
 import PageByline from '../components/common/PageByline';
 import { ogCard } from '../config/ogImages';
