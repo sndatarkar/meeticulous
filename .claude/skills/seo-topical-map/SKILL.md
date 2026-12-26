@@ -14,7 +14,7 @@ Group public pages by role:
 - **Hub:** `/appointment-booking-software`. **Commercial:** `/pricing`, `/lp/*-alternative`, `/compare`, `/solutions`.
 - **Feature cluster:** `/features/:slug` (data: `client/src/pages/features/featureData.js`).
 - **Industry cluster:** `/for/:profession` (bespoke in `client/src/pages/for/`; data fallback
-  `professionLandingData.js`). **Directory:** `/services/:profession` (`professionSeoContent.js`).
+  `professionLandingV2Data.js`). **Directory:** `/services/:profession` (`professionSeoContent.js`).
 - **Question tier:** `/blog/:slug` (DB `blogs`; seed `client/src/data/blogPosts.js`; clusters
   `client/src/data/blogClusters.js`). **Definitional:** `/help/docs/*` (+ any glossary).
 

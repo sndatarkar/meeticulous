@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import Solutions from '../Solutions';
 import Compare from '../Compare';
 import BookASlothVsMeeticulous from '../compare/BookASlothVsMeeticulous';
-import PROFESSION_LANDING from '../for/professionLandingData';
+import V2_LANDING from '../for/professionLandingV2Data';
 
 afterEach(cleanup);
 
@@ -15,8 +15,9 @@ const renderAt = (Comp) => render(<MemoryRouter><Comp /></MemoryRouter>);
 describe('<Solutions> hub', () => {
   test('links every profession landing page (/for/*)', () => {
     const { container } = renderAt(Solutions);
-    Object.values(PROFESSION_LANDING).forEach((p) => {
-      expect(container.querySelector(`a[href="/for/${p.slug}"]`), `missing /for/${p.slug}`).toBeTruthy();
+    // the shared template's pages, plus these four that have their own file
+    [...Object.keys(V2_LANDING), 'lawyers', 'doctors', 'business-consultant', 'salon'].forEach((slug) => {
+      expect(container.querySelector(`a[href="/for/${slug}"]`), `missing /for/${slug}`).toBeTruthy();
     });
   });
 
