@@ -9,7 +9,7 @@ vi.mock('react-hot-toast', () => ({ default: Object.assign(vi.fn(), { success: v
 vi.mock('../services/api', async (orig) => Object.fromEntries(Object.keys(await orig()).map((k) => [k, vi.fn(() => Promise.resolve({ data: {} }))])));
 
 import * as api from '../services/api';
-import { PHONE_HINT } from '../utils/phone';
+import { PHONE_HINT, CALL_PHONE_HINT } from '../utils/phone';
 import ChatRating from '../components/chat/ChatRating';
 import TipWidget from '../components/community/TipWidget';
 import { RichEditor } from '../components/dashboard/ListingFields';
@@ -86,11 +86,11 @@ describe('phone numbers people can be called on', () => {
     expect(errorOf(field('phone'))).toBeTruthy();
     type(field('phone'), 'call me');
     submit();
-    expect(errorOf(field('phone'))).toBe(PHONE_HINT);
+    expect(errorOf(field('phone'))).toBe(CALL_PHONE_HINT);
     expect(api.submitEnterpriseLead).not.toHaveBeenCalled();
-    type(field('phone'), '+91 98765 43210');
+    type(field('phone'), '022 1234 5678');
     submit();
-    await waitFor(() => expect(api.submitEnterpriseLead).toHaveBeenCalled());
+    await waitFor(() => expect(api.submitEnterpriseLead).toHaveBeenCalledWith(expect.objectContaining({ phone: '+912212345678' })));
   });
 });
 

@@ -25,7 +25,7 @@ describe('toLeadPayload (enterprise form → backend contract)', () => {
     const out = toLeadPayload(form);
     expect(out.orgName).toBe('Acme Clinics');
     expect(out.email).toBe('asha@acme.example');
-    expect(out.phone).toBe('+91 98765 43210');
+    expect(out.phone).toBe('+919876543210');
     // These keys already match the backend contract and pass through unchanged.
     expect(out.website).toBe('https://acme.example');
     expect(out.industry).toBe('Healthcare');
