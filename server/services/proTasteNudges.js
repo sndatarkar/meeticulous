@@ -63,7 +63,7 @@ const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric',
 function bellFor(stage, { daysLeft, endsOn, spotsLeft, tasteDays = 60 }) {
   const upgrade = '/dashboard/upgrade?src=taste';
   switch (stage) {
-    case 'started': return { title: `WhatsApp reminders are on for ${tasteDays} days`, body: `Your guests get WhatsApp reminders and you both get reschedule alerts until ${endsOn}. That's Pro, on us.`, link: '/dashboard/bookings' };
+    case 'started': return { title: `WhatsApp reminders are on for ${tasteDays} days`, body: `Your guests get WhatsApp reminders until ${endsOn}. That's Pro, on us.`, link: '/dashboard/bookings' };
     case 'day45':   return { title: `${daysLeft} days of WhatsApp reminders left`, body: `On ${endsOn} reminders switch to email. Pro keeps them on.`, link: upgrade };
     case 'ending':  return { title: `${daysLeft} days left of WhatsApp reminders`, body: `Keep them with founding Pro — ₹899/yr incl. GST, locked for life${spotsLeft != null ? ` (${spotsLeft} of 100 spots left)` : ''}.`, link: upgrade };
     case 'ended':   return { title: 'WhatsApp reminders are now off', body: 'Your guests get email reminders only. Turn WhatsApp back on with Pro.', link: upgrade };

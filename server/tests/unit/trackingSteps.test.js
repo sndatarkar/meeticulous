@@ -121,6 +121,16 @@ describe('createBooking', () => {
     expect(ph('host_first_booking_any')).toHaveLength(0);
   });
 
+  test.each([['free', 0, 1], ['paid, not paid yet', 500, 0]])('first booking email, %s', async (_n, price, times) => {
+    require('../../services/featureFlags').isFeatureEnabled.mockResolvedValue(true);
+    const spy = jest.spyOn(require('../../services/firstBookingEmail'), 'sendFirstBookingEmail').mockResolvedValue({});
+    const res = await book({ price });
+    require('../../services/featureFlags').isFeatureEnabled.mockResolvedValue(false);
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(spy).toHaveBeenCalledTimes(times);
+    if (times) expect(spy.mock.calls[0][0]).toMatchObject({ host: { id: 'h1', email: 'h@x.com' }, booking: { payment_status: 'paid' }, emailData: { service_name: 'Intro' } });
+  });
+
   test('paid: begin_checkout as before', async () => {
     await book({ price: 500 });
     expect(ga4()).toMatchObject([{ name: 'begin_checkout', value: 500 }]);
