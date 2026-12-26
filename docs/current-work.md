@@ -5,6 +5,16 @@
 _Last updated: 2026-12-24_
 
 
+## Catalog: one card and one menu everywhere — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env, no server change: live with the next ship.
+
+- The phone Catalog had no Delete, and the phone nav never links to the pages that did. Phone and desktop now share one card (`pages/catalog/ItemCard.jsx`) and one set of actions (`pages/catalog/useItemActions.jsx`): the combined Catalog, Services, Products, Courses, Memberships and Discounts.
+- The ⋯ menu is a bottom sheet below 1024px and a dropdown above. It holds Edit, View on your page, Copy link, Duplicate, Move up / down (phone) and Delete. A new action goes in `useItemActions`, never in one page.
+- Delete always asks. If people already booked, bought or used the item it offers Hide, Pause or Archive instead. The server still decides; its 409 message is shown as is.
+- The tables on the Services, Products and Courses pages are gone, and with them the Created date.
+- Card wording lives in `pages/catalog/itemFacts.js`.
+
 ## Form errors sit under their field — 2026-12-26
 
 > **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.

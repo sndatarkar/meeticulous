@@ -98,7 +98,7 @@ export default function ServicesList() {
     <div>
       <PageHeader
         title="Services"
-        subtitle={`${counts.active} active · ${counts.all} total`}
+        subtitle={`${counts.active} on your page · ${counts.all} total`}
         actions={
           <Link to="/dashboard/service/add-new" className={cn(buttonClasses({ variant: 'primary' }), 'hidden sm:inline-flex')}>
             <Plus className="h-4 w-4" />
@@ -113,9 +113,7 @@ export default function ServicesList() {
           className="sm:w-auto sm:flex-1"
           value={filter}
           onChange={setFilter}
-          options={['all', 'active', 'disabled'].map(f => ({
-            value: f, label: f.charAt(0).toUpperCase() + f.slice(1), count: counts[f],
-          }))}
+          options={[['all', 'All'], ['active', 'Visible'], ['disabled', 'Hidden']].map(([value, label]) => ({ value, label, count: counts[value] }))}
         />
         <SearchInput value={search} onChange={setSearch} placeholder="Search services…" className="sm:w-56" />
       </div>

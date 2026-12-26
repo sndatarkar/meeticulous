@@ -4,7 +4,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../services/api', () => ({
+vi.mock('../services/api', async (orig) => ({
+  ...(await orig()),
   getMyMembership: vi.fn(), saveMembership: vi.fn(), publishMembership: vi.fn(),
   getHostMembers: vi.fn(() => Promise.resolve({ data: { member_count: 0, mrr: 0, members: [] } })),
   updateMembershipTier: vi.fn(), deleteMembershipTier: vi.fn(), addMembershipTier: vi.fn(),
