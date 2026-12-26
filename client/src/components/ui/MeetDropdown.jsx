@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useFieldError } from '../dashboard/ui/fieldErrors';
 
 /**
  * MeetDropdown — the one branded dropdown for the whole site.
@@ -57,6 +58,7 @@ export default function MeetDropdown({
   const opts = useMemo(() => options.map(norm), [options]);
   const rid = useId();
   const listId = `${id || rid}-list`;
+  const error = useFieldError(id); // inside <FieldErrors>: a screen reader reads the reason with the field
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0); // keyboard-highlighted index into `shown`
@@ -152,6 +154,7 @@ export default function MeetDropdown({
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-label={ariaLabel}
+        aria-describedby={error ? `${id}-error` : undefined}
         onClick={() => !disabled && setOpen((v) => !v)}
       >
         <span className={cx('mt-dd__val', !selected && 'mt-dd__placeholder')}>
