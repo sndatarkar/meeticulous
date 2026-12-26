@@ -4,12 +4,12 @@ import { PageHeader, Card, Btn, Badge, Table, HistoryChart, Pager, usePaged, ope
 
 // Host activation funnel board. Reads /admin/activation (host_activation views).
 // North Star: % of new hosts who reach their first payout. The stuck list =
-// hosts with a real priced service but no booking yet — the concierge worklist.
+// hosts with a live service (free or priced) but no real booking yet — the concierge worklist.
 
 const STAGES = [
   { key: 'total', label: 'Signed up' },
   { key: 'onboarded', label: 'Onboarded' },
-  { key: 'listed', label: 'Listed (priced)' },
+  { key: 'listed', label: 'Live service' },
   { key: 'shared', label: 'Shared link' },
   { key: 'booked', label: 'Got a booking' },
   { key: 'paid', label: 'Paid booking' },
@@ -30,7 +30,7 @@ const stageName = (h) => (h.stage === '3b_shared' ? 'shared' : 'listed');
 const stuckPanel = (h) => ({
   title: h.name || h.email || 'Host', subtitle: h.profession || h.email, icon: 'users', badge: stageName(h), badgeTone: h.stage === '3b_shared' ? 'info' : 'warn',
   value: `${h.days_since_signup} days`, caption: 'Since sign-up, no booking yet',
-  fields: [{ label: 'Email', value: h.email || '—' }, { label: 'Phone', value: h.phone || '—' }, { label: 'Priced services', value: h.priced_services }],
+  fields: [{ label: 'Email', value: h.email || '—' }, { label: 'Phone', value: h.phone || '—' }, { label: 'Live services', value: h.live_services }],
   notes: ['Ask what stopped them sharing their link or getting booked.'],
   actions: [
     ...(h.phone ? [{ label: 'Message on WhatsApp', onClick: () => window.open(waLink(h.phone), '_blank', 'noopener,noreferrer'), variant: 'outline' }] : []),
@@ -76,7 +76,7 @@ export default function AdminActivation() {
       ? <a className="text-maroon hover:underline" href={waLink(h.phone)} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{h.phone}</a>
       : <span className="adm-t3">—</span>) },
     { key: 'stage', label: 'Stage', render: (h) => <Badge tone={h.stage === '3b_shared' ? 'info' : 'warn'}>{stageName(h)}</Badge> },
-    { key: 'svcs', label: 'Services', className: 'tabular-nums', render: (h) => h.priced_services },
+    { key: 'svcs', label: 'Services', className: 'tabular-nums', render: (h) => h.live_services },
     { key: 'days', label: 'Days', className: 'tabular-nums', render: (h) => h.days_since_signup },
   ];
 
@@ -85,7 +85,7 @@ export default function AdminActivation() {
       <PageHeader title="Host Activation" subtitle={<>North Star: new hosts reaching their <strong>first payout</strong>. Not signups.</>}
         actions={<label className="flex cursor-pointer items-center gap-2 text-[13px] adm-t2">
           <input type="checkbox" className="h-4 !min-h-0 !w-4 accent-[var(--mt-maroon)]" checked={includeInternal} onChange={(e) => setIncludeInternal(e.target.checked)} />
-          Include internal/test
+          Include our team and test accounts
         </label>} />
 
       {loading && !data && <><Card><SkeletonRows rows={8} /></Card><TableSkeleton rows={5} cols={5} /></>}
@@ -151,7 +151,7 @@ export default function AdminActivation() {
           {/* Stuck worklist */}
           <section aria-labelledby="stuck-title">
             <h2 id="stuck-title" className="!mb-0 text-base leading-6 font-bold adm-t1">
-              Stuck: priced, no booking yet <span className="adm-t3">({stuck.length})</span>
+              Stuck: live, no booking yet <span className="adm-t3">({stuck.length})</span>
             </h2>
             <p className="mb-3 text-[12px] adm-t3">The concierge call-list. Ask each: what stopped you sharing / getting booked?</p>
             <Table columns={columns} rows={rows} rowKey={(h) => h.host_id} onRowClick={(h) => openDetail(stuckPanel(h))}

@@ -996,15 +996,15 @@ export default function ServiceDetail() {
         )}
         {/* Breadcrumb */}
         <nav className="sd-breadcrumb text-xs text-blush font-medium" aria-label="Breadcrumb">
-          <Link to="/" className="text-blush hover:text-white transition-colors">home</Link>
+          <Link to="/" className="text-blush hover:text-white transition-colors">Home</Link>
           <span className="mx-1">/</span>
           {vendor?.username && (
             <>
-              <Link to={`/${vendor.username}`} className="text-blush hover:text-white transition-colors">{vendor.username}</Link>
+              <Link to={`/${vendor.username}`} className="text-blush hover:text-white transition-colors">{vendor.name || vendor.username}</Link>
               <span className="mx-1">/</span>
             </>
           )}
-          <span className="text-white max-w-[120px] sm:max-w-[200px] truncate inline-block align-bottom">{service.slug || 'service'}</span>
+          <span className="text-white max-w-[120px] sm:max-w-[200px] truncate inline-block align-bottom">{service.title}</span>
         </nav>
 
         <div className="flex flex-col lg:flex-row gap-8">
@@ -1044,7 +1044,8 @@ export default function ServiceDetail() {
                 </span>
                 {vendor?.name && (
                   <>
-                    <span className="text-white/30">|</span>
+                    {/* The host drops to its own line on phones, where a divider would hang. */}
+                    <span className="hidden text-white/30 sm:inline">|</span>
                     <span className="flex items-center gap-1.5">
                       <span>Hosted by</span>
                       {vendor.profile_image && (

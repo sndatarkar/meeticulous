@@ -24,7 +24,7 @@ the person on login (`identify` in `client/src/context/AuthContext.jsx`).
 | Server | `server/utils/trackServer.js` | Money + acquisition (`booking_paid`, `subscription_purchased`, `user_registered`, `host_first_booking`, …). Fans to PostHog, GA4 MP, Meta CAPI. **Owns** these in PostHog. |
 | API interceptor | `client/src/services/analytics/apiActions.js` | Every logged-in **write**: a named event for funnel actions, `app_action` for the rest, `app_action_failed` on 4xx/5xx. Redesign-proof: keyed to API routes, not buttons. |
 | Page components | `analytics.track(EVENTS.X)` | Intent that never reaches the API (views, CTA clicks, shares). |
-| Router | `AnalyticsBridge.jsx` | `$pageview` + `page_viewed` on every route. |
+| Router | `AnalyticsBridge.jsx` | `$pageview` + `page_viewed` on every route. GA4 gets one event per page, `page_view`; it is not sent `page_viewed`. |
 
 Event names live in **one file**: `client/src/services/analytics/events.js`
 (snake_case, `object_action`). Unknown names warn in dev.
@@ -42,6 +42,13 @@ Guests with no account get an opaque id (`g_…`, a keyed hash made in `server/u
 
 Deliberately **not** person properties: booking counts, revenue, service counts.
 Compute those in the warehouse from Postgres — exact, not a client snapshot.
+
+## Free tools in articles and on /templates
+
+| Event | Trigger | Props |
+|---|---|---|
+| `template_copied` | A ready-made message was copied (`MessageCard`) | `path`, `title` |
+| `rate_calculator_used` | First change in the pricing-guide calculator, once per visit to the page | `preset`; never the figures typed |
 
 ## Logged-in product events (API interceptor)
 
@@ -77,6 +84,37 @@ Never tracked: `/admin*`, auth + OTP, payment verification, request/response bod
    → `checkout_started` → `booking_paid`.
 4. **Friction**: `app_action_failed` by `route` × `status`, weekly.
 
+## Team traffic
+
+Visits by our own team are marked, so they do not mix with real visitors. The mark is on the
+browser (`mt_team` = `1` in localStorage), not the IP address, because mobile addresses change.
+It is a plain on/off note with no id, so it needs no consent.
+Code: `services/analytics/team.js`.
+
+A browser gets marked when:
+
+- a staff member is signed in and opens any admin page (`/super-dashboard` or `/admin/...`). Opening the `/backstage` login page, or being refused, does not mark it.
+- someone opens `https://meeticulous.com/?mt_team=1`. Use this for testers. Do it once in each browser and on each phone.
+
+`https://meeticulous.com/?mt_team=0` removes the mark. Signing out does not. A staff browser is marked again the next time it opens an admin page. Do not share a link that has `mt_team=1` in it: it marks whoever opens it.
+
+What the mark does:
+
+| Tool | Marked browser |
+|---|---|
+| GA4 | Events are still sent, with `traffic_type: internal`. GA4 does the filtering. |
+| Our own counter (numbers hosts see) | Gets no events. |
+| PostHog, Meta Pixel, Clarity, GTM | No change. |
+
+GA4 events sent by our server (sales, sign-ups) do not carry the mark.
+
+GA4 steps (founder, one time):
+
+1. Open Admin > Data collection and modification > Data filters.
+2. Open "Internal Traffic". If it is missing, create an Internal traffic filter: Exclude, `traffic_type` value `internal`. Keep it in **Testing**.
+3. For one week, check the "Test data filter name" dimension in reports. It should show our own visits and nobody else's. New settings can take 24 to 36 hours to show.
+4. If it looks right, set the filter to **Active**. An active filter drops the data for good: it cannot be brought back, and old data is not changed.
+
 ## Session replay
 
 PostHog, logged-in app only (`/dashboard`, `/user`, `/vendor-register`), Analytics
@@ -97,7 +135,9 @@ Page crashes go to our own server log as `CLIENT_CRASH` for everyone, and to Pos
 
 Tools start on first interaction or 4 seconds after load. Consented events made before that are kept in memory and sent once. When a visitor accepts Analytics, GA4 and PostHog get one view of the current page; nothing earlier is sent.
 
- Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state.
+ Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state, and with Analytics allowed also GA4's browser and visit ids. Other server events read those ids from the request's `_ga` cookies, so GA4 gives them the source of the visit they came from; a sale confirmed by webhook alone stays unlinked.
+
+A new host sends `user_registered` and `lead_captured` together. GA4 gets only the first, as `sign_up`, so one host is one key event. Meta gets both (CompleteRegistration and Lead), and so does PostHog.
 
 ## Sales
 
@@ -113,6 +153,21 @@ Tools start on first interaction or 4 seconds after load. Consented events made 
 
 Pro and memberships are confirmed by webhook, so the cookie choice is saved in the Razorpay subscription notes (`cc`) at checkout and used for the first charge only. A course confirmed by webhook alone, or any charge booked more than 72 hours late, reaches PostHog only.
 
+## Bookings and host firsts
+
+| Event | When | Goes to |
+|---|---|---|
+| `booking_completed_free` | A booking with nothing to pay is made. It is confirmed at once. | GA4, in place of `begin_checkout`, with value 0. Meta still gets InitiateCheckout and PostHog still gets `booking_created`. |
+| `booking_cancelled` | A host or guest cancels, logged in or by the guest's link. Admin edits and expired unpaid holds are not counted. | GA4 and PostHog. |
+| `host_first_booking_any` | The host's first booking, free or paid. Demo rows and unpaid holds are not counted. | PostHog only, because the request belongs to the guest. |
+| `first_service_published` | The host's first service goes live. | GA4 only. PostHog still gets `service_published` for every service. |
+
+A zero-price service that still owes a booking fee is not free: it stays `begin_checkout`.
+
+`host_first_booking` has not changed: it is still the first **paid** booking. Two bookings at the same moment can both be counted, or both be missed. A host who deletes their only service and adds a new one sends `first_service_published` again.
+
+GA4 gets a cancellation only when the person who cancels allowed Analytics, and under their own id. It does not get `cancelled_by`; that is in PostHog.
+
 ## Addresses
 
 No tool receives a raw address, query string or service title. `services/analytics/cleanLocation.js` turns each one into a route pattern (`/:username/booking/:slug`) and keeps campaign tags only. Meta Pixel, Clarity and GTM read the address bar themselves, so they run only where the address is already clean: not on host profiles, booking, course, product or token pages. Bookings and product purchases still reach Meta from the server, with consent.
@@ -123,3 +178,4 @@ No tool receives a raw address, query string or service title. `services/analyti
    named event in `apiActions.js` only if a funnel needs it.
 2. Never put service names, free text, email, phone, PAN, bank or DOB in event props or person props.
 3. New event → add to `events.js` and this page in the same PR.
+4. GA4 reads event props named `source`, `medium`, `campaign`, `term` or `content` as the visitor's traffic source. `adapters/ga4.js` sends them to GA4 as `event_source`, `event_medium` and so on; every other tool gets the plain name. It also sends the outside referrer only with the first page GA4 hears of in a page load; later pages name the page before on our site. A return from Google sign-in, LinkedIn sign-in or Search Console is sent as our own site.

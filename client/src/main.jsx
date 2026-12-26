@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext';
 import { FeatureProvider } from './context/FeatureContext';
 import installDomTranslateGuard from './utils/domTranslateGuard';
 import watchKeyboard from './utils/keyboard';
+import { preloadSavedPage, usedChunks } from './utils/lazyWithRetry';
 import './utils/installPrompt'; // catch beforeinstallprompt before lazy chunks load
 import './index.css';
 
@@ -19,7 +20,7 @@ watchKeyboard();
 // gzip) was the single largest item in the initial bundle on EVERY page. It is now
 // dynamically imported and initialised on first idle by the analytics bus
 // (src/services/analytics + AnalyticsBridge), keeping it off the first-paint path.
-ReactDOM.createRoot(document.getElementById('root')).render(
+const start = () => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <FeatureProvider>
@@ -30,3 +31,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </React.StrictMode>
 );
+
+window.__basUsedChunks = usedChunks; // read by scripts/prerender.mjs
+// A prerendered page stays on screen until its own code is here (see preloadSavedPage).
+const saved = preloadSavedPage();
+if (saved) saved.then(start);
+else start();

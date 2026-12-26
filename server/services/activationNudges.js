@@ -28,13 +28,13 @@ const MAX_SENDS = 2;
 const MIN_SIGNUP_DAYS = 1;
 
 // The stage alone does not prove what the email says, so these two are checked first.
-// '2_onboarded' means "no PRICED service": a host with a live free service is not empty.
+// '2_onboarded' means "no live service" since v3.288; before it, "no PRICED service".
 async function hasNoLiveService(h) {
   const { data, error } = await supabaseAdmin
     .from('services').select('id').eq('host_id', h.host_id).eq('is_active', true).limit(1);
   return !error && Array.isArray(data) && data.length === 0;
 }
-// '5_paid' counts free bookings too, and stays until the first payout even when KYC is done.
+// '5_paid' counted free bookings before v3.288, and stays until the first payout even when KYC is done.
 async function earnedWithoutKyc(h) {
   if (!(Number(h.gmv) > 0)) return false;
   const { data: kyc, error } = await supabaseAdmin

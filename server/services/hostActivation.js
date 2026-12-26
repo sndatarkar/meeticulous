@@ -11,10 +11,15 @@
  *
  * Fired from bookingConfirmation (the exactly-once paid-capture point). Never
  * throws — analytics must not affect a booking.
+ *
+ * host_first_booking_any is the same milestone for the first booking of any kind, free
+ * included. PostHog only: the request belongs to the guest, whose consent and GA ids must
+ * never be used for the host.
  */
 
 const { supabaseAdmin } = require('../config/supabase');
 const { trackServer } = require('../utils/trackServer');
+const { capture: phCapture } = require('../utils/posthog');
 
 const earned = (booking) => Number(booking?.vendor_amount ?? booking?.amount ?? 0) > 0;
 
@@ -52,4 +57,35 @@ async function maybeTrackFirstBooking({ host, booking }) {
   }
 }
 
-module.exports = { maybeTrackFirstBooking };
+const DEMO_NOTE = 'demo-seed'; // bookings.notes on seeded demo rows
+
+/**
+ * Emit host_first_booking_any on the host's first real booking, free or paid. Call once,
+ * when the booking is confirmed: createBooking (free) and bookingConfirmation (paid).
+ */
+async function trackFirstBookingOfAnyKind(booking) {
+  try {
+    // A resent confirmation can bring an unpaid hold here.
+    if (!booking?.host_id || booking.payment_status !== 'paid' || booking.notes === DEMO_NOTE) return;
+
+    // 'paid' is every booked row, free ones too; 'refunded' was booked once. 'unpaid' is a
+    // hold nobody finished. Counted after this booking was saved, so 1 = this one.
+    const { count } = await supabaseAdmin
+      .from('bookings')
+      .select('id', { count: 'exact', head: true })
+      .eq('host_id', booking.host_id)
+      .in('payment_status', ['paid', 'refunded'])
+      .or(`notes.is.null,notes.neq.${DEMO_NOTE}`); // a plain neq would drop rows without notes
+
+    if (count === 1) {
+      phCapture(booking.host_id, 'host_first_booking_any', {
+        booking_id: booking.id,
+        is_paid: Number(booking.customer_total) > 0,
+      });
+    }
+  } catch (err) {
+    console.error('host_first_booking_any track (non-fatal):', err.message);
+  }
+}
+
+module.exports = { maybeTrackFirstBooking, trackFirstBookingOfAnyKind };

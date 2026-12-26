@@ -183,9 +183,9 @@ const getKpis = async (req, res) => {
   }
 };
 
-// Host activation funnel + the "stuck" worklist (hosts with a real priced
-// service but no booking yet — stages 3_listed / 3b_shared). Reads the
-// host_activation views (v3.161/v3.162). Real-only by default (?all=1 includes
+// Host activation funnel + the "stuck" worklist (hosts with a live service, free or
+// priced, but no real booking yet — stages 3_listed / 3b_shared). Reads the
+// host_activation views (v3.288: demo rows out, paid means above ₹0). Real-only by default (?all=1 includes
 // internal/test accounts). Schema-fallback: if the views aren't there yet,
 // returns empty rather than 500.
 const getActivationFunnel = async (req, res) => {
@@ -201,12 +201,15 @@ const getActivationFunnel = async (req, res) => {
       return safeError(res, fErr);
     }
     const funnel = (funnelRows || []).find((r) => r.real_only === realOnly) || (funnelRows || [])[0] || null;
-    const { data: stuck, error: sErr } = await supabaseAdmin
+    const stuckHosts = (services) => supabaseAdmin
       .from('host_activation')
-      .select('host_id,name,email,phone,profession,plan,stage,priced_services,gmv,days_since_signup,first_shared_at')
+      .select(`host_id,name,email,phone,profession,plan,stage,${services},gmv,days_since_signup,first_shared_at`)
       .in('stage', ['3_listed', '3b_shared'])
       .eq('is_internal', false)
       .order('days_since_signup', { ascending: false });
+    let { data: stuck, error: sErr } = await stuckHosts('live_services');
+    // Before v3.288 the view has no live_services: show the priced count under the same name.
+    if (sErr && /live_services/.test(sErr.message || '')) ({ data: stuck, error: sErr } = await stuckHosts('live_services:priced_services'));
     if (sErr) return safeError(res, sErr);
     res.json({ funnel, stuck: stuck || [] });
   } catch (error) {

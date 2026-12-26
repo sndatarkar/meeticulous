@@ -11,7 +11,6 @@
 //   · testimonials: breakthrough-journal pages with a highlighted line
 //   · with/without: a coaching scorecard — stuck vs. growing
 //   · FAQ: worksheet prompts — two columns, one open at a time
-//   · final CTA: the summit at sunrise, flag planted
 // Integrations, pricing and about come from the shared v2Sections, wearing a
 // small flag ornament. No hover lift. Colours from --v2-* (calm green) with a
 // warm sunrise peach as the second hue.
@@ -24,9 +23,7 @@ import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, Check, ChevronDown, Flag, Sparkles, CircleCheck } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
-import FooterFade from '../../components/common/footer/FooterFade';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const CARD = 'rounded-[24px] border-2 border-[rgba(15,36,28,0.1)]';
 const MINT = '#6EE7B7'; // highlight on the deep-forest surfaces
 const SUN = '#FDBA74'; // sunrise peach — the second hue
@@ -103,10 +100,10 @@ export function GoalTrackerMock({ mock }) {
           <div className="flex items-center gap-5">
             <Ring pct={(active + 1) / Math.max(svcs.length, 1)} size={104} stroke={9} color="var(--v2-accent)" track="var(--v2-wash)" animate={false}>
               <span className="block font-heading text-[22px] font-extrabold leading-none" style={{ color: 'var(--v2-ink)' }}>{active + 1}/{svcs.length}</span>
-              <span className="mt-1 block text-[10px] font-semibold text-black/50">sessions</span>
+              <span className="mt-1 block text-[10px] font-semibold text-black/60">sessions</span>
             </Ring>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-black/50">Client goal</div>
+              <div className="text-[11px] font-semibold text-black/60">Client goal</div>
               <div className="mt-0.5 font-heading text-[16px] font-bold leading-snug" style={{ color: 'var(--v2-ink)' }}>Land a leadership role by March</div>
               <span className="mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold" style={{ background: 'rgba(253,186,116,0.35)', color: MARKER }}>
                 <Sparkles size={11} /> On track
@@ -124,7 +121,7 @@ export function GoalTrackerMock({ mock }) {
                 <li key={x.name}>
                   <button
                     type="button" onClick={() => setActive(i)} aria-pressed={on}
-                    className={`relative flex w-full items-center gap-3 rounded-[16px] px-1.5 py-2 text-left transition-colors ${FOCUS}`}
+                    className={`relative flex w-full items-center gap-3 rounded-[16px] px-1.5 py-2 text-left transition-colors`}
                     style={on ? { background: 'var(--v2-wash)' } : undefined}
                   >
                     <span className="relative z-10 flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-full border-2" style={done || on ? { background: 'var(--v2-accent-cta)', borderColor: 'var(--v2-accent-cta)' } : { background: '#fff', borderColor: BORDER }}>
@@ -132,7 +129,7 @@ export function GoalTrackerMock({ mock }) {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold" style={{ color: 'var(--v2-ink)' }}>{x.name}</span>
-                      <span className="block truncate text-[11px] text-black/50">{x.meta}</span>
+                      <span className="block truncate text-[11px] text-black/60">{x.meta}</span>
                     </span>
                     <span className="whitespace-nowrap pr-2 text-[14px] font-extrabold" style={{ color: 'var(--v2-ink)' }}>{x.price}</span>
                   </button>
@@ -161,12 +158,12 @@ function WorksheetFaq({ items }) {
     const isOpen = open === i;
     return (
       <div key={f.q} className="flex overflow-hidden rounded-[20px] border-2 bg-white" style={{ borderColor: isOpen ? 'var(--v2-accent)' : BORDER }}>
-        <span aria-hidden="true" className="flex w-12 flex-shrink-0 justify-center pt-[18px] font-heading text-[13px] font-extrabold" style={isOpen ? { background: 'var(--v2-accent-cta)', color: '#fff' } : { background: 'rgba(253,186,116,0.3)', color: MARKER }}>
+        <span aria-hidden="true" className="flex w-12 flex-shrink-0 justify-center pt-[18px] font-heading text-[13px] font-extrabold" style={isOpen ? { background: 'var(--v2-accent-cta)', color: '#fff' } : { background: 'rgba(253,186,116,0.3)', color: 'var(--v2-ink)' }}>
           Q{i + 1}
         </span>
         <div className="min-w-0 flex-1">
           <h3 style={{ margin: 0 }}>
-            <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`co-faq-${i}`} className={`flex w-full items-center gap-3 rounded-[16px] px-4 py-4 text-left ${FOCUS}`}>
+            <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`co-faq-${i}`} className={`flex w-full items-center gap-3 rounded-[16px] px-4 py-4 text-left`}>
               <span className="flex-1 font-heading text-[15px] font-bold" style={{ color: 'var(--v2-ink)' }}>{f.q}</span>
               <ChevronDown size={18} className="flex-shrink-0 transition-transform duration-200" style={{ color: 'var(--v2-accent-ink)', transform: isOpen ? 'rotate(180deg)' : 'none' }} />
             </button>
@@ -199,7 +196,7 @@ function MarkerArrow() {
 }
 
 export default function CoachSections({ data, wrap, Counter, icons, routeStart }) {
-  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta } = data;
+  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq } = data;
   const rows = [whatYouGet.items.slice(0, 4), whatYouGet.items.slice(4, 8)];
 
   return (
@@ -226,7 +223,7 @@ export default function CoachSections({ data, wrap, Counter, icons, routeStart }
                   return (
                     <Link
                       key={it.title} to={routeStart} aria-label={`${it.title} — create your page`}
-                      className={`relative block text-[color:var(--v2-ink)] [direction:ltr] hover:no-underline ${FOCUS} group rounded-[24px]`}
+                      className={`relative block text-[color:var(--v2-ink)] [direction:ltr] hover:no-underline group rounded-[24px]`}
                     >
                       <span className="relative z-10 ml-4 flex h-9 w-9 items-center justify-center rounded-full border-[3px] font-heading text-[13px] font-extrabold" style={summit ? { background: SUN, borderColor: '#fff', color: 'var(--v2-dark)' } : { background: 'var(--v2-accent-cta)', borderColor: '#fff', color: '#fff' }}>
                         {summit ? <Flag size={14} /> : i + 1}
@@ -251,7 +248,7 @@ export default function CoachSections({ data, wrap, Counter, icons, routeStart }
             </div>
           )}
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline ${FOCUS}`} style={{ background: 'var(--v2-accent-cta)' }}>
+            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline`} style={{ background: 'var(--v2-accent-cta)' }}>
               Create your page <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -305,7 +302,7 @@ export default function CoachSections({ data, wrap, Counter, icons, routeStart }
           {stats.map((s, i) => (
             <Reveal key={s.label} className="flex flex-col items-center text-center">
               <Ring pct={RINGS[i % RINGS.length]} size={136} stroke={10} color={i % 2 ? SUN : MINT}>
-                <span className="block whitespace-nowrap font-heading text-[clamp(1.35rem,2vw,1.6rem)] font-extrabold leading-none tracking-[-0.02em] text-white">
+                <span className={`block whitespace-nowrap font-heading ${s.suffix === '/day' ? 'text-lg' : 'text-[clamp(1.35rem,2vw,1.6rem)]'} font-extrabold leading-none tracking-[-0.02em] text-white`}>
                   <Counter to={s.to} prefix={s.prefix || ''} suffix={s.suffix || ''} />
                 </span>
               </Ring>
@@ -335,7 +332,7 @@ export default function CoachSections({ data, wrap, Counter, icons, routeStart }
                       {[0, 1, 2].map((h) => <span key={h} className="h-3.5 w-3.5 rounded-full" style={{ background: 'var(--v2-wash)', boxShadow: `inset 0 1px 2px ${BORDER}` }} />)}
                     </span>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12px] font-semibold text-black/50">Session notes · week {[6, 4, 9][i % 3]}</span>
+                      <span className="text-[12px] font-semibold text-black/60">Session notes · week {[6, 4, 9][i % 3]}</span>
                       <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold" style={{ background: 'rgba(253,186,116,0.35)', color: MARKER }}><Sparkles size={11} /> Breakthrough</span>
                     </div>
                     <blockquote className="mt-4 flex-1 text-[15px] leading-[28px] text-black/75" style={{ margin: 0 }}>
@@ -380,7 +377,7 @@ export default function CoachSections({ data, wrap, Counter, icons, routeStart }
                   ))}
                 </ul>
                 <div className={`mt-6 flex items-center justify-between border-t-2 pt-4 ${card.good ? '' : 'border-white/10'}`} style={card.good ? { borderColor: BORDER } : undefined}>
-                  <span className={`text-[13px] font-bold ${card.good ? 'text-black/60' : 'text-white/50'}`}>Score</span>
+                  <span className={`text-[13px] font-bold ${card.good ? 'text-black/60' : 'text-white/70'}`}>Score</span>
                   <span className="font-heading text-[22px] font-extrabold" style={{ color: card.good ? 'var(--v2-accent-ink)' : SUN }}>{card.score * card.list.length}/{5 * card.list.length}</span>
                 </div>
               </Reveal>
@@ -407,15 +404,6 @@ export default function CoachSections({ data, wrap, Counter, icons, routeStart }
             <ForFaqIntro accent="var(--v2-accent-ink)" />
           </div>
           <div className="min-w-0"><WorksheetFaq items={faq} /></div>
-        </div>
-      </section>
-
-      {/* ════════ FINAL CTA — the summit at sunrise ════════ */}
-      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: `linear-gradient(180deg, #FFF4E8 0%, #FFE2C4 45%, ${SUN} 100%)` }}>
-        <FooterFade />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-          <h2 className="mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em]" style={{ color: 'var(--v2-ink)' }}>{finalCta.headline}</h2>
-          <p className="mx-auto mt-4 text-[15px] leading-relaxed text-black/70">{finalCta.subline}</p>
         </div>
       </section>
     </>

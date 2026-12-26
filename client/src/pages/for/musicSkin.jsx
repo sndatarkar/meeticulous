@@ -11,7 +11,6 @@
 //   · testimonials: record sleeves with the vinyl sliding out
 //   · with/without: an out-of-tune score against a tuned one
 //   · FAQ: a tracklist — two columns, one track playing at a time
-//   · final CTA: a stage under a spotlight
 // Integrations, pricing and about come from the shared v2Sections, wearing a
 // small note ornament. No hover lift. Colours from --v2-* (stage violet), with
 // lilac + fuchsia stage lights on the dark surfaces.
@@ -24,9 +23,7 @@ import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, Check, X, Play, Music2, CircleCheck } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
-import FooterFade from '../../components/common/footer/FooterFade';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const CARD = 'rounded-[24px] border-2 border-[rgba(28,20,51,0.1)]';
 const LILAC = '#C4B5FD'; // stage light on the dark violet surfaces
 const SPOT = '#F0ABFC'; // fuchsia stage light — peaks and highlights only
@@ -126,7 +123,7 @@ export function SetlistMock({ mock }) {
             </span>
           </div>
 
-          <div className="mt-5 flex items-center justify-between text-[11px] font-semibold text-white/50">
+          <div className="mt-5 flex items-center justify-between text-[11px] font-semibold text-white/70">
             <span>Tonight’s setlist</span><span>{svcs.length} tracks</span>
           </div>
           <ol className="mt-2 space-y-1.5">
@@ -136,15 +133,15 @@ export function SetlistMock({ mock }) {
                 <li key={x.name}>
                   <button
                     type="button" onClick={() => setActive(i)} aria-pressed={on}
-                    className={`flex w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left transition-colors ${FOCUS}`}
+                    className={`flex w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left transition-colors`}
                     style={on ? { background: 'rgba(196,181,253,0.16)', boxShadow: `inset 0 0 0 1.5px ${LILAC}` } : { background: 'rgba(255,255,255,0.04)' }}
                   >
-                    <span className="flex w-6 flex-shrink-0 justify-center font-mono text-[12px] text-white/50">
+                    <span className="flex w-6 flex-shrink-0 justify-center font-mono text-[12px] text-white/70">
                       {on ? <EqBars className="h-3.5" /> : String(i + 1).padStart(2, '0')}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold">{x.name}</span>
-                      <span className="block truncate text-[11px] text-white/55">{x.meta}</span>
+                      <span className="block truncate text-[11px] text-white/70">{x.meta}</span>
                     </span>
                     <span className="whitespace-nowrap text-[14px] font-extrabold" style={{ color: on ? LILAC : '#fff' }}>{x.price}</span>
                   </button>
@@ -179,8 +176,8 @@ function TracklistFaq({ items }) {
     return (
       <div key={f.q} className="rounded-[18px] transition-colors" style={{ background: isOpen ? 'var(--v2-wash)' : 'transparent' }}>
         <h3 style={{ margin: 0 }}>
-          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`mu-faq-${i}`} className={`flex w-full items-center gap-4 rounded-[18px] px-4 py-4 text-left ${FOCUS}`}>
-            <span className="w-6 flex-shrink-0 font-mono text-[13px] font-semibold" style={{ color: isOpen ? 'var(--v2-accent-ink)' : 'rgba(0,0,0,0.4)' }}>{String(i + 1).padStart(2, '0')}</span>
+          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`mu-faq-${i}`} className={`flex w-full items-center gap-4 rounded-[18px] px-4 py-4 text-left`}>
+            <span className="w-6 flex-shrink-0 font-mono text-[13px] font-semibold" style={{ color: isOpen ? 'var(--v2-accent-ink)' : 'rgba(0,0,0,0.6)' }}>{String(i + 1).padStart(2, '0')}</span>
             <span className="flex-1 font-heading text-[15px] font-bold" style={{ color: 'var(--v2-ink)' }}>{f.q}</span>
             <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full" style={isOpen ? { background: 'var(--v2-accent-cta)' } : { border: `2px solid ${BORDER}`, color: 'var(--v2-accent-ink)' }}>
               {isOpen ? <EqBars color="#fff" bars={3} className="h-3" /> : <Play size={13} className="translate-x-[1px] fill-current" />}
@@ -203,7 +200,7 @@ function TracklistFaq({ items }) {
 }
 
 export default function MusicSections({ data, wrap, Counter, icons, routeStart }) {
-  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta } = data;
+  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq } = data;
 
   return (
     <>
@@ -228,7 +225,7 @@ export default function MusicSections({ data, wrap, Counter, icons, routeStart }
           <SectionHead title={whatYouGet.title} lead={whatYouGet.lead} />
           <Reveal className="mt-12 rounded-[32px] p-3 sm:p-4" style={{ background: 'var(--v2-dark)' }}>
             <div className="flex items-center justify-between px-3 pb-3 pt-1 sm:px-4">
-              <span className="font-mono text-[11px] font-semibold tracking-[0.12em] text-white/50">BOOKING DESK · {whatYouGet.items.length} CH</span>
+              <span className="font-mono text-[11px] font-semibold tracking-[0.12em] text-white/70">BOOKING DESK · {whatYouGet.items.length} CH</span>
               <span aria-hidden="true" className="flex gap-1.5">
                 <span className="h-2 w-2 rounded-full" style={{ background: SPOT }} />
                 <span className="h-2 w-2 rounded-full" style={{ background: LILAC }} />
@@ -242,7 +239,7 @@ export default function MusicSections({ data, wrap, Counter, icons, routeStart }
                 return (
                   <Link
                     key={it.title} to={routeStart} aria-label={`${it.title} — create your page`}
-                    className={`flex flex-col rounded-[20px] border border-white/10 bg-white/[0.04] p-5 text-white transition-colors duration-200 hover:bg-white/[0.09] hover:no-underline ${FOCUS}`}
+                    className={`flex flex-col rounded-[20px] border border-white/10 bg-white/[0.04] p-5 text-white transition-colors duration-200 hover:bg-white/[0.09] hover:no-underline`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[11px] font-semibold" style={{ color: LILAC }}>CH {String(i + 1).padStart(2, '0')}</span>
@@ -262,7 +259,7 @@ export default function MusicSections({ data, wrap, Counter, icons, routeStart }
             </div>
             {whatYouGet.addons && (
               <div className="mt-3 flex flex-wrap items-center gap-2 px-3 pb-2 pt-2 sm:px-4">
-                <span className="font-mono text-[11px] font-semibold tracking-[0.12em] text-white/50">FX</span>
+                <span className="font-mono text-[11px] font-semibold tracking-[0.12em] text-white/70">FX</span>
                 {whatYouGet.addons.map((a) => (
                   <span key={a} className="rounded-full border border-white/15 px-3 py-1 text-[12.5px] font-semibold text-white/80">{a}</span>
                 ))}
@@ -270,7 +267,7 @@ export default function MusicSections({ data, wrap, Counter, icons, routeStart }
             )}
           </Reveal>
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline ${FOCUS}`} style={{ background: 'var(--v2-accent-cta)' }}>
+            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline`} style={{ background: 'var(--v2-accent-cta)' }}>
               Create your page <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -369,9 +366,9 @@ export default function MusicSections({ data, wrap, Counter, icons, routeStart }
                       <p className="mt-1 text-[15px] leading-relaxed text-white/90">{t.quote}</p>
                     </blockquote>
                     <figcaption className="mt-6 border-t border-white/20 pt-4">
-                      <div className="font-mono text-[10.5px] font-semibold tracking-[0.12em] text-white/60">SIDE {String.fromCharCode(65 + i)}</div>
+                      <div className="font-mono text-[10.5px] font-semibold tracking-[0.12em] text-white/85">SIDE {String.fromCharCode(65 + i)}</div>
                       <div className="mt-1 text-[14px] font-bold">{t.name}</div>
-                      <div className="text-[12.5px] text-white/70">{t.role}</div>
+                      <div className="text-[12.5px] text-white/85">{t.role}</div>
                     </figcaption>
                   </div>
                 </figure>
@@ -440,29 +437,6 @@ export default function MusicSections({ data, wrap, Counter, icons, routeStart }
             <ForFaqIntro accent="var(--v2-accent-ink)" />
           </div>
           <div className="min-w-0"><TracklistFaq items={faq} /></div>
-        </div>
-      </section>
-
-      {/* ════════ FINAL CTA — a stage under a spotlight ════════ */}
-      <section className="relative overflow-hidden ft-fade-pad">
-        <FooterFade />
-        <div className="relative mx-auto w-full overflow-hidden px-6 pb-20 pt-20 text-center sm:px-10" style={{ background: 'var(--v2-dark)' }}>
-          {/* side lights + the main spot */}
-          <span aria-hidden="true" className="pointer-events-none absolute -left-10 top-0 h-full w-1/2" style={{ background: `linear-gradient(200deg, ${SPOT}33, transparent 60%)`, clipPath: 'polygon(0 0, 18% 0, 100% 100%, 40% 100%)' }} />
-          <span aria-hidden="true" className="pointer-events-none absolute -right-10 top-0 h-full w-1/2" style={{ background: `linear-gradient(160deg, ${SPOT}33, transparent 60%)`, clipPath: 'polygon(82% 0, 100% 0, 60% 100%, 0 100%)' }} />
-          <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-full w-[75%] -translate-x-1/2" style={{ background: 'linear-gradient(180deg, rgba(196,181,253,0.38), rgba(196,181,253,0) 88%)', clipPath: 'polygon(43% 0, 57% 0, 100% 100%, 0 100%)' }} />
-          <span aria-hidden="true" className="absolute left-1/2 top-0 h-3 w-20 -translate-x-1/2 rounded-b-[10px]" style={{ background: LILAC }} />
-          {/* stage floor */}
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24" style={{ background: 'radial-gradient(ellipse 60% 100% at 50% 100%, color-mix(in srgb, var(--v2-accent) 60%, transparent), transparent 75%)' }} />
-          {/* notes drifting up off the stage */}
-          {NOTES.map((n) => (
-            <span key={n.l} aria-hidden="true" className="mt-rise pointer-events-none absolute bottom-6 font-heading text-[28px] font-extrabold" style={{ left: n.l, color: n.c === '♫' || n.c === '♬' ? SPOT : LILAC, animationDelay: `${n.d}s` }}>{n.c}</span>
-          ))}
-          <div className="relative">
-
-            <h2 className="mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white w-full lg:w-[70%]">{finalCta.headline}</h2>
-            <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/75 w-full lg:w-[70%]">{finalCta.subline}</p>
-          </div>
         </div>
       </section>
     </>

@@ -1,6 +1,6 @@
 import { describe, test, expect, afterEach } from 'vitest';
 import { existsSync } from 'node:fs';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { PublicCenterNav, PUBLIC_MENUS } from '../Navbar';
 import { editorialLabels, editorialIconFiles } from '../NavbarEditorialIcons';
@@ -67,6 +67,35 @@ describe('<PublicCenterNav> mega-menus', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Company' }));
     expect(panels.filter((p) => !p.hasAttribute('inert')).map((p) => p.getAttribute('aria-label'))).toEqual(['Company']);
     fireEvent.keyDown(document, { key: 'Escape' });
+    expect(openCount(container)).toBe(0);
+  });
+
+  test('Tab goes from an open trigger into its menu, and out to the next trigger', async () => {
+    const { container } = renderNav();
+    const trigger = screen.getByRole('button', { name: 'Company' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.keyDown(trigger, { key: 'Tab' });
+    const links = [...container.querySelectorAll('[data-pane="company"] a')];
+    await waitFor(() => expect(document.activeElement).toBe(links[0]));
+
+    fireEvent.keyDown(links[0], { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(links[1]);
+    fireEvent.keyDown(links[1], { key: 'End' });
+    expect(document.activeElement).toBe(links.at(-1));
+    fireEvent.keyDown(links.at(-1), { key: 'Tab' });
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Pricing' }));
+    expect(openCount(container)).toBe(0);
+  });
+
+  test('Shift+Tab on the first link goes back to the trigger', async () => {
+    const { container } = renderNav();
+    const trigger = screen.getByRole('button', { name: 'Product' });
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    const first = container.querySelector('[data-pane="product"] a');
+    await waitFor(() => expect(document.activeElement).toBe(first));
+    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(trigger);
     expect(openCount(container)).toBe(0);
   });
 

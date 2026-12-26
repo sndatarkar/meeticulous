@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/for/photographers` |
-| Words live in | `client/src/pages/for/professionLandingData.js` |
+| Words live in | `client/src/pages/for/professionLandingV2Data.js` |
 | Primary keyword | photographer booking software |
 | Supporting queries | photography booking software India; portrait shoot booking online; pre-wedding shoot consultation; photographer advance payment |
 | Word for the visit | booking |

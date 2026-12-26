@@ -1096,6 +1096,7 @@ export const articleGraphJsonLd = ({
   breadcrumb = [],   // ordered [{ name, path }]
   faqs = [],
   itemList = null,   // { name, items: [{ name, url }] } — only for a list the page shows (a comparison's apps)
+  inLanguage = 'en-IN', // language of this article; the site node stays en-IN
 } = {}) => {
   const site = trimSlash(siteUrl);
   const pageUrl = url || `${site}/`;
@@ -1151,7 +1152,7 @@ export const articleGraphJsonLd = ({
     breadcrumb: { '@id': id.breadcrumb },
     datePublished: datePublished || undefined,
     dateModified: dateModified || datePublished || undefined,
-    inLanguage: 'en-IN',
+    inLanguage,
   };
   if (image) webpage.primaryImageOfPage = { '@id': id.image };
   graph.push(webpage);
@@ -1171,7 +1172,7 @@ export const articleGraphJsonLd = ({
       ? authors.map((a) => ({ '@id': personIdOf(a) }))
       : authors.length ? { '@id': personIdOf(authors[0]) } : { '@id': id.org },
     publisher: { '@id': id.org },
-    inLanguage: 'en-IN',
+    inLanguage,
   };
   if (image) article.image = { '@id': id.image };
   graph.push(article);

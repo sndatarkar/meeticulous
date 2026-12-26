@@ -1,3 +1,6 @@
+// Below the hero — The trail: services on simple trail-sign cards · steps as camps up a mountain · figures on compasses · testimonials on postcards · lost against marked path · backpack-tag pricing.
+// (Where the older notes below differ, this line wins.)
+//
 // /for/life-coaches — bespoke, conversion-focused landing page for life &
 // wellness coaches in India. (Sept release rebuild.)
 //
@@ -26,7 +29,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus,
+  ArrowRight, Check, 
   CalendarCheck, LayoutDashboard, Share2, BellRing,
   Compass, Target, Sparkles, Leaf, Sunrise, Users,
   Landmark, ShieldCheck, BadgePercent, Lock,
@@ -44,7 +47,8 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
+import { HAIR, TINT, PALE, MIDTONE, ServiceCards, StepScene, StatRow, ComparePair, Person } from './handParts';
 import { FEES_LINE, GOODS_FAQ } from './planFacts';
 import AllInNote from '../../components/pricing/AllInNote';
 
@@ -78,6 +82,7 @@ const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg' },
   { name: 'Razorpay', logo: razorpayLogo },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg' },
   { name: 'Email', logo: '/images/logos/email.svg' },
 ];
@@ -132,6 +137,44 @@ const FAQ = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
+const CLAY = 'color-mix(in srgb, var(--ca-accent) 24%, white)';
+/* One stretch of the climb with its camp; the next stretch starts where it ends. */
+function Camp({ i, icon: Icon }) {
+  const y0 = 172 - i * 30; const y1 = y0 - 30; const mid = (y0 + y1) / 2;
+  return (
+    <svg viewBox="0 0 288 200" className="mx-auto block h-auto w-72 lg:w-full">
+      <path d={`M0 ${y0}Q72 ${y0 - 4} 144 ${mid}T288 ${y1}V200H0Z`} fill={MIDTONE} /><path d={`M0 ${y0 + 14}Q72 ${y0 + 10} 144 ${mid + 14}T288 ${y1 + 14}V200H0Z`} fill="var(--ca-primary)" />
+      <path d={`M0 ${y0 + 24}Q72 ${y0 + 20} 144 ${mid + 24}T288 ${y1 + 24}`} fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="8 9" strokeLinecap="round" />
+      <g transform={`translate(144 ${mid})`}>
+        <path d="M-44 4 0-54 44 4Z" fill={i % 2 ? 'var(--ca-primary)' : 'var(--ca-accent)'} strokeLinejoin="round" /><path d="M-14 4 0-28 14 4Z" fill="#fff" />
+        {i === 3 && <path d="M56 6v-68l30 11-30 11" fill="var(--ca-accent)" stroke="var(--ca-ink)" strokeWidth="3.5" strokeLinejoin="round" />}
+      </g>
+      <g transform={`translate(${i === 3 ? 66 : 202} ${i === 3 ? mid - 62 : mid - 74})`} color="var(--ca-ink)"><circle cx="13" cy="13" r="22" fill="#fff" /><Icon size={26} /></g>
+    </svg>
+  );
+}
+function Compass4({ children, turn }) {
+  return (
+    <div className="relative mx-auto h-[144px] w-[144px]">
+      <svg aria-hidden="true" viewBox="0 0 176 176" className="absolute inset-0 h-full w-full" fill="none">
+        <circle cx="88" cy="88" r="84" fill="#fff" stroke="var(--ca-primary)" strokeWidth="7" /><circle cx="88" cy="88" r="70" stroke="var(--ca-accent)" strokeWidth="7" strokeDasharray="2 7.16" />
+        <g transform={`rotate(${turn} 88 88)`}><path d="M88 10 98 40H78Z" fill="var(--ca-accent)" /><path d="M88 166 98 136H78Z" fill="var(--ca-ink)" /></g>
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center font-heading text-[26px] font-extrabold tracking-tight text-[color:var(--ca-ink)]">{children}</span>
+    </div>
+  );
+}
+/* Going round in circles, or a waymarked path. */
+function Path({ good }) {
+  return (
+    <svg viewBox="0 0 240 124" className="h-[72px] w-36" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {good
+        ? <><path d="M8 112C60 112 50 70 104 70s50-44 122-46" stroke="var(--ca-primary)" strokeWidth="7" strokeDasharray="1 14" /><path d="M56 100V62l22 9-22 9M132 66V28l22 9-22 9M224 24V-2" stroke="var(--ca-ink)" strokeWidth="4" fill="var(--ca-accent)" /><circle cx="224" cy="24" r="9" fill="var(--ca-accent)" /></>
+        : <><path d="M8 108c50 6 90-20 74-52S20 44 50 80s92 22 96-22-60-40-46 8 74 52 84 10" stroke="#94a3b8" strokeWidth="7" strokeDasharray="1 14" /><path d="M202 44q0-16 14-16t14 14c0 12-14 10-14 24M216 82v1" stroke="#64748b" strokeWidth="7" /></>}
+    </svg>
+  );
+}
+
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -145,70 +188,6 @@ function CtaButton({ to, children, variant = 'solid', className = '' }) {
   );
 }
 
-/* Rising "journey" — milestone dots on a gently rising line (desktop), stacked on mobile. */
-function Journey({ steps }) {
-  const left = [12.5, 37.5, 62.5, 87.5];
-  const top = [72, 54, 36, 18]; // rising: earlier steps sit lower
-  return (
-    <div className="mt-14">
-      {/* desktop: rising line + milestone dots */}
-      <div className="relative hidden h-40 lg:block" aria-hidden>
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-          <defs>
-            <linearGradient id="lc-rise" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="rgba(194,65,12,0.15)" />
-              <stop offset="0.5" stopColor="rgba(194,65,12,0.6)" />
-              <stop offset="1" stopColor="rgba(22,101,52,0.65)" />
-            </linearGradient>
-          </defs>
-          <polyline
-            points="0,86 12.5,72 37.5,54 62.5,36 87.5,18 100,10"
-            fill="none"
-            stroke="url(#lc-rise)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        {steps.map((s, i) => (
-          <div key={s.title} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${left[i]}%`, top: `${top[i]}%` }}>
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 bg-white shadow-[0_10px_24px_-12px_rgba(28,43,34,0.5)]" style={{ borderColor: 'var(--ca-accent)', color: 'var(--ca-primary)' }}>
-              <s.icon size={22} />
-            </span>
-          </div>
-        ))}
-      </div>
-      {/* desktop: aligned text under each milestone */}
-      <div className="hidden lg:mt-4 lg:grid lg:grid-cols-4 lg:gap-6">
-        {steps.map((s, i) => (
-          <Reveal key={s.title} delay={i * 0.08} className="px-2 text-center">
-            <span className="mx-auto mb-3 flex h-7 w-7 items-center justify-center rounded-full font-heading text-[12px] font-extrabold text-white" style={{ background: 'var(--ca-accent)' }}>{i + 1}</span>
-            <h3 className="font-heading text-base font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-            <p className="mx-auto mt-1.5 max-w-[15rem] text-sm leading-relaxed text-neutral-500">{s.desc}</p>
-          </Reveal>
-        ))}
-      </div>
-      {/* mobile: stacked milestones */}
-      <div className="space-y-5 lg:hidden">
-        {steps.map((s, i) => (
-          <Reveal key={s.title} delay={i * 0.06}>
-            <div className="flex items-start gap-4">
-              <span className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border-2 bg-white" style={{ borderColor: 'var(--ca-accent)', color: 'var(--ca-primary)' }}>
-                <s.icon size={19} />
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full font-heading text-[10px] font-extrabold text-white" style={{ background: 'var(--ca-accent)' }}>{i + 1}</span>
-              </span>
-              <div>
-                <h3 className="font-heading text-base font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-neutral-500">{s.desc}</p>
-              </div>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /* Smoothly-animated single-open FAQ accordion, two columns. */
 function FaqAccordion() {
@@ -221,12 +200,10 @@ function FaqAccordion() {
           type="button"
           onClick={() => setOpen(isOpen ? -1 : i)}
           aria-expanded={isOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
+          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <Compass size={27} aria-hidden="true" className="flex-shrink-0 transition-transform duration-200 motion-reduce:transition-none" style={{ color: isOpen ? 'var(--ca-accent)' : 'var(--ca-primary)', transform: isOpen ? 'rotate(90deg)' : 'none' }} />
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
@@ -239,7 +216,7 @@ function FaqAccordion() {
     );
   };
   return (
-    <div className="space-y-3">{FAQ.map((f, i) => renderItem(f, i))}</div>
+    <div className="space-y-2.5">{FAQ.map((f, i) => renderItem(f, i))}</div>
   );
 }
 
@@ -281,7 +258,7 @@ export default function LifeCoaches() {
   };
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -319,11 +296,11 @@ export default function LifeCoaches() {
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
               <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
-              <a href="#how" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
-                See How It Works <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-              </a>
+              <Link to="/team/book-a-demo-for-meeticulous" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
+                Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+              </Link>
             </Reveal>
-            <Reveal instant delay={0.14} className="mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
+            <Reveal instant delay={0.14} className="mt-8 hidden lg:max-w-[28rem] xl:max-w-none lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
               {HERO_TRUST.map((t) => (
                 <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-neutral-500">
                   <Check size={14} style={{ color: 'var(--ca-accent)' }} /> {t}
@@ -336,8 +313,8 @@ export default function LifeCoaches() {
       </section>
 
       {/* ═══════════════ 3 · SERVICES (editorial numbered offering rows) ═══════════════ */}
-      <section id="usecases" className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-4xl">
+      <section id="usecases" className="px-5 py-14 sm:px-8 lg:py-16">
+        <div className="mx-auto max-w-6xl">
           <div className="max-w-2xl">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for life coaches, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
@@ -346,28 +323,27 @@ export default function LifeCoaches() {
               From discovery calls to 1:1s and courses — manage every session in one place.
             </Reveal>
           </div>
-          <div className="mt-12 border-t border-black/10">
-            {SERVICES.map((s, i) => (
-              <Reveal key={s.label} delay={(i % 3) * 0.05}>
-                <Link to={START} className="group grid grid-cols-[auto_1fr_auto] items-center gap-5 border-b border-black/10 py-7 transition-colors hover:bg-[color:var(--ca-cream)] hover:no-underline sm:gap-8">
-                  <span className="font-heading text-4xl font-extrabold leading-none tabular-nums sm:text-5xl" style={{ color: 'var(--ca-accent)' }}>{String(i + 1).padStart(2, '0')}</span>
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <s.icon size={18} style={{ color: 'var(--ca-primary)' }} />
-                      <h3 className="font-heading text-lg font-bold text-[color:var(--ca-ink)] transition-colors group-hover:text-[color:var(--ca-primary)]">{s.label}</h3>
-                    </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{s.desc}</p>
-                  </div>
-                  <ArrowRight size={18} className="shrink-0 text-neutral-300 transition-all group-hover:translate-x-0.5 group-hover:text-[color:var(--ca-primary)]" />
-                </Link>
-              </Reveal>
-            ))}
+          {/* one plain card per session; the icon sits on a small trail sign */}
+          <div className="[&>div]:!mt-9">
+            <ServiceCards items={SERVICES} grid="gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {(s, i) => (
+                <span className="flex h-full items-start gap-4 rounded-xl bg-[color:color-mix(in_srgb,var(--ca-primary)_7%,white)] p-5 transition-colors duration-200 group-hover:bg-[color:color-mix(in_srgb,var(--ca-primary)_14%,white)]">
+                  <span
+                    aria-hidden="true" className="flex h-10 w-12 flex-shrink-0 items-center pl-2.5 text-white"
+                    style={{ background: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)', clipPath: 'polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)' }}
+                  >
+                    <s.icon size={20} />
+                  </span>
+                  <span><span className="block font-heading text-[16px] font-bold leading-snug">{s.label}</span><span className="mt-1 block text-[14px] leading-relaxed text-neutral-600">{s.desc}</span></span>
+                </span>
+              )}
+            </ServiceCards>
           </div>
         </div>
       </section>
 
       {/* ═══════════════ 4 · HOW IT WORKS (rising journey line) ═══════════════ */}
-      <section id="how" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section id="how" className="px-5 py-14 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -377,12 +353,12 @@ export default function LifeCoaches() {
               From &ldquo;when are you free?&rdquo; to a booked session — in four gentle steps.
             </Reveal>
           </div>
-          <Journey steps={STEPS} />
+          <StepScene steps={STEPS} grid="!mt-6 gap-x-0 !gap-y-9" artClass="" art={(i, st) => <Camp i={i} icon={st.icon} />} />
         </div>
       </section>
 
       {/* ═══════════════ 5 · INTEGRATIONS (unified logo-row strip) ═══════════════ */}
-      <section id="features" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="features" className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -392,9 +368,9 @@ export default function LifeCoaches() {
               Calendar, video, payments and WhatsApp — Meeticulous fits your workflow, no rewiring.
             </Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-black/[0.08] bg-black/[0.06] sm:grid-cols-3 lg:grid-cols-6">
+          <Reveal delay={0.08} className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-black/[0.08] bg-black/[0.06] sm:grid-cols-3 lg:grid-cols-6">
             {TOOLS.map((t) => (
-              <div key={t.name} className="flex flex-col items-center justify-center gap-3 bg-white px-4 py-8 text-center">
+              <div key={t.name} className="flex flex-col items-center justify-center gap-2.5 bg-white px-4 py-6 text-center">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[color:var(--ca-grey)]">
                   {t.logo ? <img src={t.logo} alt="" loading="lazy" className="h-6 w-6 object-contain" /> : <ToolLogo name={t.icon} size={24} className="h-6 w-6" />}
                 </span>
@@ -402,7 +378,7 @@ export default function LifeCoaches() {
               </div>
             ))}
           </Reveal>
-          <Reveal delay={0.1} className="mt-10 text-center">
+          <Reveal delay={0.1} className="mt-7 text-center">
             <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
@@ -411,9 +387,9 @@ export default function LifeCoaches() {
       </section>
 
       {/* ═══════════════ 6 · IMPACT (warm big-numeral band) ═══════════════ */}
-      <section className="px-5 py-16 sm:px-8 lg:py-20" style={{ background: 'linear-gradient(180deg, var(--ca-cream) 0%, #F3E7D7 100%)' }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-14" style={{ background: 'linear-gradient(180deg, var(--ca-cream) 0%, #F3E7D7 100%)' }}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
+          <div className="mx-auto mb-8 max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Real impact for <span style={{ color: 'var(--ca-primary)' }}>a modern coaching practice.</span>
             </Reveal>
@@ -421,20 +397,12 @@ export default function LifeCoaches() {
               Less admin, more presence — with {PRICES.proCut} Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 lg:divide-x lg:divide-black/10">
-            {METRICS.map((m, i) => (
-              <Reveal key={m.l} delay={i * 0.06} className="text-center lg:px-6">
-                <div className="font-heading text-6xl font-extrabold tracking-tight sm:text-7xl" style={{ color: 'var(--ca-primary)' }}>{m.v}</div>
-                <div className="mt-3 font-heading text-sm font-bold text-[color:var(--ca-ink)]">{m.l}</div>
-                <p className="mx-auto mt-2 max-w-[15rem] text-xs leading-relaxed text-neutral-500">{m.note}</p>
-              </Reveal>
-            ))}
-          </div>
+          <StatRow metrics={METRICS} className="" figure={(v, i) => <Compass4 turn={[20, 65, -35, 110][i]}>{v}</Compass4>} />
         </div>
       </section>
 
       {/* ═══════════════ 7 · TESTIMONIALS (magazine pull-quotes) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="max-w-2xl">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -444,20 +412,20 @@ export default function LifeCoaches() {
               How hosts book more paid sessions and cut the admin with Meeticulous.
             </Reveal>
           </div>
-          <div className="mt-14 space-y-12 sm:space-y-16">
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
-              <Reveal key={t.name} delay={(i % 2) * 0.05}>
-                <figure className={`mx-auto max-w-3xl ${i > 0 ? 'border-t border-black/10 pt-12 sm:pt-16' : ''}`}>
-                  <span aria-hidden className="block font-heading text-[64px] leading-[0.5] sm:text-[84px]" style={{ color: 'color-mix(in srgb, var(--ca-accent) 32%, transparent)' }}>&ldquo;</span>
-                  <blockquote className={`mt-3 font-heading font-medium leading-[1.35] tracking-[-0.01em] text-[color:var(--ca-ink)] ${i === 0 ? 'text-2xl sm:text-[2rem]' : 'text-xl sm:text-[1.55rem]'}`}>
-                    {t.quote}
-                  </blockquote>
-                  {t.note && <p className="mt-2 text-xs opacity-70">{t.note}</p>}
-                  <figcaption className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span aria-hidden className="h-px w-8" style={{ background: 'var(--ca-accent)' }} />
-                    <span className="text-xs font-bold uppercase tracking-[0.18em] text-[color:var(--ca-ink)]">{t.name}</span>
-                    <span className="text-xs uppercase tracking-[0.14em] text-muted">{t.role} · {t.company}</span>
-                  </figcaption>
+              <Reveal key={t.name} delay={(i % 2) * 0.06} className="h-full">
+                {/* a postcard: message, divider, stamp and postmark */}
+                <figure className="grid h-full grid-cols-[1fr_auto] gap-5 rounded-lg border-2 p-5 sm:p-6" style={{ borderColor: i % 3 ? CLAY : TINT, background: i % 3 ? 'var(--ca-cream)' : PALE }}>
+                  <div className="flex flex-col border-r-2 pr-5" style={{ borderColor: HAIR }}>
+                    <blockquote className="flex-1 text-[15.5px] font-medium leading-relaxed text-[color:var(--ca-ink)]">&ldquo;{t.quote}&rdquo;</blockquote>
+                    <Person t={t} className="mt-4" />
+                  </div>
+                  <span aria-hidden="true" className="relative">
+                    <span className="flex h-20 w-16 items-center justify-center border-4 border-dotted border-white text-white" style={{ background: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)' }}><Compass size={30} /></span>
+                    <svg viewBox="0 0 80 40" className="absolute -left-9 top-14 h-10 w-20" fill="none" stroke="var(--ca-ink)" strokeWidth="2" opacity=".55"><path d="M0 8q10-8 20 0t20 0 20 0 20 0M0 20q10-8 20 0t20 0 20 0 20 0M0 32q10-8 20 0t20 0 20 0 20 0" /></svg>
+                    <span className="mt-9 block h-0.5 w-16" style={{ background: HAIR }} /><span className="mt-3 block h-0.5 w-16" style={{ background: HAIR }} />
+                  </span>
                 </figure>
               </Reveal>
             ))}
@@ -466,7 +434,7 @@ export default function LifeCoaches() {
       </section>
 
       {/* ═══════════════ 8 · COMPARISON (split editorial columns) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section className="px-5 py-14 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -474,44 +442,12 @@ export default function LifeCoaches() {
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-neutral-500">See a coach&apos;s day before and after Meeticulous.</Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-12 grid overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_24px_60px_-40px_rgba(28,43,34,0.3)] md:grid-cols-2">
-            {/* old way */}
-            <div className="p-7 sm:p-9">
-              <h3 className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-muted">
-                <X size={15} className="text-neutral-300" /> The old way
-              </h3>
-              <ul className="divide-y divide-black/[0.07]">
-                {OLD_WAY.map((o) => (
-                  <li key={o.title} className="py-4 first:pt-0 last:pb-0">
-                    <p className="text-[15px] font-semibold text-neutral-500 line-through decoration-neutral-300 decoration-1">{o.title}</p>
-                    <p className="mt-1 text-sm leading-snug text-muted">{o.desc}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {/* with Meeticulous */}
-            <div className="border-t border-black/[0.08] p-7 sm:p-9 md:border-l md:border-t-0" style={{ background: "color-mix(in srgb, var(--ca-primary) 5%, var(--mt-white))" }}>
-              <h3 className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em]" style={{ color: 'var(--ca-primary)' }}>
-                <Check size={15} /> With Meeticulous
-              </h3>
-              <ul className="divide-y divide-black/[0.07]">
-                {NEW_WAY.map((n) => (
-                  <li key={n.title} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                    <div>
-                      <p className="text-[15px] font-semibold text-[color:var(--ca-ink)]">{n.title}</p>
-                      <p className="mt-1 text-sm leading-snug text-neutral-600">{n.desc}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
+          <ComparePair old={OLD_WAY} now={NEW_WAY} oldTitle="The manual way" art={(good) => <Path good={good} />} compact />
         </div>
       </section>
 
       {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
-      <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="pricing" className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -521,11 +457,11 @@ export default function LifeCoaches() {
               Choose a plan that fits your practice today. Upgrade when you need more.
             </Reveal>
           </div>
-          <Reveal delay={0.08} amount={0.05} className="mt-10">
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
             <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> <span>{FEES_LINE}<AllInNote /></span></span>
+            <span className="text-sm text-neutral-500"><Lock size={14} className="mr-1.5 inline align-[-2px]" style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}<AllInNote /></span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -534,12 +470,12 @@ export default function LifeCoaches() {
       </section>
 
       {/* ═══════════════ 10 · ABOUT (drop-cap editorial statement + ruled trust rows) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-10" style={{ background: 'var(--ca-cream)' }}>
+      <section className="px-5 py-14 sm:px-8 lg:py-10" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2">
           <Reveal><img src="/images/ca-about.png" alt="Meeticulous mascots with a laptop, booking calendar and checklist" loading="lazy" width={588} height={425} className="mx-auto h-auto w-full max-w-xl object-contain" /></Reveal>
 
         <div className="mx-auto max-w-none">
-          <Reveal as="p" delay={0.04} className="font-heading text-[clamp(1.35rem,2.6vw,1.9rem)] font-semibold leading-[1.42] tracking-[-0.01em] text-[color:var(--ca-ink)] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-heading first-letter:text-[4.5rem] first-letter:font-black first-letter:leading-[0.68] first-letter:text-action-dark lg:text-xl lg:first-letter:text-5xl">
+          <Reveal as="p" delay={0.04} className="font-heading text-[clamp(1.35rem,2.6vw,1.9rem)] font-semibold leading-[1.42] tracking-[-0.01em] text-[color:var(--ca-ink)] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-heading first-letter:text-[4.5rem] first-letter:font-black first-letter:leading-[0.68] first-letter:text-[color:var(--ca-primary)] lg:text-xl lg:first-letter:text-5xl">
             Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, DMs, notebooks and payment tools, coaches manage every client session from one place — built for Indian professionals, and designed for the way modern practices actually work.
           </Reveal>
           <Reveal delay={0.1} className="mt-12 border-t lg:mt-6 border-black/10">
@@ -569,44 +505,17 @@ export default function LifeCoaches() {
       <PageByline />
       <PageGuides />
 
-      <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="faq" className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-primary)' }}>We&apos;ve got answers.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 12 · FINAL CTA (forest green + terracotta mix-blend glow) ═══════════════ */}
-      <section className="relative overflow-hidden ft-fade-pad">
-        <FooterFade />
-        <div className="relative mx-auto w-full overflow-hidden px-6 py-16 text-center sm:px-12 sm:py-20" style={{ background: 'linear-gradient(150deg, #0F4D28 0%, var(--ca-primary) 100%)' }}>
-          <div aria-hidden className="pointer-events-none absolute -top-20 left-1/2 h-72 w-[44rem] -translate-x-1/2 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(194,65,12,0.55), transparent)' }} />
-          <div className="relative mx-auto w-full lg:w-[70%]">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl" style={{ backgroundColor: 'rgba(194,65,12,0.22)' }}>
-              <Sunrise size={26} style={{ color: GLOW }} />
-            </div>
-            <Reveal as="h2" className="font-heading text-[clamp(1.9rem,4.5vw,2.7rem)] font-extrabold leading-[1.08] tracking-tight text-white">
-              Spend less time scheduling. <span style={{ color: GLOW }}>Spend more time coaching.</span>
-            </Reveal>
-            <Reveal as="p" delay={0.06} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
-              Set up your booking page today and give your clients an easier way to book you.
-            </Reveal>
-            <Reveal delay={0.1} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            </Reveal>
-            <Reveal delay={0.14} className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2">
-              {['No credit card', 'Free forever', `${PRICES.proCut} on Pro`].map((t) => (
-                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70"><Check size={14} style={{ color: GLOW }} /> {t}</span>
-              ))}
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
     </div>
   );
 }

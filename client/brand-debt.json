@@ -869,134 +869,127 @@
     "colour": 94
   },
   "pages/for/ArchitectPage.jsx": {
-    "colour": 30,
+    "colour": 29,
     "offPalette": 25,
     "radius": 10,
-    "shadow": 2,
-    "lowContrast": 1
+    "shadow": 2
   },
   "pages/for/Astrologers.jsx": {
-    "colour": 34,
-    "offPalette": 17,
-    "radius": 8,
-    "shadow": 9
+    "colour": 28,
+    "offPalette": 14,
+    "radius": 4,
+    "shadow": 4
   },
   "pages/for/BusinessConsultants.jsx": {
-    "colour": 20,
-    "radius": 9,
-    "shadow": 9,
-    "lowContrast": 1
+    "colour": 19,
+    "radius": 4,
+    "shadow": 5
   },
   "pages/for/CharteredAccountants.jsx": {
-    "colour": 12,
-    "offPalette": 22,
-    "radius": 14,
-    "shadow": 6
+    "colour": 10,
+    "offPalette": 20,
+    "radius": 8,
+    "shadow": 4
   },
   "pages/for/DentistPage.jsx": {
     "colour": 10,
     "offPalette": 23,
-    "radius": 7,
-    "shadow": 6
-  },
-  "pages/for/Dermatologists.jsx": {
-    "colour": 15,
-    "offPalette": 14,
-    "radius": 5,
+    "radius": 2,
     "shadow": 2
   },
+  "pages/for/Dermatologists.jsx": {
+    "colour": 8,
+    "offPalette": 12,
+    "radius": 3,
+    "shadow": 1
+  },
   "pages/for/EntSpecialists.jsx": {
-    "colour": 13,
-    "offPalette": 23,
-    "radius": 11,
-    "shadow": 7
-  },
-  "pages/for/GeneralPhysicians.jsx": {
-    "colour": 18,
-    "offPalette": 19,
-    "radius": 7,
-    "shadow": 1
-  },
-  "pages/for/Gynecologists.jsx": {
-    "colour": 17,
-    "offPalette": 16,
-    "radius": 9,
-    "shadow": 1
-  },
-  "pages/for/LawyersPage.jsx": {
-    "colour": 31,
-    "radius": 7,
-    "shadow": 3
-  },
-  "pages/for/LifeCoaches.jsx": {
-    "colour": 17,
+    "colour": 7,
+    "offPalette": 21,
     "radius": 3,
     "shadow": 3
   },
+  "pages/for/GeneralPhysicians.jsx": {
+    "colour": 10,
+    "offPalette": 18,
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/for/Gynecologists.jsx": {
+    "colour": 7,
+    "offPalette": 9,
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/for/LawyersPage.jsx": {
+    "colour": 22,
+    "radius": 3,
+    "shadow": 1
+  },
+  "pages/for/LifeCoaches.jsx": {
+    "colour": 17,
+    "radius": 2,
+    "shadow": 1
+  },
   "pages/for/Nutritionists.jsx": {
-    "colour": 15,
-    "offPalette": 24,
-    "radius": 8,
-    "shadow": 5
+    "colour": 9,
+    "offPalette": 13,
+    "radius": 2,
+    "shadow": 1
   },
   "pages/for/Ophthalmologists.jsx": {
-    "colour": 17,
-    "offPalette": 25,
-    "radius": 10,
-    "shadow": 5
+    "colour": 13,
+    "offPalette": 15,
+    "radius": 2,
+    "shadow": 1
   },
   "pages/for/Pediatricians.jsx": {
-    "colour": 15,
-    "offPalette": 14,
-    "radius": 7,
+    "colour": 12,
+    "offPalette": 7,
+    "radius": 3,
     "shadow": 1
   },
   "pages/for/Physiotherapists.jsx": {
-    "colour": 22,
+    "colour": 20,
+    "radius": 3,
+    "shadow": 1
+  },
+  "pages/for/ProfessionLandingV2.jsx": {
+    "colour": 2,
     "radius": 11,
     "shadow": 2,
     "lowContrast": 1
   },
-  "pages/for/ProfessionLanding.jsx": {
-    "colour": 1,
-    "radius": 9,
-    "shadow": 7,
-    "lowContrast": 2
-  },
-  "pages/for/ProfessionLandingV2.jsx": {
-    "colour": 5,
-    "radius": 11,
-    "shadow": 3,
-    "lowContrast": 2
-  },
   "pages/for/SalonPage.jsx": {
-    "colour": 9,
+    "colour": 7,
     "radius": 1,
     "shadow": 2
   },
   "pages/for/Spas.jsx": {
-    "colour": 14,
-    "offPalette": 17,
-    "radius": 4,
-    "shadow": 2
+    "colour": 11,
+    "offPalette": 9,
+    "radius": 1,
+    "shadow": 1
   },
   "pages/for/SportsTurf.jsx": {
-    "colour": 60,
-    "radius": 9,
-    "shadow": 6,
-    "lowContrast": 1
+    "colour": 39,
+    "radius": 2,
+    "shadow": 2
   },
   "pages/for/Veterinarians.jsx": {
-    "colour": 17,
-    "offPalette": 23,
-    "radius": 7,
-    "shadow": 6
+    "colour": 15,
+    "offPalette": 14,
+    "radius": 2,
+    "shadow": 1
+  },
+  "pages/for/agencySkin.jsx": {
+    "colour": 7,
+    "radius": 1
   },
   "pages/for/coachSkin.jsx": {
-    "colour": 24,
+    "colour": 22,
     "radius": 12,
-    "shadow": 3,
-    "lowContrast": 1
+    "shadow": 3
   },
   "pages/for/conferenceSkin.jsx": {
     "colour": 19,
@@ -1005,11 +998,10 @@
   "pages/for/coworkingSkin.jsx": {
     "colour": 19,
     "radius": 18,
-    "shadow": 1,
-    "lowContrast": 1
+    "shadow": 1
   },
   "pages/for/creatorSkin.jsx": {
-    "colour": 29,
+    "colour": 28,
     "radius": 11,
     "shadow": 1
   },
@@ -1026,31 +1018,30 @@
     "radius": 24
   },
   "pages/for/languageSkin.jsx": {
-    "colour": 9,
+    "colour": 8,
     "radius": 13
   },
   "pages/for/musicSkin.jsx": {
-    "colour": 22,
-    "radius": 15,
-    "shadow": 5,
-    "lowContrast": 4
+    "colour": 20,
+    "radius": 14,
+    "shadow": 5
   },
   "pages/for/photoStudioSkin.jsx": {
-    "colour": 9,
+    "colour": 8,
     "radius": 15,
-    "lowContrast": 5
-  },
-  "pages/for/professionLandingData.js": {
-    "colour": 72
+    "lowContrast": 2
   },
   "pages/for/professionLandingV2Data.js": {
-    "colour": 73
+    "colour": 122
   },
   "pages/for/toolLogos.jsx": {
     "colour": 64
   },
   "pages/for/v2Sections.jsx": {
     "radius": 3
+  },
+  "pages/for/yogaSkin.jsx": {
+    "colour": 8
   },
   "pages/grow/GrowCommunity.jsx": {
     "radius": 9

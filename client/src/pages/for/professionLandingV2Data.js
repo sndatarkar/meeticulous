@@ -2,14 +2,11 @@
  * professionLandingV2Data.js — content + per-page DESIGN config for the v2
  * /for/:profession template (ProfessionLandingV2.jsx).
  *
- * v2 vs v1: a richer, Timewheel-referenced structure (light/dark bands, numbered
- * sections, animated counters, a before/after slider, a "what you get" grid) AND
- * a per-page `design` block so each page can look genuinely DIFFERENT — not just
- * a different accent, but its own palette, hero layout variant, texture and dark
- * band. One engine, distinct skins.
+ * Each page has its own `design` block (palette, hero layout, texture and skin), so
+ * pages look genuinely different, not just recoloured. One engine, distinct skins.
  *
- * Routing: ProfessionLanding.jsx dispatches a slug here first; if a v2 entry
- * exists it renders v2, else it falls back to the v1 template. New v2 slugs must
+ * Routing: ProfessionLanding.jsx renders a slug that has an entry here and shows the
+ * branded 404 for any other. New slugs must
  * also be added to scripts/prerender.mjs, public/llms.txt and Solutions.jsx.
  *
  * design:
@@ -17,13 +14,13 @@
  *   heroVariant — 'split' (copy + product mock) | 'stage' (centered + mock below)
  *   texture     — 'grid' | 'dots' | 'lines' | 'none' (hero background motif)
  *   wideLayout  — true → sections use the homepage width (home-wide: 80vw on lg+)
- *   skin        — 'studio' → photoStudioSkin.jsx · 'coworking' → coworkingSkin.jsx · 'conference' → conferenceSkin.jsx · 'driving' → drivingSkin.jsx · 'freelance' → freelanceSkin.jsx · 'language' → languageSkin.jsx · 'educator' → educatorSkin.jsx · 'creator' → creatorSkin.jsx
+ *   skin        — 'studio' → photoStudioSkin.jsx · 'coworking' → coworkingSkin.jsx · 'conference' → conferenceSkin.jsx · 'driving' → drivingSkin.jsx · 'freelance' → freelanceSkin.jsx · 'language' → languageSkin.jsx · 'educator' → educatorSkin.jsx · 'creator' → creatorSkin.jsx · 'fitness' → fitnessSkin.jsx · 'yoga' → yogaSkin.jsx · 'therapist' → therapistSkin.jsx · 'tutor' → tutorSkin.jsx · 'photographer' → photographerSkin.jsx · 'event' → eventSkin.jsx · 'agency' → agencySkin.jsx
  */
 
-import { GOODS_FAQ } from './planFacts.js';
-import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
+import { GOODS_FAQ, REFUND_LINE } from './planFacts.js';
 import { ogCard } from '../../config/ogImages.js';
 import { PRICES } from '../../data/plans.js';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
 
 export const V2_LANDING = {
   'driving-schools': {
@@ -67,13 +64,17 @@ export const V2_LANDING = {
     hero: {
       image: '/images/hero/driving-hero-wide.jpg',
       imageAlt: 'A driving instructor guiding a learner at the wheel of an L-plate car, with a friendly mascot on the dashboard.',
-      imagePosition: 'object-right-bottom',
-      headline: 'Driving school booking software',
-      headlineAccent: 'that fills your lesson slots.',
-      headlineTail: '',
+      // The car fills the right 40% of the photo. Narrow or squarish windows crop it hard:
+      // anchored right, the text ran across the windscreen, so there the photo slides right
+      // and the copy narrows. Wide windows show the whole car.
+      imagePosition: 'object-[66%_100%] xl:[@media(min-aspect-ratio:3/2)]:object-right-bottom',
+      copyWidth: 'lg:max-w-[34rem] xl:max-w-[42rem]',
+      headline: '', // the H1 leads with the phrase people search for, as in seo.title
+      headlineAccent: 'Driving school',
+      headlineTail: 'booking software. Lessons booked without a phone call.',
       subline:
         'One link takes every lesson booking. Learners pick a car or two-wheeler slot, pay online, and the time locks instantly — so your phone stops ringing all day and no instructor hour goes to waste.',
-      ctaText: 'Set up my school',
+      ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Car lessons', 'Two-wheeler lessons', 'Refresher drives', 'Highway practice', 'Licence test prep'],
       mock: {
@@ -179,12 +180,6 @@ export const V2_LANDING = {
       { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
     ],
 
-    // ── Final CTA ─────────────────────────────────────────────────────────────
-    finalCta: {
-      headline: 'Put your driving school online today.',
-      subline: 'Set up your lesson booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Set up my school',
-    },
   },
 
   'conference-halls': {
@@ -223,13 +218,14 @@ export const V2_LANDING = {
     // ── Hero ──────────────────────────────────────────────────────────────────
     hero: {
       image: '/images/hero/conference-hero-wide.jpg',
+      copyWidth: 'lg:max-w-[30rem] xl:max-w-[42rem]',
       imageAlt: 'A presenter leading a meeting with two colleagues at a table in a bright office, with friendly mascots on a shelf.',
-      headline: 'Conference hall booking software',
-      headlineAccent: 'that turns enquiries into confirmed bookings.',
-      headlineTail: '',
+      headline: '', // the H1 leads with the phrase people search for, as in seo.title
+      headlineAccent: 'Conference hall',
+      headlineTail: 'booking software. Enquiries become confirmed bookings.',
       subline:
         'One link replaces the endless enquiry thread. Organisers check live availability, pick a slot, pay online, and the slot locks — so your sales desk stops answering "is it free on the 14th?" all week.',
-      ctaText: 'List my hall',
+      ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Conference halls', 'Seminar rooms', 'Training rooms', 'Boardrooms', 'Event venues'],
       mock: {
@@ -334,12 +330,6 @@ export const V2_LANDING = {
       { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
     ],
 
-    // ── Final CTA ─────────────────────────────────────────────────────────────
-    finalCta: {
-      headline: 'Put your hall online today.',
-      subline: 'Set up your venue booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'List my hall',
-    },
   },
 
   'photo-studios': {
@@ -379,12 +369,12 @@ export const V2_LANDING = {
     hero: {
       image: '/images/hero/photostudio-hero-wide.webp',
       imageAlt: 'A photographer showing a client the shot on the camera at a studio desk with a lens, laptop, lighting and a friendly mascot.',
-      headline: 'Photo studio booking software',
-      headlineAccent: 'that keeps your calendar shooting.',
-      headlineTail: '',
+      headline: '', // the H1 leads with the phrase people search for, as in seo.title
+      headlineAccent: 'Photo studio',
+      headlineTail: 'booking software. Sessions paid before the shoot.',
       subline:
         'One link for every session. Clients pick a portrait slot, a product shoot or an hourly studio hire, pay online, and the slot locks — so you spend your day behind the lens, not in the DMs.',
-      ctaText: 'Book me out',
+      ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Portrait sessions', 'Product shoots', 'Studio hire', 'Family & maternity', 'Brand & fashion'],
       mock: {
@@ -484,12 +474,6 @@ export const V2_LANDING = {
       { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
     ],
 
-    // ── Final CTA ─────────────────────────────────────────────────────────────
-    finalCta: {
-      headline: 'Put your studio online today.',
-      subline: 'Set up your shoot booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Book me out',
-    },
   },
 
   'coaches': {
@@ -527,13 +511,12 @@ export const V2_LANDING = {
 
     // ── Hero ──────────────────────────────────────────────────────────────────
     hero: {
-      eyebrow: 'For Coaches, Mentors & Consultants',
-      headline: 'Booking software for coaches',
-      headlineAccent: 'that fills your calendar, not your inbox.',
-      headlineTail: '',
+      headline: 'Appointment booking software for',
+      headlineAccent: 'coaches.',
+      headlineTail: 'Clients book without the back-and-forth.',
       subline:
         `One link for every session. Clients pick a time that works, pay online, and the slot lands on your calendar — so you spend your energy coaching, not scheduling and chasing fees. Pro takes ${PRICES.proCut} commission on appointments.`,
-      ctaText: 'Fill my calendar',
+      ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       image: '/images/hero/coach-hero-wide.webp',
       imageAlt: 'A coach reviewing goals with a client on a tablet, with a trophy and progress charts behind them.',
@@ -642,12 +625,6 @@ export const V2_LANDING = {
       GOODS_FAQ,
     ],
 
-    // ── Final CTA ─────────────────────────────────────────────────────────────
-    finalCta: {
-      headline: 'Put your coaching practice online today.',
-      subline: 'Set up your session booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Fill my calendar',
-    },
   },
   'content-creators': {
     slug: 'content-creators',
@@ -688,12 +665,12 @@ export const V2_LANDING = {
 
     // ── Hero ──────────────────────────────────────────────────────────────────
     hero: {
-      headline: 'Booking software for content creators',
-      headlineAccent: 'that turns DMs into paid calls.',
-      headlineTail: '',
+      headline: 'Appointment booking software for',
+      headlineAccent: 'content creators.',
+      headlineTail: 'DMs become paid calls.',
       subline:
         'Stop haggling over rates in your inbox. One link lets followers, brands and fellow creators pick a slot, pay upfront and book — strategy calls, content audits, paid Q&As and mentoring, all on autopilot.',
-      ctaText: 'Set up my page',
+      ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       image: '/images/hero/creator-hero-wide.webp',
       imageAlt: 'Two content creators filming a video at a desk with a camera on a tripod, laptop and ring light.',
@@ -802,12 +779,6 @@ export const V2_LANDING = {
       GOODS_FAQ,
     ],
 
-    // ── Final CTA ─────────────────────────────────────────────────────────────
-    finalCta: {
-      headline: 'Turn your followers into booked calls.',
-      subline: 'Set up your creator booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Set up my page',
-    },
   },
 
   'educators': {
@@ -849,12 +820,12 @@ export const V2_LANDING = {
 
     // ── Hero ──────────────────────────────────────────────────────────────────
     hero: {
-      headline: 'Booking software for educators',
-      headlineAccent: 'that fills your timetable.',
-      headlineTail: '',
+      headline: 'Appointment booking software for',
+      headlineAccent: 'educators.',
+      headlineTail: 'Students book and pay online.',
       subline:
         'Parents and students pick a class slot, pay the fee upfront and get reminded automatically — so your evenings go to teaching, not to chasing fees and confirming timings.',
-      ctaText: 'Fill my timetable',
+      ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       image: '/images/hero/educator-hero-wide.webp',
       imageAlt: 'An educator teaching a student on a laptop at a desk with books, a globe and stationery.',
@@ -964,12 +935,6 @@ export const V2_LANDING = {
       GOODS_FAQ,
     ],
 
-    // ── Final CTA ─────────────────────────────────────────────────────────────
-    finalCta: {
-      headline: 'Put your classes online today.',
-      subline: 'Set up your class booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Fill my timetable',
-    },
   },
 
   'musicians': {
@@ -1007,13 +972,12 @@ export const V2_LANDING = {
 
     // ── Hero ──────────────────────────────────────────────────────────────────
     hero: {
-      eyebrow: 'For Music Teachers, Performers & Producers',
-      headline: 'Booking software for musicians',
-      headlineAccent: 'that keeps your calendar in tune.',
-      headlineTail: '',
+      headline: 'Appointment booking software for',
+      headlineAccent: 'musicians.',
+      headlineTail: 'Lessons paid before the first note.',
       subline:
         'Lessons, rehearsals, studio hours and gig enquiries, all on one link. Students and organisers pick a slot, pay upfront, and you get back to the music instead of the back-and-forth.',
-      ctaText: 'Get booked',
+      ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       sideImage: '/images/hero/music-hero.webp',
       imageAlt: 'Two musicians — one playing acoustic guitar, one singing into a mic — recording at a desk with a laptop.',
@@ -1121,12 +1085,6 @@ export const V2_LANDING = {
       GOODS_FAQ,
     ],
 
-    // ── Final CTA ─────────────────────────────────────────────────────────────
-    finalCta: {
-      headline: 'Get booked, on beat.',
-      subline: 'Set up your music booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Get booked',
-    },
   },
 
   'language-teachers': {
@@ -1169,13 +1127,14 @@ export const V2_LANDING = {
     // ── Hero ──────────────────────────────────────────────────────────────────
     hero: {
       image: '/images/hero/language-hero-wide.webp',
+      copyWidth: 'lg:max-w-[32rem] xl:max-w-[42rem]',
       imageAlt: 'A language teacher holding a "Hello" flashcard for students in an English class, with a friendly mascot and grammar books.',
-      headline: 'Booking software for language teachers',
-      headlineAccent: 'that fills every lesson slot.',
-      headlineTail: '',
+      headline: 'Appointment booking software for',
+      headlineAccent: 'language teachers.',
+      headlineTail: 'Lessons booked and paid online.',
       subline:
         'Learners pick a time, pay for the lesson upfront and show up — no more fixing times over WhatsApp or waiting on a transfer. Teach French, German, Japanese or English on a calendar that runs itself.',
-      ctaText: 'Book my classes',
+      ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['French', 'German', 'Japanese', 'Spoken English', 'Exam prep'],
       mock: {
@@ -1281,12 +1240,6 @@ export const V2_LANDING = {
       GOODS_FAQ,
     ],
 
-    // ── Final CTA ─────────────────────────────────────────────────────────────
-    finalCta: {
-      headline: 'Put your lessons online today.',
-      subline: 'Set up your lesson booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Book my classes',
-    },
   },
   'coworking-spaces': {
     slug: 'coworking-spaces',
@@ -1323,12 +1276,12 @@ export const V2_LANDING = {
 
     // ── Hero ──────────────────────────────────────────────────────────────────
     hero: {
-      headline: 'Meeting room booking software',
-      headlineAccent: 'for coworking spaces.',
-      headlineTail: '',
+      headline: 'Meeting room booking software for', // the phrase people search for, as in seo.title
+      headlineAccent: 'coworking spaces.',
+      headlineTail: 'Meeting rooms booked without a call.',
       subline:
         'One link takes every meeting room booking. Members pick a time, pay online, and the slot locks instantly — so your front desk stops juggling calls and your room stops sitting empty.',
-      ctaText: 'Set up my room',
+      ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       image: '/images/hero/coworking-hero-wide.webp',
       imageAlt: 'Two colleagues chatting over a laptop at a desk in a bright coworking space.',
@@ -1436,12 +1389,6 @@ export const V2_LANDING = {
       { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
     ],
 
-    // ── Final CTA ─────────────────────────────────────────────────────────────
-    finalCta: {
-      headline: 'Put your meeting room online today.',
-      subline: 'Set up your meeting room booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Set up my room',
-    },
   },
   'freelancers': {
     slug: 'freelancers',
@@ -1449,11 +1396,8 @@ export const V2_LANDING = {
     madeFor: "India's Freelancers",
 
     // ── Design — brand maroon + rose on cream, desktop-workspace skin ─────────
-    // (freelanceSkin.jsx). Same colours as the navbar's Freelancers tile
-    // (tone 'teal' → --mt-rose / --mt-maroon). Moved here from the v1 template
-    // (professionLandingData.js keeps the old entry, but the dispatcher serves
-    // v2 first). Copy, SEO, testimonials and FAQ are carried over from v1.
-    // All text pairs ≥ 4.5:1.
+    // (freelanceSkin.jsx). Same colours as the navbar's Freelancers tile, kept as
+    // in production by choice (2026-12-24). All text pairs ≥ 4.5:1.
     design: {
       ink: '#2B0A14',
       accent: '#E0506F',
@@ -1484,12 +1428,12 @@ export const V2_LANDING = {
 
     // ── Hero ──────────────────────────────────────────────────────────────────
     hero: {
-      headline: 'Appointment booking software',
-      headlineAccent: 'for freelancers.',
-      headlineTail: '',
+      headline: 'Appointment booking software for',
+      headlineAccent: 'freelancers.',
+      headlineTail: 'Clients pay before you start.',
       subline:
         'You do the work. Meeticulous handles everything around it — clients pick a slot, pay upfront, and get reminded — so your day goes to the craft, not chasing invoices.',
-      ctaText: 'Set up my booking page',
+      ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       image: '/images/hero/freelancer-hero-wide.webp',
       imageAlt: 'A freelancer working on a laptop at a tidy desk with a coffee mug, plant and notebook.',
@@ -1569,12 +1513,849 @@ export const V2_LANDING = {
       { q: 'Is it suitable for designers, developers, writers and consultants?', a: 'Yes. Any freelancer who sells booked time — designers, developers, writers, marketers, video editors and consultants — can use Meeticulous to run bookings and payments from one professional link.' },
     ],
 
-    // ── Final CTA ─────────────────────────────────────────────────────────────
-    finalCta: {
-      headline: 'Do the work. Skip the admin.',
-      subline: 'Set up your freelance booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Create my booking page',
+  },
+  'fitness': {
+    slug: 'fitness',
+    label: 'Fitness Trainers & Studios',
+    madeFor: "India's Fitness Trainers & Studios",
+
+    // ── Design — orange on burnt brown, gym-floor skin (fitnessSkin.jsx) ──────
+    design: {
+      ink: '#431407',
+      accent: '#f97316',
+      accentInk: '#c2410c',
+      accentCta: '#c2410c',
+      wash: '#fff7ed',
+      surfaceDark: '#431407',
+      canvas: '#ffffff',
+      heroVariant: 'split',
+      texture: 'none',
+      wideLayout: true,
+      skin: 'fitness',
     },
+
+    seo: {
+      title: 'Appointment Booking for Fitness Trainers | Meeticulous',
+      description:
+        'Let clients book 1:1 training sessions online. Booking software for fitness trainers & studios: paid upfront, reminders that cut no-shows. Free to start.',
+      keywords:
+        'booking software for fitness trainers, personal trainer scheduling app, personal training booking India, fitness studio booking system, reduce no-shows gym, PT session booking',
+      ogTitle: 'Still booking gym clients on WhatsApp? Start free.',
+      ogDescription:
+        'Clients book their session, pay for it upfront, and get reminded — automatically. The booking page every trainer and studio in India should already have.',
+      ogImage: ogCard('for-fitness'),
+    },
+
+    hero: {
+      headline: 'Appointment booking software for',
+      headlineAccent: 'fitness trainers.',
+      headlineTail: 'Sessions paid before the warm-up.',
+      subline:
+        'You get clients results. Meeticulous handles everything around it — clients pick a slot, pay for the session upfront, and get reminded — so it’s more training and less admin.',
+      image: '/images/hero/fitness-hero-wide.webp',
+      narrowText: true, // keeps the paragraph clear of the photo
+      imageAlt: 'A fitness trainer lifting a kettlebell in a gym, beside the orange Meeticulous mascot.',
+      ctaText: 'Create Your Booking Page',
+      microcopy: 'Free to start · No card needed · Live in minutes',
+      audiences: ['Personal trainers', 'Strength coaches', 'Pilates teachers', 'Fitness studios'],
+    },
+
+    stats: [
+      { to: 24, suffix: '/7', label: 'Sessions booked, any hour' },
+      { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
+      { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
+    ],
+
+    flow: {
+      title: 'A booking in three sets.',
+      steps: [
+        { title: 'Warm-up: share your link', desc: 'Put one link in your Instagram bio, on WhatsApp or on your website. Clients need no app.' },
+        { title: 'Work set: they book & pay', desc: 'A client picks an open slot and pays for the session online. The slot locks once it is booked.' },
+        { title: 'Cool-down: nothing to chase', desc: 'It lands on your calendar, reminders go out automatically, and you just train.' },
+      ],
+    },
+
+    whatYouGet: {
+      title: 'A booking page that works like your',
+      accent: 'own front desk.',
+      lead: 'One page takes the bookings, the payments and the reminders while you’re on the floor.',
+      items: [
+        { title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Clients reserve sessions while you’re training someone else.' },
+        { title: 'Sessions paid upfront', desc: 'Sell sessions prepaid via UPI, card or netbanking.' },
+        { title: 'Automatic reminders', desc: 'Email and WhatsApp, before every session. On Starter, WhatsApp covers your first 14 days.' },
+        { title: 'Google Calendar sync', desc: 'Busy times blocked, bookings added, so two clients never get the same hour.' },
+        { title: 'A service for every session', desc: 'Personal training, assessments, online sessions — each with its own duration, fee and hours.' },
+        { title: 'Online sessions too', desc: 'A Google Meet link is added to every online booking automatically.' },
+        { title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
+        { title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and history belong to you alone.' },
+      ],
+    },
+
+    // From the v1 "daily friction" points.
+    beforeAfter: {
+      title: 'Getting clients results is the job.',
+      accent: 'The scheduling shouldn’t be.',
+      lead: 'Same training week, logged two ways.',
+      before: [
+        'Booking sessions one WhatsApp message at a time',
+        'No-shows wasting slots you blocked for a client',
+        'Chasing clients for fees after the session',
+        'Clashing PT slots',
+        'Enquiries interrupting you mid-session',
+        'Late-night sign-up requests lost by morning',
+      ],
+      after: [
+        'One link. Clients book their own slot',
+        'Prepaid sessions plus automatic reminders, so clients show up',
+        'Sessions sold prepaid online — money’s in before the session',
+        'Each slot locks the moment it is booked',
+        'Your page answers “are you free at 6?” for you',
+        'Someone books at midnight, you see it before your first class',
+      ],
+    },
+
+    faq: [
+      {
+        q: 'What is the best booking software for fitness trainers and studios in India?',
+        a: `Meeticulous is built for Indian trainers and studios — clients book sessions online, pay upfront via UPI or card, and get automatic reminders that cut no-shows. Each slot takes one client, and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.`,
+      },
+      {
+        q: 'Can I sell prepaid session packages?',
+        a: 'Not yet. Multi-session packages are not available today; each session is booked and paid for online at booking through Razorpay, with a GST invoice for the Meeticulous platform fee.',
+      },
+      {
+        q: 'How does it reduce no-shows?',
+        a: 'Sessions can be prepaid, and automatic email and WhatsApp reminders go out before every booking — together they make clients far more likely to show up.',
+      },
+      {
+        q: 'Can I manage class capacity and multiple trainers?',
+        a: 'Not yet. Each booking is for one person in one slot, so class capacity limits are not available today, and one account has one bookable calendar, so two trainers cannot be booked for the same slot. You can create as many services as you need — personal training, assessments, online sessions — each with its own duration, fee and availability. Until team scheduling ships, each trainer can run their own account and booking link.',
+      },
+      {
+        q: 'Do clients need an app to book?',
+        a: 'No. Clients open your link, pick a slot and pay — no app or account needed. It works straight from your Instagram bio, WhatsApp or website.',
+      },
+      {
+        q: 'Is it suitable for yoga teachers, gyms and independent coaches?',
+        a: 'Yes. Any fitness professional who takes one-to-one sessions — personal trainers, yoga and pilates teachers, gym trainers and independent coaches — can use Meeticulous for online booking and payments. Group classes with shared seats are not supported today.',
+      },
+      GOODS_FAQ,
+    ],
+
+  },
+
+  'yoga-instructors': {
+    slug: 'yoga-instructors',
+    label: 'Yoga Instructors',
+    madeFor: "India's Yoga Instructors",
+    testimonialRoles: ['Physiotherapist'],
+
+    // ── Design — forest + lime, sunrise-studio skin (yogaSkin.jsx) ───────────
+    design: {
+      ink: '#1a2e05',
+      accent: '#84cc16',
+      accentInk: '#4d7c0f',
+      accentCta: '#4d7c0f',
+      wash: '#f7fee7',
+      surfaceDark: '#1a2e05',
+      canvas: '#ffffff',
+      heroVariant: 'split',
+      texture: 'none',
+      wideLayout: true,
+      skin: 'yoga',
+    },
+
+    seo: {
+      title: 'Yoga Class Booking for Instructors | Meeticulous',
+      description:
+        'Yoga class booking for instructors in India. Students book trial and private classes, pay upfront by UPI, and get WhatsApp reminders and Meet links. Start free.',
+      keywords:
+        'yoga class booking for instructors, yoga class booking India, online yoga class booking, yoga trial class booking, collect yoga fees UPI, yoga teacher scheduling software, private yoga session booking',
+      ogTitle: 'Still collecting yoga fees on WhatsApp? Start free.',
+      ogDescription:
+        'Students book a class, pay upfront by UPI and get reminded, automatically. The booking page every yoga instructor in India should already have.',
+      ogImage: ogCard('for-yoga-instructors'),
+    },
+
+    hero: {
+      headline: 'Appointment booking software for',
+      headlineAccent: 'yoga instructors.',
+      headlineTail: 'Classes paid before the first asana.',
+      subline:
+        'You teach the practice. Meeticulous handles everything around it: students book a trial or private class, pay upfront by UPI, and get a reminder with the Meet link, so your mornings stay on the mat.',
+      image: '/images/hero/yoga-hero-wide.webp',
+      narrowText: true, // keeps the paragraph clear of the photo
+      imageAlt: 'A yoga instructor stretching on a mat in a bright room, with the green Meeticulous mascot.',
+      ctaText: 'Create Your Booking Page',
+      microcopy: 'Free to start · No card needed · Live in minutes',
+      audiences: ['Trial classes', 'Private classes', 'Online classes'],
+    },
+
+    stats: [
+      { to: 24, suffix: '/7', label: 'Trial and private classes booked, any hour' },
+      { to: 24, suffix: 'h', label: 'Reminder before every class' },
+      { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
+      { to: 0, prefix: '₹', label: 'To start on the free Starter plan' },
+    ],
+
+    flow: {
+      title: 'A booking in three breaths.',
+      steps: [
+        { title: 'Inhale: share your link', desc: 'Put one link in your Instagram bio, on WhatsApp or on your website. Students see your open slots.' },
+        { title: 'Hold: they book & pay', desc: 'A student picks a time, books a free trial or pays the class fee by UPI, card or netbanking.' },
+        { title: 'Exhale: you just teach', desc: 'The class is on your calendar, the reminder goes out, and there is no fee left to chase.' },
+      ],
+    },
+
+    whatYouGet: {
+      title: 'A booking page that works like your',
+      accent: 'own studio desk.',
+      lead: 'Trials, private classes, fees and reminders, all from one calm page.',
+      items: [
+        { title: 'Trials and classes, one link', desc: 'Offer a free trial beside paid classes. Students book from Instagram, WhatsApp or your website.' },
+        { title: 'Fees paid upfront by UPI', desc: 'Collect each class fee at booking via UPI, card or netbanking.' },
+        { title: 'Reminders on time', desc: 'Email and WhatsApp, before every class. On Starter, WhatsApp covers your first 14 days.' },
+        { title: 'Know your regulars', desc: 'On Pro, your client list keeps each student’s booking history and notes, and shows who has not booked in a while.' },
+        { title: 'Meet links, sent for you', desc: 'Every online class gets its own Google Meet link, sent with the confirmation and the reminder.' },
+        { title: 'Your practice stays yours', desc: 'Set weekly hours, block dates and sync Google Calendar, so students only see times you are free.' },
+        { title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
+        { title: 'Student details stay private', desc: 'Encrypted, access-controlled and never sold. Your student list belongs to you alone.' },
+      ],
+    },
+
+    // From the v1 "daily friction" points.
+    beforeAfter: {
+      title: 'Teaching a good class is the job.',
+      accent: 'Fee follow-ups shouldn’t be.',
+      lead: 'The same teaching week, two ways to breathe through it.',
+      before: [
+        'Answering “what are your timings?” on WhatsApp all day',
+        'Chasing fees and UPI screenshots every month',
+        'Trial students who book and never turn up',
+        'Sending Meet links to every student before class',
+        'Private sessions clashing with your own practice and family time',
+        'Late-night enquiries lost by morning',
+      ],
+      after: [
+        'One link shows your open slots, and students pick a time',
+        'Students pay when they book, so nothing is left to chase',
+        'Trials booked with a verified phone number, plus a reminder 24 hours before',
+        'Every online booking gets its own Google Meet link',
+        'Students only see the times you are free',
+        'A student signs up at night, you see it before your first class',
+      ],
+    },
+
+    faq: [
+      {
+        q: 'What is the best yoga class booking software for instructors in India?',
+        a: `Meeticulous is built for Indian yoga instructors. Students book trial and private classes from your link, pay upfront by UPI, card or netbanking, and get automatic reminders and a Google Meet link for online classes. Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.`,
+      },
+      {
+        q: 'Can I offer a free trial class?',
+        a: 'Yes. You can list a free (₹0) trial class next to your paid sessions. The free Starter plan includes up to 2 free services, and a free booking carries no booking fee or commission.',
+      },
+      {
+        q: 'Can students pay monthly batch fees by UPI?',
+        a: 'Every booking on Meeticulous is paid upfront by UPI, card or netbanking. Each slot takes one booking, and there is no automatic monthly billing, so group batches with shared seats are not supported today. It works best for trial classes, private sessions and 1:1 online classes, where each student books their own slot.',
+      },
+      {
+        q: 'Can I teach online with Google Meet?',
+        a: 'Yes. Connect Google Calendar and every online booking gets its own Google Meet link, added to your calendar and sent to the student. In-person classes show your location instead.',
+      },
+      {
+        q: 'Do students get WhatsApp reminders?',
+        a: 'Yes. Reminders go to you and the student 24 hours and 1 hour before class. WhatsApp runs on every booking with Pro. On the free Starter plan it runs for the first 14 days after your first booking, and reminders then continue by email.',
+      },
+      {
+        q: 'How much does it cost?',
+        a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid booking, payment charge and tax included. ${PRICES.proCost} Pro has ${PRICES.proCut} commission on bookings, where you pay only the payment charge and tax. Students pay a ${PRICES.platformFee} Platform Fee, GST included, at checkout for paid classes of ${PRICES.feeFloor} or more, on both plans.`,
+      },
+      GOODS_FAQ,
+    ],
+  },
+
+  'therapists': {
+    slug: 'therapists',
+    label: 'Therapists & Counsellors',
+    madeFor: "India's Therapists & Counsellors",
+    testimonialRoles: ['Physiotherapist'],
+
+    // ── Design — ocean blue, quiet-room skin (therapistSkin.jsx)
+    design: {
+      ink: '#082f49',
+      accent: '#0ea5e9',
+      accentInk: '#0369a1',
+      accentCta: '#0369a1',
+      wash: '#f0f9ff',
+      surfaceDark: '#082f49',
+      canvas: '#ffffff',
+      heroVariant: 'split',
+      texture: 'none',
+      wideLayout: true,
+      skin: 'therapist',
+    },
+
+    seo: {
+      title: 'Booking & Payments for Therapists in India | Meeticulous',
+      description:
+        'Booking and payments for therapists and counsellors in India. Clients book private sessions, pay upfront by UPI, and get reminders and a Meet link. Start free.',
+      keywords:
+        'booking software for therapists India, therapist booking and payments, counsellor appointment booking, psychologist online booking India, therapy session payment UPI, online counselling booking page, reduce therapy no-shows',
+      ogTitle: 'Still booking therapy sessions over WhatsApp? Start free.',
+      ogDescription:
+        'Clients book a private session, pay upfront and get reminded, automatically. The booking page every therapist and counsellor in India should already have.',
+      ogImage: ogCard('for-therapists'),
+    },
+
+    hero: {
+      headline: 'Appointment booking software for',
+      headlineAccent: 'therapists.',
+      headlineTail: 'Sessions paid before they begin.',
+      subline:
+        'You hold the space. Meeticulous handles everything around it: clients pick a private slot, pay upfront by UPI, and get a reminder with the Meet link, so your hours go to clients and the scheduling runs itself.',
+      image: '/images/hero/therapists-hero-wide.webp',
+      narrowText: true, // keeps the paragraph clear of the photo
+      imageAlt: 'A friendly counsellor sitting in an armchair in a calm, plant-filled room, beside the green Meeticulous mascot.',
+      ctaText: 'Create Your Booking Page',
+      microcopy: 'Free to start · No card needed · Live in minutes',
+      audiences: ['Psychologists', 'Counsellors', 'Therapists'],
+    },
+
+    stats: [
+      { to: 24, suffix: '/7', label: 'Clients book a private slot, any hour' },
+      { to: 24, suffix: 'h', label: 'Reminder before every session' },
+      { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
+      { to: 0, prefix: '₹', label: 'To start on the free Starter plan' },
+    ],
+
+    flow: {
+      title: 'A booking in three exchanges.',
+      steps: [
+        { title: 'You share one link', desc: 'Put it on your website, in your email signature or on WhatsApp. Clients see only the times you have opened.' },
+        { title: 'They book a private time', desc: 'A client picks a slot and pays upfront by UPI, card or netbanking. The booking confirms on payment.' },
+        { title: 'You hold the session', desc: 'The reminder and the Meet link have already gone out, and the fee is settled. You just begin.' },
+      ],
+    },
+
+    whatYouGet: {
+      title: 'A booking page that works like your',
+      accent: 'own quiet front desk.',
+      lead: 'Private slots, upfront fees and gentle reminders, all from one link.',
+      items: [
+        { title: 'Weekly slots, easy to rebook', desc: 'Set your weekly hours and blocked dates once. Clients rebook their usual slot from your link.' },
+        { title: 'Sessions paid upfront', desc: 'Clients pay by UPI, card or netbanking at booking. The booking confirms on payment.' },
+        { title: 'Confidential by default', desc: 'Encrypted, access-controlled and never sold. Your client list and session history belong to you alone.' },
+        { title: 'Reminders, sent for you', desc: 'Email and WhatsApp, before every session. On Starter, WhatsApp covers your first 14 days.' },
+        { title: 'A Meet link for every session', desc: 'Online sessions get their own Google Meet link, sent with the confirmation and the reminder.' },
+        { title: 'Private notes on Pro', desc: 'A client record keeps private notes and booking history, so you pick up where you left off.' },
+        { title: 'Your calendar, protected', desc: 'Google Calendar busy times are blocked, so clients only see times you are free.' },
+        { title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
+      ],
+    },
+
+    // From the v1 "daily friction" points.
+    beforeAfter: {
+      title: 'Holding space for clients is the job.',
+      accent: 'The scheduling shouldn’t be.',
+      lead: 'The same practice, two kinds of conversation.',
+      before: [
+        'Fixing session times over long WhatsApp threads',
+        'Awkward fee conversations at the end of a session',
+        'Late cancellations and no-shows on weekly slots',
+        'Starting every session from memory',
+        'Worrying about where client details live',
+        'Sending video links by hand before every session',
+      ],
+      after: [
+        'One link, and clients pick a free slot themselves',
+        'Clients pay when they book, so the session ends on the work',
+        'Prepaid sessions, reminders and one clear refund policy',
+        'On Pro, private notes and history in one client record',
+        'Details encrypted, access-controlled and never sold',
+        'Each online booking gets its own Google Meet link',
+      ],
+    },
+
+    faq: [
+      {
+        q: 'What is the best booking and payment software for therapists in India?',
+        a: `Meeticulous is built for Indian therapists, psychologists and counsellors. Clients book a private session from your link, pay upfront by UPI, card or netbanking, and get automatic reminders and a Google Meet link for online sessions. Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.`,
+      },
+      {
+        q: 'Can clients pay for therapy sessions in advance?',
+        a: 'Yes. Your fee is shown on each service and collected at checkout through Razorpay by UPI, card or netbanking. The booking confirms automatically once the payment goes through.',
+      },
+      {
+        q: 'Can I run weekly recurring sessions?',
+        a: 'You set your weekly hours once, and clients rebook their usual slot from your link after each session, paying for each one upfront. Meeticulous does not create an automatic repeating series or charge clients on a subscription. On Pro, follow-up messages invite clients to book their next session.',
+      },
+      {
+        q: 'Can I collect intake information before the first session?',
+        a: 'Custom intake fields on the booking form are not available yet. Pro keeps a client record with private notes and booking history.',
+      },
+      {
+        q: 'How are client details kept confidential?',
+        a: 'Client details are encrypted, access-controlled and never sold, and only you can see your client list and notes. If clients share a phone with family, use a neutral service name such as “Session”, since the service name can appear in confirmations and reminders.',
+      },
+      {
+        q: 'What is the cancellation policy?',
+        a: `${REFUND_LINE} If you cancel, the client is refunded in full. You can always move a session, and on Pro clients can reschedule themselves.`,
+      },
+      {
+        q: 'How much does it cost?',
+        a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro has ${PRICES.proCut} commission on appointments, where you pay only the payment charge and tax. Clients pay a ${PRICES.platformFee} Platform Fee, GST included, on appointments of ${PRICES.feeFloor} or more, on both plans.`,
+      },
+    ],
+  },
+
+  'tutors': {
+    slug: 'tutors',
+    label: 'Tutors & Educators',
+    madeFor: "India's Tutors & Educators",
+    testimonialRoles: [],
+
+    // ── Design — ink indigo, blackboard skin (tutorSkin.jsx)
+    design: {
+      ink: '#1e1b4b',
+      accent: '#6366f1',
+      accentInk: '#4338ca',
+      accentCta: '#4338ca',
+      wash: '#eef2ff',
+      surfaceDark: '#1e1b4b',
+      canvas: '#ffffff',
+      heroVariant: 'split',
+      texture: 'none',
+      wideLayout: true,
+      skin: 'tutor',
+    },
+
+    seo: {
+      title: 'Booking Software for Tutors & Educators | Meeticulous',
+      description:
+        'Let students and parents book lessons online. Booking software for tutors & educators: fees upfront, demo and 1:1 lessons, fewer no-shows. Free to start.',
+      keywords:
+        'booking software for tutors, online class booking, tuition scheduling app, book tutor online India, 1:1 lesson booking, reduce student no-shows, demo class booking',
+      ogTitle: 'Still fixing tuition timings over WhatsApp? Start free.',
+      ogDescription:
+        'Students and parents book a slot, pay upfront, and get reminded — automatically. The booking page every tutor in India should already have.',
+      ogImage: ogCard('for-tutors'),
+    },
+
+    hero: {
+      headline: 'Appointment booking software for',
+      headlineAccent: 'tutors.',
+      headlineTail: 'Lessons paid before the bell.',
+      subline:
+        'You teach. Meeticulous handles everything around it — students and parents pick a slot, pay the fee upfront, and get reminded — so your time goes to lessons, not the timetable.',
+      image: '/images/hero/tutors-hero-wide.webp',
+      narrowText: true, // keeps the paragraph clear of the photo
+      imageAlt: 'A smiling tutor at a desk with a laptop, notes and bookshelves, beside the purple Meeticulous mascot.',
+      ctaText: 'Create Your Booking Page',
+      microcopy: 'Free to start · No card needed · Live in minutes',
+      audiences: ['Home tutors', 'Exam-prep coaches', 'Online educators'],
+    },
+
+    stats: [
+      { to: 24, suffix: '/7', label: 'Lessons & demos booked, any hour' },
+      { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
+      { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
+    ],
+
+    flow: {
+      title: 'A booking, worked out.',
+      steps: [
+        { title: 'Step 1: share your link', desc: 'Send one link to parents on WhatsApp, or put it on your website and Instagram.' },
+        { title: 'Step 2: they book & pay', desc: 'A student or parent picks a demo or a lesson and pays the fee online. The slot locks once it is taken.' },
+        { title: 'Answer: you just teach', desc: 'It lands on your calendar, reminders go out automatically, and there is no fee left to chase.' },
+      ],
+    },
+
+    whatYouGet: {
+      title: 'A booking page that works like your',
+      accent: 'own class coordinator.',
+      lead: 'Demos, lessons, fees and reminders, sorted before the bell.',
+      items: [
+        { title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Students book demos and 1:1 lessons while you’re teaching.' },
+        { title: 'Fees paid upfront', desc: 'Collect the fee for each lesson via UPI, card or netbanking.' },
+        { title: 'Automatic reminders', desc: 'Email and WhatsApp, before every class. On Starter, WhatsApp covers your first 14 days.' },
+        { title: 'A service per subject', desc: 'Separate services per subject and level, so students book exactly the right class.' },
+        { title: 'Online lessons, link included', desc: 'A Google Meet link is added to every online booking automatically.' },
+        { title: 'Google Calendar sync', desc: 'Busy times blocked, bookings added, so two students never get the same hour.' },
+        { title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
+        { title: 'Student details stay private', desc: 'Encrypted, access-controlled and never sold. Your student list and history belong to you alone.' },
+      ],
+    },
+
+    // From the v1 "daily friction" points.
+    beforeAfter: {
+      title: 'Teaching well is the job.',
+      accent: 'The timetable shouldn’t be.',
+      lead: 'The same week of classes, worked out two ways.',
+      before: [
+        'Fixing class timings over endless parent WhatsApps',
+        'Chasing monthly fees class after class',
+        'Students booking demos and never turning up',
+        'Demo classes and 1:1 slots clashing',
+        'Juggling students across boards, grades and subjects',
+        'Enquiries after class hours lost by morning',
+      ],
+      after: [
+        'One link, and students and parents pick a slot themselves',
+        'Each lesson is paid for online when it is booked',
+        'Reminders plus a paid or confirmed slot, so serious learners show up',
+        'Every slot locks the moment it’s taken',
+        'Separate services per subject and level',
+        'A parent books at night, you see it before the first bell',
+      ],
+    },
+
+    faq: [
+      { q: 'What is the best booking software for tutors and coaching classes in India?', a: `Meeticulous is built for Indian tutors and educators — students and parents book demo classes and 1:1 lessons online, pay the fee upfront via UPI or card, and get automatic reminders that cut no-shows. Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
+      { q: 'Can I collect class fees when students book?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the class. Each lesson is booked and paid for on its own.' },
+      { q: 'Can I run both batches and 1:1 lessons?', a: 'Not yet. Each slot takes one student, so group batches with shared seats are not supported today. It works best for demo classes and 1:1 lessons.' },
+      { q: 'How does it reduce demo-class no-shows?', a: 'Automatic email and WhatsApp reminders go out before every class, and making demos confirmed or paid means only serious students book your time.' },
+      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
+      { q: 'Is it suitable for coaching institutes and online educators?', a: 'Yes, for one teacher’s calendar per account. Tutors, music and language teachers, exam-prep coaches and online educators can take 1:1 bookings and payments from one link. If your institute has several teachers, each one runs their own account and link for now.' },
+      GOODS_FAQ,
+    ],
+  },
+
+  'photographers': {
+    slug: 'photographers',
+    label: 'Photographers',
+    madeFor: "India's Photographers",
+    testimonialRoles: [],
+
+    // ── Design — studio magenta, gallery-wall skin (photographerSkin.jsx)
+    design: {
+      ink: '#4a044e',
+      accent: '#d946ef',
+      accentInk: '#a21caf',
+      accentCta: '#a21caf',
+      wash: '#fdf4ff',
+      surfaceDark: '#4a044e',
+      canvas: '#ffffff',
+      heroVariant: 'split',
+      texture: 'none',
+      wideLayout: true,
+      skin: 'photographer',
+    },
+
+    seo: {
+      title: 'Appointment Booking Software for Photographers | Meeticulous',
+      description:
+        'Let clients book shoots and pay online. Booking software for photographers: fees collected upfront, calendar synced, automatic reminders. Free to start.',
+      keywords:
+        'booking software for photographers, photography shoot booking, photographer scheduling app, book photoshoot online India, studio booking system, collect shoot payment, wedding photographer booking',
+      ogTitle: 'Still booking shoots in your Instagram DMs? Start free.',
+      ogDescription:
+        'Clients book a shoot slot, pay upfront, and get reminded — automatically. The booking page every photographer in India should already have.',
+      ogImage: ogCard('for-photographers'),
+    },
+
+    hero: {
+      image: '/images/hero/photographer-hero-wide.webp',
+      imageAlt: 'A photographer showing a client the shot on the camera at a studio desk with a lens, laptop and lighting.',
+      headline: 'Appointment booking software for',
+      headlineAccent: 'photographers.',
+      headlineTail: 'Shoots paid before you pack the gear.',
+      subline:
+        'You make great images. Meeticulous handles everything around it — clients pick a slot, pay upfront, and get reminded — so you stay behind the lens, not in your inbox.',
+      ctaText: 'Create Your Booking Page',
+      microcopy: 'Free to start · No card needed · Live in minutes',
+      audiences: ['Wedding', 'Portrait', 'Product', 'Events'],
+    },
+
+    stats: [
+      { to: 24, suffix: '/7', label: 'Shoots booked, even between sessions' },
+      { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
+      { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
+    ],
+
+    flow: {
+      title: 'A booking in three settings.',
+      steps: [
+        { title: 'Share your link', desc: 'One link in your Instagram bio, on WhatsApp or on your portfolio takes every booking.' },
+        { title: 'They book & pay', desc: 'A client picks a slot and pays the full fee online. The slot locks the moment it is paid for.' },
+        { title: 'You just shoot', desc: 'It lands on your calendar, the reminder goes out, and the money is already in.' },
+      ],
+    },
+
+    whatYouGet: {
+      title: 'Appointment booking software that works like your',
+      accent: 'own studio manager.',
+      lead: 'Shoots, fees and reminders, handled while you’re on set.',
+      items: [
+        { title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Clients reserve shoots while you’re on set or editing.' },
+        { title: 'Paid upfront', desc: 'Collect the full fee via UPI, card or netbanking. For an advance, list a service at that price.' },
+        { title: 'Reminders, sent for you', desc: 'Email and WhatsApp, before every shoot. On Starter, WhatsApp covers your first 14 days.' },
+        { title: 'No double-booked dates', desc: 'Every slot locks once it’s paid for, and Google Calendar busy times are blocked too.' },
+        { title: 'A service per shoot', desc: 'Portrait, pre-wedding, product — each with its own duration and fee, up to a full day.' },
+        { title: 'A page that looks the part', desc: 'A clean branded page with Razorpay checkout — the polish premium clients expect.' },
+        { title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
+        { title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and shoots belong to you alone.' },
+      ],
+    },
+
+    // From the v1 "daily friction" points.
+    beforeAfter: {
+      title: 'Making great images is the job.',
+      accent: 'The booking shouldn’t be.',
+      lead: 'The same shoot calendar, out of focus and in focus.',
+      before: [
+        'Shoot bookings buried in Instagram and WhatsApp DMs',
+        'Clients backing out after you’ve blocked the time',
+        'Double-booking two shoots at the same time',
+        'Sharing a UPI QR for the advance feels unprofessional',
+        'Enquiries at all hours you can’t always answer',
+        'No-shows for portfolio and trial sessions',
+      ],
+      after: [
+        'One link in your bio takes every booking',
+        'Payment at booking secures the slot',
+        'Every slot locks the moment it’s paid for',
+        'A clean branded page with Razorpay checkout',
+        'A couple books their shoot at midnight while you edit',
+        'Reminders plus upfront payment, so clients turn up',
+      ],
+    },
+
+    faq: [
+      { q: 'What is the best booking software for photographers in India?', a: `Meeticulous is built for Indian photographers — clients book shoots online, pay upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
+      { q: 'Can I collect payment when a client books?', a: 'Yes. The client pays the full fee at checkout through Razorpay (UPI, cards, netbanking) before the shoot.' },
+      { q: 'Does it stop double-booking?', a: 'Yes, slot by slot. The slot locks the moment it is paid for, and Google Calendar busy times are blocked too. To hold a full day, list a full-day service (up to 8 hours) or block the date in your calendar.' },
+      { q: 'How does it reduce cancellations and no-shows?', a: 'Requiring payment upfront filters out flaky enquiries, and automatic reminders before every shoot keep confirmed clients showing up.' },
+      { q: 'Do clients need an app to book?', a: 'No. Clients open your link, pick a slot and pay — no app or account needed. It works straight from your Instagram bio or website.' },
+      { q: 'Is it suitable for wedding, portrait and event photographers?', a: 'Yes. Wedding, portrait, product, event and pre-wedding photographers, plus videographers and studios, can all use Meeticulous for shoot bookings and payments.' },
+    ],
+  },
+
+  'events': {
+    slug: 'events',
+    label: 'Event Organisers',
+    madeFor: "India's Event Planners",
+    testimonialRoles: [],
+
+    // ── Design — celebration purple, invitation skin (eventSkin.jsx)
+    design: {
+      ink: '#3b0764',
+      accent: '#a855f7',
+      accentInk: '#7e22ce',
+      accentCta: '#7e22ce',
+      wash: '#faf5ff',
+      surfaceDark: '#3b0764',
+      canvas: '#ffffff',
+      heroVariant: 'split',
+      texture: 'none',
+      wideLayout: true,
+      skin: 'event',
+    },
+
+    seo: {
+      title: 'Booking Software for Event Organisers | Meeticulous',
+      description:
+        'Let clients book and pay for planning consultations online. Booking software for event planners: fees upfront, calendar synced, reminders. Free to start.',
+      keywords:
+        'booking software for event planners, event consultation booking, event organiser scheduling, book event planner online India, event planner payment link, wedding planner booking system',
+      ogTitle: 'Still fixing event consultations over phone calls? Start free.',
+      ogDescription:
+        'Clients book a consultation, pay upfront, and get reminded — automatically. The booking page every event planner in India should already have.',
+      ogImage: ogCard('for-events'),
+    },
+
+    hero: {
+      headline: 'Appointment booking software for',
+      headlineAccent: 'event planners.',
+      headlineTail: 'Consultations paid before you meet.',
+      subline:
+        'You create the celebration. Meeticulous handles everything around it — clients book a consultation, pay upfront, and get reminded — so you plan events, not your calendar.',
+      image: '/images/hero/events-hero-wide.webp',
+      narrowText: true, // keeps the paragraph clear of the photo
+      imageAlt: 'An event planner holding a clipboard beside a large floral arrangement and the purple Meeticulous mascot.',
+      ctaText: 'Create Your Booking Page',
+      microcopy: 'Free to start · No card needed · Live in minutes',
+      audiences: ['Wedding planners', 'Event organisers', 'Decorators'],
+    },
+
+    stats: [
+      { to: 24, suffix: '/7', label: 'Consultations booked, any hour' },
+      { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
+      { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
+    ],
+
+    flow: {
+      title: 'A booking, lit up in three.',
+      steps: [
+        { title: 'Share your link', desc: 'Put one link in your Instagram bio, on WhatsApp or on your website. Every enquiry starts there.' },
+        { title: 'They book & pay', desc: 'A client picks a consultation or an event-day slot and pays online. The slot locks once it is paid for.' },
+        { title: 'You plan the party', desc: 'It lands on your calendar, the reminder goes out, and you walk into the meeting already paid.' },
+      ],
+    },
+
+    whatYouGet: {
+      title: 'Appointment booking software that works like your',
+      accent: 'own event coordinator.',
+      lead: 'Consultations, advances and reminders, handled while you run the event.',
+      items: [
+        { title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Clients book consultations while you’re running an event.' },
+        { title: 'Fees paid upfront', desc: 'Collect the consultation fee via UPI, card or netbanking.' },
+        { title: 'Automatic reminders', desc: 'Email and WhatsApp, before every meeting. On Starter, WhatsApp covers your first 14 days.' },
+        { title: 'Take an advance', desc: 'List a service priced at your advance, and clients pay it online to hold their slot.' },
+        { title: 'Hold a full event day', desc: 'List a full-day service of up to 8 hours, or block the date in your calendar.' },
+        { title: 'No clashing dates', desc: 'Every slot locks once it’s paid for, and Google Calendar busy times are blocked too.' },
+        { title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
+        { title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and events belong to you alone.' },
+      ],
+    },
+
+    // From the v1 "daily friction" points.
+    beforeAfter: {
+      title: 'Creating memorable events is the job.',
+      accent: 'Event scheduling shouldn’t be.',
+      lead: 'The same guest list of enquiries, seated two ways.',
+      before: [
+        'Endless calls just to lock a consultation time',
+        'Dates held on a promise, then lost to no advance',
+        'Two clients chasing the same peak-season date',
+        'Enquiries scattered across calls, DMs and email',
+        'No-shows for planning meetings you prepped for',
+        'Late-night enquiries lost before you reply',
+      ],
+      after: [
+        'One link, and clients pick a slot themselves',
+        'An advance paid online, so only committed clients take your time',
+        'A slot locks the moment it is paid for',
+        'Every enquiry becomes a booked consultation from one link',
+        'Reminders plus a paid consultation, so serious clients turn up',
+        'A couple books at midnight, you see it at breakfast',
+      ],
+    },
+
+    faq: [
+      { q: 'What is the best booking software for event planners in India?', a: `Meeticulous is built for Indian event planners — clients book consultations online, pay upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
+      { q: 'Can clients pay an advance to hold their date?', a: 'Clients pay the full price of the service when they book, through Razorpay (UPI, cards, netbanking). To take only an advance, list a service priced at the advance amount and collect the rest yourself. The booking holds its own time slot, up to 8 hours.' },
+      { q: 'Does it prevent double-booking peak dates?', a: 'It prevents double-booked slots. The slot locks the moment it is paid for, and Google Calendar busy times are blocked too. To hold a full day, list a full-day service (up to 8 hours) or block the date in your calendar.' },
+      { q: 'How does it reduce no-shows for planning meetings?', a: 'Automatic email and WhatsApp reminders go out before every consultation, and paid consultations mean serious clients actually attend.' },
+      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
+      { q: 'Is it suitable for wedding planners and decorators?', a: 'Yes. Wedding and event planners, decorators, caterers and venue managers can all use Meeticulous for consultation bookings and payments from one link.' },
+    ],
+  },
+
+  'agencies': {
+    slug: 'agencies',
+    label: 'Agencies & Studios',
+    madeFor: "India's Agencies & Studios",
+    testimonialRoles: [],
+
+    // ── Design — deep cyan, studio-board skin (agencySkin.jsx)
+    design: {
+      ink: '#083344',
+      accent: '#06b6d4',
+      accentInk: '#0e7490',
+      accentCta: '#0e7490',
+      wash: '#ecfeff',
+      surfaceDark: '#083344',
+      canvas: '#ffffff',
+      heroVariant: 'split',
+      texture: 'none',
+      wideLayout: true,
+      skin: 'agency',
+    },
+
+    seo: {
+      title: 'Booking Software for Agencies & Studios | Meeticulous',
+      description:
+        'Let clients book discovery calls online. Booking software for agencies & studios: discovery calls booked, fees upfront, calendar synced. Free to start.',
+      keywords:
+        'booking software for agencies, discovery call scheduling, agency client booking, studio booking system India, book agency consultation, creative studio booking',
+      ogTitle: 'Still scheduling discovery calls over email chains? Start free.',
+      ogDescription:
+        'Clients book a discovery call, pay upfront if you charge, and get reminded — automatically. The booking page every agency and studio should already have.',
+      ogImage: ogCard('for-agencies'),
+    },
+
+    hero: {
+      headline: 'Appointment booking software for',
+      headlineAccent: 'agencies.',
+      headlineTail: 'Calls booked without the email thread.',
+      subline:
+        'Your team does the work. Meeticulous handles everything around it — clients pick a slot, pay if you charge, and get reminded — so your team pitches, not schedules.',
+      image: '/images/hero/agencies-hero-wide.webp',
+      narrowText: true, // keeps the paragraph clear of the photo
+      imageAlt: 'A designer at a studio desk choosing from colour swatches, with a colour wheel, laptop and the blue Meeticulous mascot.',
+      ctaText: 'Create Your Booking Page',
+      microcopy: 'Free to start · No card needed · Live in minutes',
+      audiences: ['Design studios', 'Marketing agencies', 'Dev shops'],
+    },
+
+    stats: [
+      { to: 24, suffix: '/7', label: 'Discovery calls booked, any hour' },
+      { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
+      { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
+    ],
+
+    flow: {
+      title: 'A booking in three frames.',
+      steps: [
+        { title: 'Share your link', desc: 'Drop one link on your website, in proposals and in your email signature. Prospects pick from your open slots.' },
+        { title: 'They book, or book & pay', desc: 'Discovery calls can be free. Strategy sessions and audits are paid online before the call.' },
+        { title: 'Your team pitches', desc: 'The call lands on your calendar with a Meet link, and reminders keep prospects turning up.' },
+      ],
+    },
+
+    whatYouGet: {
+      title: 'Appointment booking software that works like your',
+      accent: 'own client-services lead.',
+      lead: 'Calls, paid sessions and reminders, off your team’s plate.',
+      items: [
+        { title: 'Bookings around the clock', desc: 'Your page is live 24/7. Prospects book calls while your team is deep in delivery.' },
+        { title: 'Paid sessions upfront', desc: 'Charge for strategy sessions, audits or workshops via UPI, card or netbanking.' },
+        { title: 'Reminders that cut no-shows', desc: 'Email and WhatsApp, before every call. On Starter, WhatsApp covers your first 14 days.' },
+        { title: 'Serious leads only', desc: 'Paid strategy slots filter tyre-kickers before they reach your calendar.' },
+        { title: 'Google Calendar sync', desc: 'Busy times are blocked, so a prospect only sees slots you can actually take.' },
+        { title: 'Meet links included', desc: 'A Google Meet link is added to every online booking automatically.' },
+        { title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
+        { title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your pipeline and client list belong to you alone.' },
+      ],
+    },
+
+    // From the v1 "daily friction" points.
+    beforeAfter: {
+      title: 'Winning great clients is the job.',
+      accent: 'Client scheduling shouldn’t be.',
+      lead: 'The same discovery call, arranged two ways.',
+      before: [
+        'Discovery calls scheduled across long email chains',
+        'Discovery calls booked into a clashing calendar',
+        'Unqualified leads eating your team’s time',
+        'Paid workshops and audits invoiced after the fact',
+        'Prospects no-showing booked pitch calls',
+        'Leads lost to slow scheduling',
+      ],
+      after: [
+        'One link, and prospects pick a slot themselves',
+        'Busy times blocked, so they only see slots you can take',
+        'Paid slots filter leads before they reach the calendar',
+        'Paid sessions charged upfront, before the call',
+        'Automatic reminders before every call',
+        'Bookings 24/7, even while your team sleeps',
+      ],
+    },
+
+    faq: [
+      { q: 'What is the best booking software for agencies and studios in India?', a: `Meeticulous is built for Indian agencies and studios — prospects book discovery calls online, pay for paid sessions upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
+      { q: 'Can I route calls to different team members?', a: 'Not yet. Meeticulous is built for one bookable calendar per account, so team routing and multiple team members on one page are not available today. Each person who takes calls can run their own account and booking link.' },
+      { q: 'Can I charge for paid strategy sessions or audits?', a: 'Yes. You can offer free discovery calls and paid sessions side by side, collecting fees at checkout through Razorpay.' },
+      { q: 'Can I filter out unqualified leads?', a: 'Yes. Making strategy slots paid filters out tyre-kickers before they ever reach your calendar.' },
+      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
+      { q: 'Is it suitable for design, marketing and dev studios?', a: 'Yes. Design, branding, marketing, development and creative studios can use Meeticulous to take discovery calls and collect payments from one link, with one calendar per account.' },
+    ],
   },
 };
 

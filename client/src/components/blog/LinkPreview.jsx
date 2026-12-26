@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { SITE_URL } from '../../utils/seo';
 
-export default function LinkPreview({ children, className }) {
+export default function LinkPreview({ children, className, lang }) {
   const [at, setAt] = useState(null); // { href, x, y }
   const boxRef = useRef(null);
 
@@ -46,7 +46,7 @@ export default function LinkPreview({ children, className }) {
   };
 
   return (
-    <div className={className} onClickCapture={onClickCapture}>
+    <div className={className} lang={lang} onClickCapture={onClickCapture}>
       {children}
       {at && (
         <div ref={boxRef} role="dialog" aria-label="Link preview" className="bp-link" style={{ left: at.x, top: at.y }}>
