@@ -62,17 +62,17 @@ export function Answer({ id, label, open, children }) {
 }
 
 /* Pricing → about → guides → FAQ. `renderFaq(item, isOpen, toggle, id)` draws one
-   question; one is open at a time. */
-export function SkinTail({ data, wrap, routeStart, PricingDecor, pricingClass, cardClass, idPrefix, renderFaq, faqClass = 'space-y-3' }) {
+   question; one is open at a time. `tight` is the smaller size. */
+export function SkinTail({ data, wrap, routeStart, PricingDecor, pricingClass, cardClass, idPrefix, renderFaq, faqClass = 'space-y-3', tight = false }) {
   const [open, setOpen] = useState(-1);
   return (
     <>
-      <V2Pricing routeStart={routeStart} Decor={PricingDecor} decorFeatured cardClass={pricingClass} lift={false} />
-      <V2About wrap={wrap} label={data.label} background={WASH} cardClass={cardClass} cardsOnLeft />
+      <V2Pricing routeStart={routeStart} Decor={PricingDecor} decorFeatured cardClass={pricingClass} lift={false} tight={tight} />
+      <V2About wrap={wrap} label={data.label} background={WASH} cardClass={cardClass} cardsOnLeft tight={tight} />
       {/* Guides sit directly above the FAQ, as on the bespoke /for pages. */}
       <PageByline />
       <PageGuides />
-      <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="faq" className={`px-5 sm:px-8 ${tight ? 'py-12 lg:py-16' : 'py-20 lg:py-28'}`}>
         <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
             <SectionHead title="Frequently asked questions." center />
