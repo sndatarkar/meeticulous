@@ -11,7 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import {
   createTestimonial, deleteTestimonial, getMyTestimonials, getReceivedReviews, updateTestimonial,
 } from '../../services/api';
-import { ErrorState, Skeleton } from '../../components/dashboard/ui';
+import { ErrorState, Skeleton, useFieldErrors } from '../../components/dashboard/ui';
 import { useRegisterRefresh } from '../../components/dashboard/ui/refreshContext';
 import { Avatar, Tile, cn, relDay } from '../../components/dashboard/ui/v2';
 import GrowShell, {
@@ -70,8 +70,13 @@ export default function GrowReviews() {
   useRegisterRefresh(load);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const openNew = () => { setForm(EMPTY); setEditing('new'); };
+  const fields = useFieldErrors(() => ({
+    'rv-quote': !form.quote.trim() && 'Add the quote.',
+    'rv-name': !form.author_name.trim() && 'Add who said it.',
+  }));
+  const openNew = () => { fields.clear(); setForm(EMPTY); setEditing('new'); };
   const openEdit = (t) => {
+    fields.clear();
     setForm({ quote: t.quote || '', author_name: t.author_name || '', author_role: t.author_role || '', author_image_url: t.author_image_url || '' });
     setEditing(t);
   };
@@ -85,7 +90,7 @@ export default function GrowReviews() {
       author_role: form.author_role.trim() || null,
       author_image_url: form.author_image_url.trim() || null,
     };
-    if (!payload.quote || !payload.author_name) { toast.error('Add the quote and who said it.'); return; }
+    if (fields.stop(e?.currentTarget)) return;
     setSaving(true);
     try {
       if (editing === 'new') { await createTestimonial(payload); toast.success(off ? 'Quote saved. It shows once reviews are on.' : 'Quote added to your page'); }
@@ -215,19 +220,19 @@ export default function GrowReviews() {
         {confirmDel ? (
           <p className="mb-0 pt-1 text-[14px] text-muted">It comes off your page straight away. This can&apos;t be undone.</p>
         ) : (
-          <form id="rv-form" onSubmit={save} className="flex flex-col gap-4 pt-1">
-            <Field label="What they said" htmlFor="rv-quote">
-              <textarea id="rv-quote" rows={4} value={form.quote} onChange={set('quote')} maxLength={2000}
+          <form id="rv-form" onSubmit={save} noValidate onInput={fields.onInput} className="flex flex-col gap-4 pt-1">
+            <Field label="What they said" htmlFor="rv-quote" error={fields.error('rv-quote')}>
+              <textarea {...fields.mark('rv-quote')} rows={4} value={form.quote} onChange={set('quote')} maxLength={2000}
                 placeholder="In their words. One or two sentences read best." className={cn(input, 'resize-y py-3 leading-relaxed')} />
             </Field>
-            <Field label="Their name" htmlFor="rv-name">
-              <input id="rv-name" value={form.author_name} onChange={set('author_name')} maxLength={120} placeholder="Priya Sharma" className={cn(input, 'h-12')} />
+            <Field label="Their name" htmlFor="rv-name" error={fields.error('rv-name')}>
+              <input {...fields.mark('rv-name')} value={form.author_name} onChange={set('author_name')} maxLength={120} placeholder="Priya Sharma" className={cn(input, 'h-12')} />
             </Field>
             <Field label="What they do" htmlFor="rv-role" hint="Optional.">
               <input id="rv-role" value={form.author_role} onChange={set('author_role')} maxLength={160} placeholder="Founder, Acme Co." className={cn(input, 'h-12')} />
             </Field>
-            <Field label="Photo link" htmlFor="rv-img" hint="Optional. A web address for their photo.">
-              <input id="rv-img" type="url" value={form.author_image_url} onChange={set('author_image_url')} placeholder="https://…" autoCapitalize="off" className={cn(input, 'h-12')} />
+            <Field label="Photo link" htmlFor="rv-img" error={fields.error('rv-img')} hint="Optional. A web address for their photo.">
+              <input {...fields.mark('rv-img')} type="url" value={form.author_image_url} onChange={set('author_image_url')} placeholder="https://…" autoCapitalize="off" className={cn(input, 'h-12')} />
             </Field>
           </form>
         )}

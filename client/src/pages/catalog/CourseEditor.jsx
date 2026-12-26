@@ -11,7 +11,7 @@ import { Copy, Plus, Trash2 } from 'lucide-react';
 import { getMyCourses, createCourse, updateCourse, deleteCourse, getCourseBuyers } from '../../services/api';
 import { useFeature } from '../../context/FeatureContext';
 import ThumbnailCropper from '../../components/common/ThumbnailCropper';
-import { FormField, Input, Textarea, ConfirmSheet, SegmentedControl } from '../../components/dashboard/ui';
+import { FormField, FieldError, FieldErrors, Input, Textarea, ConfirmSheet, SegmentedControl, useFieldErrors } from '../../components/dashboard/ui';
 import { EditorPage, EditorSection, KeptError, KeptSkeleton, IconAction, quietBtn } from './KeptKit';
 import { courseDuration } from '../../utils/courseDuration';
 import { sampleCourse } from './sampleCourse';
@@ -93,6 +93,33 @@ export default function CourseEditor() {
   useEffect(() => { if (sourceId) load(); }, [sourceId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const online = form.delivery_mode === 'online';
+  const numbers = () => ({
+    price: Number(form.price),
+    compare: form.compare_price === '' || form.compare_price == null ? null : Number(form.compare_price),
+    minutes: form.lessons.map(l => Number(l.minutes)),
+  });
+  const fields = useFieldErrors(() => {
+    const { price, compare, minutes } = numbers();
+    return {
+      'crs-title': !form.title.trim() && 'Enter a course title.',
+      'crs-language': !form.language.trim() && 'Enter a course language.',
+      'crs-price': (form.price === '' || form.price == null) && 'Enter a price or use 0 for a free course.',
+      'crs-compare': compare != null && !(compare > price) && 'Original price must be more than your price',
+      'crs-desc': !form.description.trim() && 'Enter a short summary.',
+      'crs-folder': online && !isHttps(form.access_url) && 'Add the https link to your Google Drive folder',
+      'crs-lessons': !form.lessons.length && 'Add at least one lesson or part.',
+      ...Object.fromEntries(form.lessons.flatMap((l, i) => [
+        [`crs-lesson-${i}`, !l.title.trim() && 'Enter a title.'],
+        [`crs-video-${i}`, !online && !l.video_url.trim() && 'Add a video link.'],
+        [`crs-duration-${i}`, !(Number.isInteger(minutes[i]) && minutes[i] >= 1 && minutes[i] <= 1440) && 'Enter 1 to 1,440 minutes.'],
+      ])),
+      'course-overview': !overviewText(form.overview).trim() && 'Enter a course overview.',
+      'crs-outcomes': !form.outcomes.length && 'Add at least one learning outcome.',
+      'crs-included_items': !form.included_items.length && 'Add at least one included item.',
+      'crs-faqs': !form.faqs.length ? 'Add at least one FAQ.'
+        : form.faqs.some(f => !f.question.trim() || !f.answer.trim()) && 'Complete or remove the unfinished FAQ.',
+    };
+  });
   const showBuyers = isEdit && status === 'ready' && online;
   const loadBuyers = () => {
     setBuyersError(false); setBuyers(null);
@@ -117,32 +144,11 @@ export default function CourseEditor() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (sample) return toast('Local sample only. Publishing is disabled.');
-    if (online && !isHttps(form.access_url)) { toast.error('Add the https link to your Google Drive folder'); return; }
-    if (form.price === '' || form.price == null) return toast.error('Enter a price or use 0 for a free course.');
-    const price = Number(form.price);
-    const compare = form.compare_price === '' || form.compare_price == null ? null : Number(form.compare_price);
-    if (compare != null && !(compare > price)) { toast.error('Original price must be more than your price'); return; }
-    if (!form.title.trim()) return toast.error('Enter a course title.');
-    const incomplete = form.lessons.findIndex(l => !l.title.trim() || (!online && !l.video_url.trim()));
-    if (incomplete >= 0) {
-      document.getElementById(`crs-${form.lessons[incomplete].title.trim() ? 'video' : 'lesson'}-${incomplete}`)?.focus();
-      return toast.error(`Complete ${online ? 'part' : 'lesson'} ${incomplete + 1} before saving.`);
-    }
-    if (!form.description.trim()) return toast.error('Enter a short summary.');
-    if (!form.language.trim()) return toast.error('Enter a course language.');
-    if (!form.lessons.length) return toast.error('Add at least one lesson or part.');
-    const minutes = form.lessons.map(l => Number(l.minutes));
-    if (minutes.some(n => !Number.isInteger(n) || n < 1 || n > 1440)) {
-      return toast.error('Enter a duration of 1 to 1440 whole minutes for each lesson or part.');
-    }
-    if (!overviewText(form.overview).trim()) return toast.error('Enter a course overview.');
-    if (!form.outcomes.length) return toast.error('Add at least one learning outcome.');
-    if (!form.included_items.length) return toast.error('Add at least one included item.');
-    if (!form.faqs.length) return toast.error('Add at least one FAQ.');
+    if (fields.stop(e.currentTarget)) return;
+    const { price, compare, minutes } = numbers();
     const lessons = form.lessons.map(l => ({
       title: l.title.trim(), video_url: l.video_url.trim(), is_preview: !online && !!l.is_preview,
     }));
-    if (form.faqs.some(f => !f.question.trim() || !f.answer.trim())) return toast.error('Complete or remove the unfinished FAQ.');
     const details = {
       overview: overviewHtml(form.overview), lesson_minutes: minutes,
       language: form.language.trim(), important_note: form.important_note.trim(), faqs: form.faqs,
@@ -189,7 +195,8 @@ export default function CourseEditor() {
   if (status === 'missing') return page(<KeptError what="course (it may have been deleted)" onRetry={() => navigate('/dashboard/courses')} />);
 
   return page(<>
-    <form id="course-form" onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-4 lg:gap-6">
+    <FieldErrors value={fields}>
+    <form id="course-form" onSubmit={handleSubmit} noValidate onInput={fields.onInput} className="flex min-w-0 flex-col gap-4 lg:gap-6">
       <EditorSection title="Basic information">
         <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:gap-6">
           <div className="min-w-0 space-y-3">
@@ -279,16 +286,21 @@ export default function CourseEditor() {
             </li>
           ))}
         </ol>
-        <button type="button" onClick={addLesson} className={quietBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add {online ? 'part' : 'lesson'}</button>
+        <FieldError id="crs-lessons" />
+        <button type="button" id="crs-lessons" onClick={addLesson} className={quietBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add {online ? 'part' : 'lesson'}</button>
       </EditorSection>
 
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2 lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
           <EditorSection title={<>Overview {requiredMark}</>} sub="Shown in the Overview tab on your course page.">
             <RichEditor required id="course-overview" subject="course" value={form.overview} onChange={v => set('overview', v)} />
+            <FieldError id="course-overview" />
           </EditorSection>
           <EditorSection title={<>FAQs {requiredMark}</>} sub="Add at least one question and answer. Up to 15 FAQs.">
-            <FAQBuilder value={form.faqs} onChange={v => set('faqs', v)} maxItems={15} questionLimit={240} answerLimit={2000} />
+            <div id="crs-faqs">
+              <FAQBuilder value={form.faqs} onChange={v => set('faqs', v)} maxItems={15} questionLimit={240} answerLimit={2000} />
+              <FieldError id="crs-faqs" />
+            </div>
           </EditorSection>
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
@@ -329,6 +341,7 @@ export default function CourseEditor() {
         </EditorSection>
       )}
     </form>
+    </FieldErrors>
     <ConfirmSheet open={confirmDelete} title="Delete course?"
       message={`"${form.title}" and its lessons will be permanently deleted. This cannot be undone.`}
       confirmLabel="Delete" danger onConfirm={doDelete} onClose={() => setConfirmDelete(false)} />

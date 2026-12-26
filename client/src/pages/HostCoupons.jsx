@@ -6,8 +6,7 @@ import {
 } from "../services/api";
 import {
   PageHeader, Card, Button, FormField, Input, Select,
-  Badge, EmptyState, ErrorState, ConfirmSheet, cn,
-} from "../components/dashboard/ui";
+  Badge, EmptyState, ErrorState, ConfirmSheet, cn, FieldErrors, useFieldErrors } from "../components/dashboard/ui";
 import ComingSoonTeaser from "../components/dashboard/ComingSoonTeaser";
 import useAddNewRoute from "../hooks/useAddNewRoute";
 import useFeatureFlags from "../hooks/useFeatureFlags";
@@ -76,9 +75,10 @@ export default function HostCoupons() {
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
+  const fields = useFieldErrors(() => ({ "c-exp": form.expires_at && form.expires_at < todayIST() && "The end date can't be in the past" }));
   const submit = async (e) => {
     e.preventDefault();
-    if (form.expires_at && form.expires_at < todayIST()) { toast.error("The end date can't be in the past"); return; }
+    if (fields.stop(e.currentTarget)) return;
     const payload = {
       code: form.code.trim(),
       discount_type: form.discount_type,
@@ -152,6 +152,7 @@ export default function HostCoupons() {
 
   // Form fields, shared by the legacy card and the Kept editor.
   const couponFields = (
+        <FieldErrors value={fields}>
           <div className="space-y-4">
             <DraftNotice draft={draft} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -180,6 +181,7 @@ export default function HostCoupons() {
               </FormField>
             </div>
           </div>
+        </FieldErrors>
   );
 
   if (kept) {
@@ -229,7 +231,7 @@ export default function HostCoupons() {
 
         <KeptEditor open={showForm} onClose={closeForm} formId="coupon-form" saving={saving}
           title="New discount" subtitle="Guests type the code at checkout." saveLabel="Create discount">
-          <form id="coupon-form" onSubmit={submit} className="space-y-1">
+          <form id="coupon-form" onSubmit={submit} noValidate onInput={fields.onInput} className="space-y-1">
             {couponFields}
           </form>
         </KeptEditor>
@@ -265,7 +267,7 @@ export default function HostCoupons() {
 
       {showForm && (
         <Card padded={false} className="mb-5 p-4">
-          <form onSubmit={submit} className="space-y-4">
+          <form onSubmit={submit} noValidate onInput={fields.onInput} className="space-y-4">
             {couponFields}
             <div className="flex gap-2">
               <Button type="submit" variant="primary" disabled={saving}>
