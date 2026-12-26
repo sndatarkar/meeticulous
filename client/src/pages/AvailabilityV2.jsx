@@ -288,7 +288,7 @@ const WeekGrid = ({ schedule }) => {
   const { label, minutes } = weekSummary(schedule);
   const todayKey = DAYS[(new Date().getDay() + 6) % 7];
   return (
-    <Panel title="Your week" subtitle="Open time in gold. It updates as you edit.">
+    <Panel title="Your week" subtitle="Open time in pink. It updates as you edit.">
       <div role="img" aria-label={minutes ? `Open ${fmtHours(minutes)} a week, ${label}.` : 'No open hours yet.'}
         className="grid grid-cols-[2.75rem_repeat(7,minmax(0,1fr))] gap-x-1 gap-y-[3px]">
         <span />

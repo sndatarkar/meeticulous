@@ -59,8 +59,7 @@ export default function ServicesDirectory() {
                   <Link
                     key={p.slug}
                     to={`/services/${p.slug}`}
-                    className="flex items-center gap-3 bg-white border-2 border-ink rounded-[6px] p-4
-                               shadow-[4px_4px_0_#2B0A14] transition-transform duration-150 hover:-translate-y-1"
+                    className="flex items-center gap-3 rounded-lg border border-[var(--border-1)] bg-white p-4 transition-colors hover:border-[var(--border-brand)]"
                   >
                     <Icon size={20} className="text-ink shrink-0" aria-hidden="true" />
                     <span className="block font-semibold text-ink">{p.label}</span>

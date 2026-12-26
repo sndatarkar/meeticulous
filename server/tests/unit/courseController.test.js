@@ -16,7 +16,7 @@ jest.mock('../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.
 
 const { supabaseAdmin } = require('../../config/supabase');
 const planService = require('../../services/planService');
-const { createCourse, getCourseContent } = require('../../controllers/courseController');
+const { createCourse, updateCourse, getCourseContent } = require('../../controllers/courseController');
 
 const res = () => {
   const r = {};
@@ -64,6 +64,21 @@ describe('createCourse — open on every plan (pricing v2 §4 item 1)', () => {
 
     expect(r.status).toHaveBeenCalledWith(201);
     expect(inserted).toMatchObject({ host_id: 'host-1', title: 'My Course', price: 100 });
+  });
+});
+
+describe('a paid course costs at least ₹1 (Razorpay takes nothing smaller)', () => {
+  test.each([0.2, '0.99', -5])('%s is refused on create and edit, and nothing is written', async (price) => {
+    for (const run of [
+      (r) => createCourse(req({ title: 'X', price }), r),
+      (r) => updateCourse(req({ price }, { id: 'c1' }), r),
+    ]) {
+      const r = res();
+      await run(r);
+      expect(r.status).toHaveBeenCalledWith(400);
+      expect(r.json.mock.calls[0][0].message).toMatch(/at least ₹1/);
+    }
+    expect(supabaseAdmin.from).not.toHaveBeenCalled();
   });
 });
 

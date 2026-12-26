@@ -18,7 +18,8 @@ export default function Inaugurators() {
   const [cursor, setCursor] = useState(undefined);
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [count, setCount] = useState(null);
+  const [status, setStatus] = useState(null);
+  const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
   const sentinel = useRef(null);
 
@@ -29,11 +30,11 @@ export default function Inaugurators() {
       const { openers, next_cursor } = await getWall(cursor);
       setStones((prev) => [...prev, ...openers]);
       if (next_cursor == null) setDone(true); else setCursor(next_cursor);
-    } catch { setDone(true); } finally { setLoading(false); }
+    } catch { setFailed(true); setDone(true); } finally { setLoading(false); }
   }, [cursor, loading, done]);
 
   useEffect(() => { loadMore(); /* eslint-disable-next-line */ }, []);
-  useEffect(() => { getOpeningStatus().then((s) => setCount(s.count)).catch(() => {}); }, []);
+  useEffect(() => { getOpeningStatus().then(setStatus).catch(() => {}); }, []);
 
   useEffect(() => {
     const el = sentinel.current;
@@ -44,6 +45,8 @@ export default function Inaugurators() {
   }, [loadMore]);
 
   const needle = q.trim().toLowerCase();
+  const count = status?.count;
+  const empty = done && stones.length === 0;
   const match = (s) => needle && s.name.toLowerCase().includes(needle);
 
   return (
@@ -59,17 +62,19 @@ export default function Inaugurators() {
         </p>
         <h1 className="mt-3 font-heading text-4xl font-extrabold text-ink sm:text-5xl">The people who opened the doors</h1>
         <p className="mx-auto mt-4 max-w-xl text-muted">
-          {count != null
+          {empty
+            ? 'This wall is for the people who cut the ribbon on launch day.'
+            : count
             ? <>Every one of these <strong className="text-ink tabular-nums">{count.toLocaleString('en-IN')}</strong> names cut the ribbon on launch day. Set in stone. Forever.</>
             : 'Every name here cut the ribbon on launch day. Set in stone. Forever.'}
         </p>
 
-        <div className="mx-auto mt-8 flex max-w-sm items-center gap-2.5 rounded-full border border-black/10 bg-white px-4 py-3 shadow-[0_4px_14px_rgba(16,24,40,.10)] focus-within:border-primary">
+        {!empty && <div className="mx-auto mt-8 flex max-w-sm items-center gap-2.5 rounded-full border border-black/10 bg-white px-4 py-3 shadow-[0_4px_14px_rgba(16,24,40,.10)] focus-within:border-primary">
           <Search size={18} className="text-muted" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find your name…"
                  aria-label="Search inaugurators by name"
                  className="w-full bg-transparent text-sm outline-none placeholder:text-muted" />
-        </div>
+        </div>}
       </section>
 
       <section className="mx-auto max-w-5xl px-4 pb-24">
@@ -83,9 +88,11 @@ export default function Inaugurators() {
 
         <div ref={sentinel} className="h-10" />
         {loading && <p className="py-6 text-center text-sm text-muted">Laying stones…</p>}
-        {done && stones.length === 0 && (
+        {empty && (
           <p className="py-16 text-center text-muted">
-            No stones yet. The doors open soon — <Link to="/opening" className="font-semibold text-primary underline">be the first</Link>.
+            {failed ? 'The wall didn’t load. Please try again.'
+              : status?.state === 'open' ? <>No stones yet. The doors are open: <Link to="/opening" className="font-semibold text-primary underline">be the first</Link>.</>
+              : <>The wall is empty. <Link to="/explore/hosts" className="font-semibold text-primary underline">Meet the hosts on Meeticulous</Link></>}
           </p>
         )}
         {done && stones.length > 0 && (

@@ -5,6 +5,16 @@
 _Last updated: 2026-12-24_
 
 
+## Small polish 2: ten page fixes — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- Products and courses cannot be saved with a price between ₹0 and ₹1: Razorpay takes nothing smaller (`server/lib/minPrice.js`, mirrored in `client/src/utils/minPrice.js`). Free (₹0) still works. An old listing under ₹1 can be hidden, but its price must be fixed before it is edited or shown again.
+- Every dashboard page (host and guest) and the host review page has its own browser-tab title.
+- Phones: the newsletter box has its full height, and the section headings on the Reviews and Google Calendar feature pages are readable.
+- `/services` cards are soft, with a hairline edge. The empty Inaugurators wall says it is empty, and Opening sends people to Explore until the wall has names. Lists says "Updated every Sunday" only when there are lists.
+- Host sign-up shows the official logo. Schedule says open time is pink. Plan lines start with a capital.
+
 ## Small polish: stickers, phone checks, tip form, link box — 2026-12-26
 
 > **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.

@@ -54,7 +54,8 @@ export default function ListsIndex() {
           <nav className="ls-crumb" aria-label="Breadcrumb">
             <Link to="/">Home</Link> <span aria-hidden="true">→</span> <span aria-current="page">Lists</span>
           </nav>
-          <p className="ls-week mt-14">Updated every Sunday</p>
+          {/* Holds its space, so the heading does not jump when the lists arrive. */}
+          <p className={`ls-week mt-14 ${lists.length ? '' : 'invisible'}`}>Updated every Sunday</p>
           <h1 className="ls-h1">Lists</h1>
           <p className="ls-h1-line isolate">chosen by the people who booked <HeadlineFlow drawing="drift">them.</HeadlineFlow></p>
           <p className="ls-lede">{DESC}</p>
