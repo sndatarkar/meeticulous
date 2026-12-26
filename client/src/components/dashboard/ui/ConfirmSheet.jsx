@@ -58,9 +58,12 @@ export function ConfirmSheet({
             : deletes && <Trash2 aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />}
           {locked ? (deletes ? 'Deleting…' : 'Working…') : confirmLabel}
         </Button>
-        <Button size="lg" variant="ghost" className="w-full lg:w-auto" disabled={locked} onClick={close}>
-          {cancelLabel}
-        </Button>
+        {/* cancelLabel={null}: a notice with one way out, not a choice. */}
+        {cancelLabel && (
+          <Button size="lg" variant="ghost" className="w-full lg:w-auto" disabled={locked} onClick={close}>
+            {cancelLabel}
+          </Button>
+        )}
       </div>
     </KeptSheet>
   );

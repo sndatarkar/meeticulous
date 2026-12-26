@@ -14,7 +14,8 @@ const draftProgram = {
   tiers: [{ id: 't1', name: 'Premium', type: 'paid', price_inr: 499, status: 'live', perks: [] }],
 };
 
-vi.mock('../services/api', () => ({
+vi.mock('../services/api', async (orig) => ({
+  ...(await orig()),
   getMyMembership: vi.fn(),
   saveMembership: vi.fn(),
   publishMembership: vi.fn(),
