@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isPhone, fullPhone, isCheckoutPhone } from '../utils/phone';
+import { isPhone, fullPhone, isCheckoutPhone, callPhone } from '../utils/phone';
 
 describe('checkout phone rule', () => {
   it('+91 takes ten digits starting with 6 to 9, nothing else', () => {
@@ -26,5 +26,30 @@ describe('checkout phone rule', () => {
   it('is the login rule', () => {
     expect(isPhone('+91 98765 43210')).toBe(true);
     expect(isPhone('5876543210')).toBe(false);
+  });
+});
+
+describe('office phone rule (Enterprise form)', () => {
+  it('takes a landline with its area code, and writes it one way', () => {
+    for (const v of ['022 1234 5678', '(022) 1234-5678', '+91 22 1234 5678', '91 22 1234 5678', '+91 022 1234 5678'])
+      expect([v, callPhone(v)]).toEqual([v, '+912212345678']);
+    expect(callPhone('0712 234 5678')).toBe('+917122345678');
+  });
+
+  it('still takes mobiles and numbers abroad', () => {
+    expect(callPhone('+91 98765 43210')).toBe('+919876543210');
+    expect(callPhone('98765 43210')).toBe('9876543210');
+    expect(callPhone('098765 43210')).toBe('+919876543210');
+    expect(callPhone('+44 20 7946 0958')).toBe('+442079460958');
+  });
+
+  it('refuses a landline without its area code, and ten digits that could be from any country', () => {
+    for (const v of ['', 'call me', '1234 5678', '415 555 0100', '0000000000', '022 1234 567', '022 1234 56789'])
+      expect([v, callPhone(v)]).toEqual([v, null]);
+  });
+
+  it('login and checkout still refuse landlines', () => {
+    expect(isPhone('022 1234 5678')).toBe(false);
+    expect(isCheckoutPhone('+91', '022 1234 5678')).toBe(false);
   });
 });
