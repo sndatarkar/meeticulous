@@ -15,6 +15,16 @@ _Last updated: 2026-12-24_
 - The tables on the Services, Products and Courses pages are gone, and with them the Created date.
 - Card wording lives in `pages/catalog/itemFacts.js`.
 
+## Emails and link previews: no italics — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- Every link-preview image in `client/public/og/` (and the two root fallbacks) is redrawn with an upright second line. `scripts/generateOgCards.mjs` now shrinks a headline by up to a fifth to keep it on two lines, and stops if it would touch the ee line.
+- No email shows italics. The old serif font is no longer loaded by emails, and the unused `accent` option of the email `hero()` is gone.
+- The GST invoice line "to be provided" is upright.
+- `tests/unit/emailBrand.test.js` (server) and `tests/noItalics.test.js` (client) fail if italics come back.
+- WhatsApp and others keep their own copy of an old preview for a while; a link shared before can show the old image until they refresh it.
+
 ## Form errors sit under their field — 2026-12-26
 
 > **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.

@@ -42,7 +42,6 @@ function build() {
   const font = {
     display: "'Bricolage Grotesque','Arial Black','Helvetica Neue',Arial,sans-serif",
     body: "'Poppins','Helvetica Neue',Arial,sans-serif",
-    script: "'Instrument Serif',Georgia,'Times New Roman',serif",
     // Cold founder notes look hand-typed: the reader's own system face, no webfont.
     system: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif",
   };

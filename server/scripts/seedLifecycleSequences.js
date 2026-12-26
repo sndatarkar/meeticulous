@@ -52,7 +52,7 @@ const SEQUENCES = [
       { step_no: 1, delay_hours: 24, channel: 'email',
         subject: 'Did that land, {{first_name}}?',
         preview: 'One tap to see how Meeticulous actually works.',
-        body: p(`You opened my last note — thanks. In case it got buried: Meeticulous is one link your clients use to book <i>and</i> pay, so you stop chasing times and payments.`) + p(`<a href="${BL}">See how it works →</a>`) + SIGN_TITHI },
+        body: p(`You opened my last note — thanks. In case it got buried: Meeticulous is one link your clients use to book and pay, so you stop chasing times and payments.`) + p(`<a href="${BL}">See how it works →</a>`) + SIGN_TITHI },
       { step_no: 2, delay_hours: 72, channel: 'email',
         subject: 'The 2-minute version',
         preview: 'Services, calendar and payments in one place.',

@@ -46,6 +46,20 @@ describe('email brand guard: colours come from tokens', () => {
   });
 });
 
+describe('email brand guard: upright text only', () => {
+  // Founder, 2026-12-24 and 2026-12-25: no italic text anywhere. `<i></i>` with nothing in it is a drawn dot.
+  const ITALIC = /\bitalic\b|Instrument.Serif|<em\b|<i\b[^>]*>(?!<\/i>)/gi;
+  test('no email, invoice or outreach file sets italic text or loads the old serif', () => {
+    const { build } = require('../../scripts/genEmailTokens');
+    const src = { 'emailTokens.generated.js': build() };
+    for (const f of [...EMAIL_CODE, 'services/invoiceHtml.js', 'scripts/seedLifecycleSequences.js']) {
+      src[f] = fs.readFileSync(path.join(SERVER, f), 'utf8');
+    }
+    const bad = Object.entries(src).flatMap(([f, s]) => (s.match(ITALIC) || []).map((hit) => `${f}: ${hit}`));
+    expect(bad).toEqual([]);
+  });
+});
+
 describe('email brand guard: every template renders on-brand', () => {
   const TEMPLATES = require('../../config/emailTemplates');
   const { renderEmail, isMarketing } = require('../../services/email/communicationEngine');
