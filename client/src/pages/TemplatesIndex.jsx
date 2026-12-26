@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Check, Copy } from "lucide-react";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import PageByline from "../components/common/PageByline";
+import MessageCard from "../components/common/MessageCard";
 import { TEMPLATE_SECTIONS, TEMPLATE_FAQS } from "../data/messageTemplates";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, faqJsonLd, marketingEntityJsonLd } from "../utils/seo";
 
@@ -15,31 +15,6 @@ import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, faqJsonLd, marketingE
 
 const CANONICAL = `${SITE_URL}/templates`;
 const DESCRIPTION = "Copy-paste WhatsApp, SMS and email templates for Indian service businesses: confirmations, reminders, payment follow-ups, cancellations and policies.";
-
-function TemplateCard({ title, text }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef(null);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      return; // clipboard blocked: the text is on the page to select by hand
-    }
-    setCopied(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 2000);
-  };
-  return (
-    <li className="flex flex-col rounded-xl bg-white p-5 sm:p-6">
-      <h3 className="font-display text-lg font-extrabold text-ink">{title}</h3>
-      <p className="mt-3 flex-1 whitespace-pre-line break-words text-[15px] leading-relaxed text-ink">{text}</p>
-      <button type="button" onClick={copy} aria-label={`Copy: ${title}`} className="mt-btn mt-btn--secondary mt-btn--s mt-5 self-start">
-        {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-        <span aria-live="polite">{copied ? "Copied" : "Copy message"}</span>
-      </button>
-    </li>
-  );
-}
 
 export default function TemplatesIndex() {
   // Most visits here are /templates#section from another page. This page loads lazily, so
@@ -93,7 +68,7 @@ export default function TemplatesIndex() {
           <h2 id={`${s.id}-title`} className="max-w-3xl font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{s.title}</h2>
           <p className="mt-3 max-w-2xl leading-relaxed">{s.answer}</p>
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
-            {s.items.map((t) => <TemplateCard key={t.title} {...t} />)}
+            {s.items.map((t) => <MessageCard key={t.title} {...t} />)}
           </ul>
         </section>
       ))}

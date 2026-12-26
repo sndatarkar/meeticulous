@@ -106,6 +106,10 @@ export const EVENTS = Object.freeze({
   COMMUNITY_AD_IMPRESSION:  'community_ad_impression',   // a variant rendered in the rail
   COMMUNITY_AD_CLICKED:     'community_ad_clicked',       // its CTA was clicked
 
+  // ── Free tools in articles and on /templates — client-only ──
+  TEMPLATE_COPIED:      'template_copied',      // a ready-made message was copied; { path, title }
+  RATE_CALCULATOR_USED: 'rate_calculator_used', // first change in the pricing-guide calculator; { preset }, never the figures
+
   // ── Logged-in product usage — emitted ONLY by apiActions.js (API interceptor),
   //    never from a click handler, so they survive every dashboard redesign.
   //    props always: { route, method } (+ kind / action where noted). ──

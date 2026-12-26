@@ -43,6 +43,13 @@ Guests with no account get an opaque id (`g_…`, a keyed hash made in `server/u
 Deliberately **not** person properties: booking counts, revenue, service counts.
 Compute those in the warehouse from Postgres — exact, not a client snapshot.
 
+## Free tools in articles and on /templates
+
+| Event | Trigger | Props |
+|---|---|---|
+| `template_copied` | A ready-made message was copied (`MessageCard`) | `path`, `title` |
+| `rate_calculator_used` | First change in the pricing-guide calculator, once per visit to the page | `preset`; never the figures typed |
+
 ## Logged-in product events (API interceptor)
 
 All carry `{ route, method }`; `route` is a template (`/services/:id/toggle`).

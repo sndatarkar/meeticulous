@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { Link2, Search } from 'lucide-react';
 import { AUTHOR, blogAuthor } from '../data/blogPosts';
 import { isRetiredPath } from '../data/retiredPosts';
+import { POST_LANG } from '../data/postLang';
 import { getBlogBySlug } from '../services/api';
 import { isNotFoundError } from '../utils/fetchError';
 import ErrorPage from './ErrorPage';
@@ -15,6 +16,8 @@ import { AuthorCard, BlogAd, BlogInlineAd, BlogToc } from '../components/blog/Bl
 import BlogComments from '../components/blog/BlogComments';
 import ScrollTable from '../components/blog/ScrollTable';
 import PaidBookingCostCalculator from '../components/blog/PaidBookingCostCalculator';
+import RateCalculator from '../components/blog/RateCalculator';
+import MessageCard from '../components/common/MessageCard';
 import { BlogReactions, useBlogComments } from '../components/blog/BlogEngagement';
 import { headingsOf } from '../components/blog/blogHeadings';
 import { ICON_LINKEDIN, ICON_X, linkedinShare, xShare } from '../components/blog/shareIcons';
@@ -232,7 +235,16 @@ const Block = ({ block, accent, id, url }) => {
   if (block.quote) return <Quote block={block} url={url} />;
   if (block.table) return <DataTable table={block.table} />;
   // Named interactive widgets; an unknown name renders nothing rather than a stray paragraph.
+  if (block.calc === 'session-rate') return <RateCalculator preset={block.preset} />;
   if (block.calc) return block.calc === 'paid-booking-cost' ? <PaidBookingCostCalculator /> : null;
+  // Ready-to-send messages with a copy button: {messages:[{title,text,lang?}]}.
+  if (block.messages) {
+    return (
+      <ul className="mt-6 space-y-4">
+        {block.messages.map((m) => <MessageCard key={m.title} {...m} />)}
+      </ul>
+    );
+  }
   // A visible jump list of what the post compares; the same items feed the ItemList JSON-LD.
   if (block.itemList) {
     return (
@@ -478,6 +490,7 @@ const BlogPost = () => {
   }
 
   const author = blogAuthor(post.author);
+  const lang = POST_LANG[post.slug];
   const authorAfter = isByFounder(author) ? post.body.findIndex((b) => b?.p) : -1;
   const adBefore = headings[3]?.index; // the in-article ad sits right before the 4th heading
   const idAt = new Map(headings.map((h) => [h.index, h.id]));
@@ -514,7 +527,7 @@ const BlogPost = () => {
         canonical={canonical}
         image={ogImage}
         siteName="Meeticulous"
-        locale="en_IN"
+        locale={lang ? `${lang}_IN` : 'en_IN'}
         themeColor={ACCENT}
         ogType="article"
         articlePublishedTime={post.published_at}
@@ -536,6 +549,7 @@ const BlogPost = () => {
           // structured data for content a reader can't see earns a manual action.
           faqs,
           itemList,
+          inLanguage: lang && `${lang}-IN`,
         })}
       />
       <article>
@@ -553,8 +567,8 @@ const BlogPost = () => {
                   <li aria-current="page" className="max-w-[12rem] truncate text-white sm:max-w-[24rem]">{post.title}</li>
                 </ol>
               </nav>
-              <h1 className="mx-auto mb-4 font-display font-extrabold text-white">{post.title}</h1>
-              <p className="mx-auto mb-6 max-w-[96ch] text-[15px] leading-relaxed text-blush sm:text-[17px]">{post.excerpt}</p>
+              <h1 lang={lang} className="mx-auto mb-4 font-display font-extrabold text-white">{post.title}</h1>
+              <p lang={lang} className="mx-auto mb-6 max-w-[96ch] text-[15px] leading-relaxed text-blush sm:text-[17px]">{post.excerpt}</p>
               <p className="text-sm text-blush">
                 By <AuthorLink author={author} className="font-semibold text-white hover:underline" />
                 {' · '}<time dateTime={post.published_at || undefined}>{post.date}</time>
@@ -571,7 +585,7 @@ const BlogPost = () => {
             {headings.length > 1 ? <BlogToc headings={headings} /> : <div className="bp-toc" />}
 
             <div className="min-w-0">
-              <LinkPreview className="bp-prose">
+              <LinkPreview className="bp-prose" lang={lang}>
                 {post.body.map((block, i) => (
                   <Fragment key={i}>
                     {i === adBefore && <BlogInlineAd />}
