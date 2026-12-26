@@ -12,3 +12,15 @@
 @media (prefers-reduced-motion: reduce) {
   .yoga-sun, .yoga-petal { transition: none; }
 }
+
+/* Integrations, pricing, about and guides are shared with the other /for pages,
+   so their tighter spacing is scoped to this page. No box of its own. */
+.yoga-body { display: contents; }
+.yoga-body > :is(#integrations, #pricing, #about) { padding-block: 56px; }
+.yoga-body > section[aria-labelledby='page-guides-title'] { padding-block: 40px; }
+.yoga-body .yoga-pass { min-height: 0; }
+/* Stacked on phones, the passes need not match heights. */
+@media (max-width: 767px) { .yoga-body > #pricing .grid { grid-auto-rows: auto; } }
+@media (min-width: 1024px) {
+  .yoga-body > :is(#integrations, #pricing, #about) { padding-block: 64px; }
+}

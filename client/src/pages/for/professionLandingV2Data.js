@@ -1744,9 +1744,9 @@ export const V2_LANDING = {
       accent: 'own studio desk.',
       lead: 'Trials, private classes, fees and reminders, all from one calm page.',
       items: [
-        { title: 'Trial and private classes, one link', desc: 'Offer a free trial alongside paid private and online sessions. Students book from your Instagram bio, WhatsApp or website.' },
+        { title: 'Trials and classes, one link', desc: 'Offer a free trial beside paid classes. Students book from Instagram, WhatsApp or your website.' },
         { title: 'Fees paid upfront by UPI', desc: 'Collect each class fee at booking via UPI, card or netbanking.' },
-        { title: 'Reminders on time', desc: `Reminders go out 24 hours and 1 hour before class on both plans. ${WHATSAPP_LINE}` },
+        { title: 'Reminders on time', desc: 'Email and WhatsApp, before every class. On Starter, WhatsApp covers your first 14 days.' },
         { title: 'Know your regulars', desc: 'On Pro, your client list keeps each student’s booking history and notes, and shows who has not booked in a while.' },
         { title: 'Meet links, sent for you', desc: 'Every online class gets its own Google Meet link, sent with the confirmation and the reminder.' },
         { title: 'Your practice stays yours', desc: 'Set weekly hours, block dates and sync Google Calendar, so students only see times you are free.' },
