@@ -26,7 +26,7 @@ export const OG_CARDS = {
     line1: 'Get booked. Get paid.',
     line2: 'Skip asking for anything and everything.',
     fontSize: 64,
-    copyWidth: 680, // the long signature line, beside one mascot instead of the group
+    copyWidth: 640, // the long signature line, beside one mascot instead of the group
     asset: 'home/hero-pal.webp',
     assetWidth: 420,
   },
@@ -735,6 +735,14 @@ export const OG_CARDS = {
     line1: 'Paid booking apps',
     line2: 'for Indian pros.',
     illo: 'brand/ds/04-illustrations/mt-illo-payment-light.svg',
+  },
+  'blog-cal-com-alternatives-india': {
+    archetype: 'monograph',
+    tone: 'cream',
+    kicker: '8 tools compared · 2027',
+    line1: 'Cal.com alternatives',
+    line2: 'for India.',
+    illo: 'brand/ds/04-illustrations/mt-illo-availability-light.svg',
   },
   'blog-index': {
     archetype: 'monograph',
