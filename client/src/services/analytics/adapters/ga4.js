@@ -9,13 +9,40 @@ const MEASUREMENT_ID = import.meta.env.VITE_GA4_MEASUREMENT_ID;
 
 let loaded = false;
 
+// Coming back from these is a step of our own (sign-in, calendar connect, our SEO work),
+// not a new visitor. LinkedIn also sends real visitors, so it counts as sign-in only when
+// this page load began on our /auth/ return page: read now, before the app moves on.
+const OWN_STEPS = new Set(['accounts.google.com', 'search.google.com']);
+const beganOnAuth = typeof window !== 'undefined' && window.location.pathname.startsWith('/auth/');
+
+function outsideReferrer() {
+  let host = '';
+  try { host = new URL(document.referrer).hostname; } catch { /* no referrer */ }
+  const ownStep = OWN_STEPS.has(host) || (beganOnAuth && host === 'www.linkedin.com');
+  return cleanUrl(ownStep ? window.location.origin : document.referrer);
+}
+
+// The page GA4 was last told about. document.referrer never changes inside the app, so
+// sending it with every event may let an old tab start a new "google / organic" session. Only
+// the first page GA4 hears of (page 2 if the visitor accepts there) carries it; later
+// pages name the one before. `address` is the raw one, to notice a move; never sent.
+let told = null;
+
 // gtag reads the address bar and title by itself unless told otherwise. Host pages
 // report their route pattern as the title: the real one names the service.
 function currentPage() {
   const path = cleanPath(window.location.pathname);
+  const address = window.location.pathname + window.location.search;
+  if (told?.address !== address) {
+    told = {
+      address,
+      location: cleanUrl(window.location.href),
+      referrer: told ? told.location : outsideReferrer(),
+    };
+  }
   return {
-    page_location: cleanUrl(window.location.href),
-    page_referrer: cleanUrl(document.referrer),
+    page_location: told.location,
+    page_referrer: told.referrer,
     page_title: path === window.location.pathname ? document.title : path,
   };
 }
