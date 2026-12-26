@@ -67,7 +67,7 @@ const NotificationEngine = require("../services/notificationEngine");
 const { runInBackground } = require("../utils/background");
 const usernameService = require("../services/usernameService");
 const featureFlags = require("../services/featureFlags");
-const { trackServer, consentValue } = require("../utils/trackServer");
+const { trackServer, parseConsent, consentValue, gaIds } = require("../utils/trackServer");
 
 // ─── Per-account login lockout constants ───────────────────────────────────
 const LOGIN_MAX_FAILED = 5;
@@ -487,6 +487,9 @@ const googleVendorAuth = (req, res) => {
   const att = require("../services/crm/attributionInput").cleanAttribution(req.query || {});
   // Cookie choice: the callback lands on the API host, which never sees our site's cookies.
   const cc = consentValue(req);
+  // Same for Google Analytics' browser and visit ids, which link the sign-up to the visit
+  // it came from. Read only when that choice allows Analytics.
+  const ga = parseConsent(cc).analytics ? gaIds(req) : {};
   // Browser timezone: fallback seed when Google Calendar can't supply one.
   const tz = validTz(req.query.tz);
   // Signup v2: the page the host built before sign-in rides in the signed state,
@@ -494,7 +497,7 @@ const googleVendorAuth = (req, res) => {
   // here (decodeDraft) and again before it is stored.
   const od = require("../utils/onboardingDraft").decodeDraft(req.query.draft);
   const state = jwt.sign(
-    { flow: "vendor_auth", intent, ...(invite ? { invite } : {}), ...(att ? { att } : {}), ...(cc ? { cc } : {}), ...(tz ? { tz } : {}), ...(od ? { od } : {}) },
+    { flow: "vendor_auth", intent, ...(invite ? { invite } : {}), ...(att ? { att } : {}), ...(cc ? { cc } : {}), ...(ga.clientId ? { ga } : {}), ...(tz ? { tz } : {}), ...(od ? { od } : {}) },
     OAUTH_STATE_SECRET,
     // 30 min with a draft: they may linger on Google's screen after building.
     { expiresIn: od ? "30m" : "15m" },
@@ -721,12 +724,13 @@ const onNewHostCreated = async ({ profile, email, method, statePayload, req }) =
     // value = expected revenue of a new host (META_SIGNUP_VALUE, INR, set on Render =
     // Pro price × free→Pro rate). Lets Meta bid on value before Subscribe has volume.
     // Unset → 0, same as before. A marketing estimate, not a plan price.
-    const consent = statePayload?.cc; // Google only; LinkedIn's own request carries the cookie
+    const consent = statePayload?.cc; // Google only (ga too); LinkedIn's own request carries the cookies
+    const visit = { req, consent, gaClientId: statePayload?.ga?.clientId, gaSessionId: statePayload?.ga?.sessionId };
     trackServer(profileId, "user_registered", { method, role: "host" },
-      { email, name: profile.name, req, consent, value: Number(process.env.META_SIGNUP_VALUE) || 0 });
+      { email, name: profile.name, ...visit, value: Number(process.env.META_SIGNUP_VALUE) || 0 });
     // A brand-new host is also a Lead for the host-acquisition funnel (fuels
     // Meta lookalike audiences). Same moment, separate standard event.
-    trackServer(profileId, "lead_captured", { method, role: "host" }, { email, name: profile.name, req, consent });
+    trackServer(profileId, "lead_captured", { method, role: "host" }, { email, name: profile.name, ...visit });
 
     // Welcome the brand-new host — one email nudging them to finish setup +
     // publish. Reuses the existing VENDOR_WELCOME template (Tithi);

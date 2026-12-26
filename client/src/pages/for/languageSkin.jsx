@@ -11,7 +11,6 @@
 //   · testimonials: postcards — message left, stamp box + address lines right
 //   · with/without: two visa pages — "Not approved" vs "Approved" stamps
 //   · FAQ: a phrasebook with bookmark ribbons on the open entry
-//   · final CTA: a passport cover with a gold foil emblem
 // Integrations, pricing and about come from the shared v2Sections, wearing a
 // small stamp-ring ornament. No hover lift.
 //
@@ -28,9 +27,7 @@ import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, Check, X, Globe2, Link2, CreditCard, Languages, Plane } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
-import FooterFade from '../../components/common/footer/FooterFade';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const CARD = 'rounded-[24px] border-2 border-[rgba(30,42,36,0.1)]';
 const BORDER = 'rgba(30,42,36,0.12)';
 const TERRA = '#B4532A'; // stamps + icons (4.99:1 on white)
@@ -97,7 +94,7 @@ export function PhrasebookMock({ mock }) {
           {GREETINGS.map((x, i) => (
             <button
               key={x.lang} type="button" role="tab" aria-selected={g === i} onClick={() => setG(i)}
-              className={`rounded-full border-2 px-3 py-1 text-[12px] font-semibold transition-colors ${FOCUS}`}
+              className={`rounded-full border-2 px-3 py-1 text-[12px] font-semibold transition-colors`}
               style={g === i ? { background: TERRA, borderColor: TERRA, color: '#fff' } : { borderColor: BORDER, color: 'var(--v2-ink)' }}
             >
               {x.lang}
@@ -112,7 +109,7 @@ export function PhrasebookMock({ mock }) {
           {mock.services.map((x, i) => (
             <button
               key={x.name} type="button" onClick={() => setSvc(i)} aria-pressed={svc === i}
-              className={`flex w-full items-center justify-between gap-3 rounded-[14px] border-2 px-3.5 py-2.5 text-left transition-colors ${FOCUS}`}
+              className={`flex w-full items-center justify-between gap-3 rounded-[14px] border-2 px-3.5 py-2.5 text-left transition-colors`}
               style={svc === i ? { borderColor: TERRA, background: '#fff' } : { borderColor: 'transparent', background: '#fff' }}
             >
               <span className="min-w-0">
@@ -140,7 +137,7 @@ function PhrasebookFaq({ items }) {
       <div key={f.q} className="relative rounded-[18px] border-2 bg-white" style={{ borderColor: isOpen ? TERRA : BORDER }}>
         <span aria-hidden="true" className="absolute right-6 top-0 h-7 w-4 transition-transform duration-200" style={{ background: TERRA, clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%)', transform: isOpen ? 'scaleY(1)' : 'scaleY(0)', transformOrigin: 'top' }} />
         <h3 style={{ margin: 0 }}>
-          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`lt-faq-${i}`} className={`w-full rounded-[16px] py-4 pl-5 pr-14 text-left ${FOCUS}`}>
+          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`lt-faq-${i}`} className={`w-full rounded-[16px] py-4 pl-5 pr-14 text-left`}>
             <span className="font-heading text-[15.5px] font-bold" style={{ color: 'var(--v2-ink)' }}>{f.q}</span>
           </button>
         </h3>
@@ -158,7 +155,7 @@ function PhrasebookFaq({ items }) {
 }
 
 export default function LanguageSections({ data, wrap, Counter, icons, routeStart }) {
-  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta } = data;
+  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq } = data;
 
   return (
     <>
@@ -175,7 +172,7 @@ export default function LanguageSections({ data, wrap, Counter, icons, routeStar
                   <span aria-hidden="true" className="absolute bottom-0 left-2.5 right-0 top-2.5 rounded-[22px]" style={{ background: i % 2 ? 'var(--v2-dark)' : TERRA }} />
                   <Link
                     to={routeStart} aria-label={`${it.title} — create your page`}
-                    className={`relative block h-full rounded-[22px] border-2 bg-white p-6 text-[color:var(--v2-ink)] transition-colors duration-200 hover:bg-[color:var(--v2-wash)] hover:no-underline ${FOCUS}`}
+                    className={`relative block h-full rounded-[22px] border-2 bg-white p-6 text-[color:var(--v2-ink)] transition-colors duration-200 hover:bg-[color:var(--v2-wash)] hover:no-underline`}
                     style={{ borderColor: BORDER }}
                   >
                     <div className="flex items-center gap-3">
@@ -196,7 +193,7 @@ export default function LanguageSections({ data, wrap, Counter, icons, routeStar
             </div>
           )}
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline ${FOCUS}`} style={{ background: 'var(--v2-accent-cta)' }}>
+            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline`} style={{ background: 'var(--v2-accent-cta)' }}>
               Create your page <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -323,18 +320,6 @@ export default function LanguageSections({ data, wrap, Counter, icons, routeStar
             <ForFaqIntro accent="var(--v2-accent-ink)" />
           </div>
           <div className="min-w-0"><PhrasebookFaq items={faq} /></div>
-        </div>
-      </section>
-
-      {/* ════════ FINAL CTA — a passport cover ════════ */}
-      <section className="relative overflow-hidden ft-fade-pad">
-        <FooterFade />
-        <div className={`relative mx-auto w-full overflow-hidden  p-3`} style={{ background: 'var(--v2-dark)' }}>
-          <div className="border-2 px-6 py-16 text-center sm:px-10" style={{ borderColor: 'rgba(233,196,106,0.5)' }}>
-
-            <h2 className="mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white w-full lg:w-[70%]">{finalCta.headline}</h2>
-            <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/70 w-full lg:w-[70%]">{finalCta.subline}</p>
-          </div>
         </div>
       </section>
     </>

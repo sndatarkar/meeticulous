@@ -20,7 +20,7 @@ describe("HeadlineFlow", () => {
   });
 
   it("is used at most twice per page, never the same drawing twice (BRAND_RULES)", () => {
-    for (const f of ["pages/Home.jsx", "pages/for/ProfessionLanding.jsx", "pages/community/CommunityTeam.jsx", "pages/lists/ListPage.jsx", "pages/lists/ListsIndex.jsx", "pages/SubmitReview.jsx"]) {
+    for (const f of ["pages/Home.jsx", "pages/community/CommunityTeam.jsx", "pages/lists/ListPage.jsx", "pages/lists/ListsIndex.jsx", "pages/SubmitReview.jsx"]) {
       const uses = src(f).match(/<(HeadlineFlow|FlowLast)[^>]*>/g);
       expect(uses.length, f).toBeLessThanOrEqual(2);
       const drawings = uses.map((u) => u.match(/drawing="([^"]+)"/)?.[1] || "wave");

@@ -7,13 +7,11 @@
 //
 // Section ORDER follows CharteredAccountants; each section is its OWN design in an
 // AUTHORITATIVE, ESTABLISHED, EDITORIAL-LAW system — oxblood BURGUNDY + warm GOLD
-// on warm paper. Distinct from every sibling: this page's mechanics are an
-// editorial framed-portrait hero · a "practice areas" contents/ledger index ·
-// a statute-style clause-numbered process (§01–§04, gold hairlines) · a schedule
-// (table-of-cells) integrations panel · a burgundy case-file impact ledger · an
-// interactive advocate-roster testimonial selector · a redlined "amended document"
-// comparison · engagement-terms pricing · a framed editorial about. Only nav/hero
-// chrome/footer (shared shell) may resemble sibling pages.
+// on warm paper. The chambers: practice areas as law books on two shelves · four
+// clauses under wax seals · a schedule (table-of-cells) of tools · brass plaques ·
+// an interactive case-file testimonial selector · a redlined "amended document"
+// comparison · engagement letters tied with ribbon · a wax seal per FAQ. Only
+// nav/hero chrome/footer (shared shell) may resemble sibling pages.
 //
 // IMAGES: real brand logos in the integrations schedule; hero + about use icon
 // art (mascot illustrations removed). No empty placeholders.
@@ -41,7 +39,6 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Check, Plus, Minus,
-  CalendarCheck, LayoutDashboard, BellRing, Share2,
   Scale, FileText, Gavel, Landmark, ShieldCheck, Users, Briefcase, Building2,
   Lock, BadgePercent,
 } from 'lucide-react';
@@ -58,7 +55,9 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
+import { HAIR, TINT, ServiceCards } from './handParts';
+import { tabKeys } from './tabKeys';
 import { FEES_LINE } from './planFacts';
 import AllInNote from '../../components/pricing/AllInNote';
 
@@ -81,10 +80,10 @@ const USE_CASES = [
 
 // Statute-style process — 4 clauses (old copy, lightly split to §01–§04; meaning kept).
 const STEPS = [
-  { title: 'Set up your consultation types', icon: LayoutDashboard, desc: 'Add your services, fees and availability in minutes.' },
-  { title: 'Share your private booking link', icon: Share2, desc: 'Send it to your clients over WhatsApp, email or your letterhead — one link handles requests.' },
-  { title: 'Clients book & pay', icon: CalendarCheck, desc: 'A client picks a service and a time, and pays the fee upfront — no calls, no back-and-forth.' },
-  { title: 'Everyone gets reminded', icon: BellRing, desc: 'You and your client get automatic confirmations and WhatsApp reminders before the consultation.' },
+  { title: 'Set up your consultation types', desc: 'Add your services, fees and availability in minutes.' },
+  { title: 'Share your private booking link', desc: 'Send it to your clients over WhatsApp, email or your letterhead — one link handles requests.' },
+  { title: 'Clients book & pay', desc: 'A client picks a service and a time, and pays the fee upfront — no calls, no back-and-forth.' },
+  { title: 'Everyone gets reminded', desc: 'You and your client get automatic confirmations and WhatsApp reminders before the consultation.' },
 ];
 
 // Integration schedule — REAL BAS integrations only (from the old page).
@@ -146,6 +145,18 @@ const FAQ = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
+const GILT = 'color-mix(in srgb, var(--ca-accent) 55%, white)';
+/* A wax seal with a scalloped edge. */
+function WaxSeal({ size = 76, muted = false, children }) {
+  const tone = muted ? TINT : 'var(--ca-primary)';
+  return (
+    <span className="relative flex flex-shrink-0 items-center justify-center" style={{ width: size, height: size }}>
+      <svg aria-hidden="true" viewBox="0 0 80 80" className="absolute inset-0 h-full w-full" fill="none"><circle cx="40" cy="40" r="30" fill={tone} stroke={tone} strokeWidth="14" strokeLinecap="round" strokeDasharray="0.1 11.68" /><circle cx="40" cy="40" r="31" fill={tone} /><circle cx="40" cy="40" r="23" stroke={muted ? 'var(--ca-primary)' : GILT} strokeWidth="2" /></svg>
+      <span className="relative font-heading font-extrabold" style={{ color: muted ? 'var(--ca-primary)' : '#fff' }}>{children}</span>
+    </span>
+  );
+}
+
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -165,9 +176,9 @@ function TestimonialRoster() {
   const [active, setActive] = useState(0);
   const t = TESTIMONIALS[active];
   return (
-    <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+    <div className="mx-auto mt-8 grid max-w-5xl items-stretch gap-4 lg:grid-cols-[0.85fr_1.15fr]">
       {/* Roster */}
-      <div className="rounded-[14px] border border-black/[0.08] bg-white p-2" role="tablist" aria-label="Choose a host to read their words">
+      <div className="grid grid-cols-2 gap-1 rounded-2xl border bg-white p-2 lg:grid-cols-1" style={{ borderColor: HAIR }} role="tablist" aria-label="Choose a host to read their words">
         {TESTIMONIALS.map((it, i) => {
           const on = i === active;
           return (
@@ -175,40 +186,46 @@ function TestimonialRoster() {
               key={it.name}
               type="button"
               role="tab"
+              id={`host-tab-${i}`}
               aria-selected={on}
+              aria-controls="host-panel"
+              {...tabKeys(i, active, TESTIMONIALS.length, setActive)}
               onClick={() => setActive(i)}
-              className="flex w-full items-center gap-3 rounded-[16px] px-3.5 py-3 text-left transition-colors"
+              className="flex w-full items-center gap-2.5 rounded-[16px] px-2.5 py-2 text-left sm:px-3.5 transition-colors"
               style={on ? { background: 'var(--ca-primary)' } : undefined}
             >
               <span
-                className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                className="hidden h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold sm:flex"
                 style={on ? { background: 'rgba(255,255,255,0.18)', color: '#fff' } : { background: 'var(--ca-grey)', color: 'var(--ca-primary)' }}
               >
                 {it.name.replace('Adv. ', '').charAt(0)}
               </span>
               <span className="min-w-0">
-                <span className={`block truncate text-[13px] font-bold ${on ? 'text-white' : 'text-[color:var(--ca-ink)]'}`}>{it.name}</span>
-                <span className={`block truncate text-[11px] ${on ? 'text-white/70' : 'text-neutral-500'}`}>{it.role}</span>
+                <span className={`block text-[13px] font-bold leading-snug sm:truncate ${on ? 'text-white' : 'text-[color:var(--ca-ink)]'}`}>{it.name}</span>
+                <span className={`block text-[12px] leading-snug sm:truncate sm:text-[12.5px] ${on ? 'text-white/85' : 'text-neutral-500'}`}>{it.role}</span>
               </span>
             </button>
           );
         })}
       </div>
-      {/* Endorsement panel */}
-      <div role="tabpanel" className="relative flex flex-col justify-center overflow-hidden rounded-[16px] border border-black/[0.08] p-8 sm:p-10" style={{ background: 'var(--ca-cream)' }}>
-        <span aria-hidden className="absolute right-7 top-3 font-heading text-[7rem] leading-none" style={{ color: 'rgba(194,137,26,0.18)' }}>&rdquo;</span>
+      {/* Endorsement panel: the open case file */}
+      <div className="flex flex-col">
+      <span aria-hidden="true" className="ml-6 flex h-7 w-24 items-center justify-center rounded-t-lg" style={{ background: GILT, color: 'var(--ca-ink)' }}><Scale size={15} /></span>
+      <div role="tabpanel" id="host-panel" aria-labelledby={`host-tab-${active}`} className="relative flex flex-1 flex-col justify-center overflow-hidden rounded-2xl border-[5px] p-5 sm:p-7" style={{ background: 'var(--ca-cream)', borderColor: GILT }}>
+        <span aria-hidden className="absolute right-5 top-2 font-heading text-[4.5rem] leading-none" style={{ color: 'rgba(194,137,26,0.18)' }}>&rdquo;</span>
         <AnimatePresence mode="wait">
           <motion.div key={active} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.26 }}>
-            <blockquote className="relative mt-4 text-lg font-medium leading-relaxed text-[color:var(--ca-ink)] sm:text-xl">
+            <blockquote className="relative text-[16px] font-medium leading-relaxed text-[color:var(--ca-ink)] sm:text-[17px]">
               &ldquo;{t.quote}&rdquo;
             </blockquote>
             {t.note && <p className="mt-2 text-xs opacity-70">{t.note}</p>}
-            <figcaption className="mt-6 border-t border-black/10 pt-4">
+            <figcaption className="mt-4 border-t border-black/10 pt-3">
               <span className="block text-sm font-bold text-[color:var(--ca-ink)]">{t.name}</span>
               <span className="block text-xs text-neutral-500">{t.role}</span>
             </figcaption>
           </motion.div>
         </AnimatePresence>
+      </div>
       </div>
     </div>
   );
@@ -225,12 +242,10 @@ function FaqAccordion() {
           type="button"
           onClick={() => setOpen(isOpen ? -1 : i)}
           aria-expanded={isOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
+          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <WaxSeal size={30} muted={!isOpen}><Scale size={12} aria-hidden="true" /></WaxSeal>
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
@@ -243,7 +258,7 @@ function FaqAccordion() {
     );
   };
   return (
-    <div className="space-y-3">{FAQ.map((f, i) => renderItem(f, i))}</div>
+    <div className="space-y-2">{FAQ.map((f, i) => renderItem(f, i))}</div>
   );
 }
 
@@ -286,7 +301,7 @@ export default function LawyersPage() {
   };
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars} id="top">
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars} id="top">
       <Seo
         title={seo.title}
         description={seo.description}
@@ -332,7 +347,7 @@ export default function LawyersPage() {
                   Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Reveal>
-              <Reveal instant delay={0.14} className="mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
+              <Reveal instant delay={0.14} className="mt-8 hidden lg:max-w-[28rem] xl:max-w-none lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
                 {HERO_TRUST.map((t) => (
                   <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-neutral-500">
                     <Check size={14} style={{ color: 'var(--ca-primary)' }} /> {t}
@@ -346,80 +361,67 @@ export default function LawyersPage() {
       </section>
 
       {/* ═══════════════ 3 · PRACTICE AREAS (contents/ledger index) ═══════════════ */}
-      <section id="usecases" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section id="usecases" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for lawyers, <span style={{ color: 'var(--ca-ink)' }}>built around how you work.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-4 text-base text-neutral-500">
+            <Reveal as="p" delay={0.08} className="mx-auto mt-4 text-base text-neutral-500" style={{ maxWidth: '34rem' }}>
               From consultations to document review and litigation strategy — every appointment type, in one place.
             </Reveal>
           </div>
 
-          {/* ledger index — full-width rows with a gold numeral + burgundy rule */}
-          <div className="mx-auto mt-12 max-w-5xl border-t-2" style={{ borderColor: 'var(--ca-primary)' }}>
-            <div className="grid sm:grid-cols-2 sm:gap-x-14">
-              {USE_CASES.map((u, i) => (
-                <Reveal key={u.label} delay={(i % 2) * 0.05}>
-                  <Link to={START} className="group flex items-center gap-5 border-b py-5 hover:no-underline" style={{ borderColor: 'rgba(127,29,29,0.16)' }}>
-                    <span aria-hidden className="font-heading text-3xl font-extrabold leading-none tabular-nums" style={{ color: 'rgba(194,137,26,0.55)' }}>{String(i + 1).padStart(2, '0')}</span>
-                    <span className="flex-1">
-                      <span className="flex items-center gap-2.5">
-                        <u.icon size={17} style={{ color: 'var(--ca-primary)' }} />
-                        <h3 className="font-heading text-[16px] font-bold text-[color:var(--ca-ink)] transition-colors group-hover:text-[color:var(--ca-primary)]">{u.label}</h3>
-                      </span>
-                      <span className="mt-1 block text-sm leading-relaxed text-neutral-500">{u.desc}</span>
-                    </span>
-                    <ArrowRight size={16} className="shrink-0 text-neutral-300 transition-all group-hover:translate-x-0.5 group-hover:text-[color:var(--ca-primary)]" />
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </div>
+          {/* law books: an oxblood spine with gold bands, a plain cover */}
+          <ServiceCards items={USE_CASES} cols={4} grid="auto-rows-fr grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {(s) => (
+              <span className="flex flex-1 overflow-hidden rounded-xl border bg-white transition-colors duration-200 group-hover:bg-[color:var(--ca-cream)]" style={{ borderColor: HAIR }}>
+                <span aria-hidden="true" className="flex w-3 flex-shrink-0 flex-col justify-between py-4" style={{ background: 'var(--ca-primary)' }}>{[0, 1].map((n) => <span key={n} className="block h-1" style={{ background: 'var(--ca-accent)' }} />)}</span>
+                <span className="flex flex-1 flex-col px-3 py-4 sm:px-4">
+                  <s.icon size={22} aria-hidden="true" style={{ color: 'var(--ca-primary)' }} />
+                  <span className="mt-2.5 block font-heading text-[15px] font-bold leading-snug sm:text-[16px]">{s.label}</span>
+                  <span className="mt-1 block text-[13px] leading-relaxed text-neutral-600">{s.desc}</span>
+                </span>
+              </span>
+            )}
+          </ServiceCards>
         </div>
       </section>
 
       {/* ═══════════════ 4 · HOW IT WORKS (statute-style clauses) ═══════════════ */}
-      <section id="how" className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-3xl">
+      <section id="how" className="px-5 py-12 sm:px-8 lg:py-16">
+        <div className="mx-auto max-w-4xl">
           <div className="text-center">
-            <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+            <Reveal as="h2" delay={0.04} style={{ textWrap: 'balance' }} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               From &ldquo;when are you free?&rdquo; to a <span style={{ color: 'var(--ca-ink)' }}>confirmed consultation.</span>
             </Reveal>
           </div>
 
           {/* clauses — §01–§04, separated by gold hairlines */}
-          <div className="mt-12">
+          <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
             {STEPS.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.07}>
-                <div className="grid grid-cols-[auto_1fr] gap-5 py-7 sm:gap-8" style={i > 0 ? { borderTop: '1px solid rgba(194,137,26,0.45)' } : undefined}>
-                  <div className="flex flex-col items-center pt-1">
-                    <span aria-hidden className="text-[11px] font-bold tracking-widest" style={{ color: 'var(--ca-accent)' }}>§</span>
-                    <span aria-hidden className="font-heading text-4xl font-extrabold leading-none tabular-nums sm:text-5xl" style={{ color: 'var(--ca-primary)' }}>{String(i + 1).padStart(2, '0')}</span>
-                  </div>
+              <Reveal key={s.title} delay={i * 0.07} className="h-full">
+                <div className="grid h-full grid-cols-[auto_1fr] gap-4 py-5" style={{ borderTop: '1px solid rgba(194,137,26,0.45)' }}>
+                  <WaxSeal size={50}><span className="text-[17px]">{i + 1}</span></WaxSeal>
                   <div>
-                    <div className="flex items-center gap-2.5">
-                      <s.icon size={18} style={{ color: 'var(--ca-accent)' }} />
-                      <h3 className="font-heading text-lg font-bold text-[color:var(--ca-ink)] sm:text-xl">{s.title}</h3>
-                    </div>
-                    <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-neutral-500">{s.desc}</p>
+                    <h3 className="font-heading text-[17px] font-bold leading-snug text-[color:var(--ca-ink)]" style={{ marginBottom: 0 }}>{s.title}</h3>
+                    <p className="mt-1.5 max-w-xl text-[14px] leading-relaxed text-neutral-500">{s.desc}</p>
                   </div>
                 </div>
               </Reveal>
             ))}
           </div>
 
-          <Reveal delay={0.1} className="mt-8 text-center">
+          <Reveal delay={0.1} className="mt-6 text-center">
             <CtaButton to={START}>Set Up My Practice Page <ArrowRight size={16} /></CtaButton>
           </Reveal>
         </div>
       </section>
 
       {/* ═══════════════ 5 · INTEGRATIONS (schedule / table-of-cells) ═══════════════ */}
-      <section id="features" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section id="features" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Works with the tools you <span style={{ color: 'var(--ca-ink)' }}>already use.</span>
             </Reveal>
@@ -429,29 +431,29 @@ export default function LawyersPage() {
           </div>
 
           {/* the schedule — a bordered document panel; gap-px draws clean hairline cells */}
-          <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-[16px] border bg-white shadow-[0_20px_50px_-34px_rgba(31,19,21,0.4)]" style={{ borderColor: 'rgba(127,29,29,0.18)' }}>
-            <div className="flex items-center justify-between px-6 py-4 text-white" style={{ background: 'var(--ca-primary)' }}>
+          <Reveal delay={0.08} className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border bg-white" style={{ borderColor: HAIR }}>
+            <div className="flex items-center justify-between px-5 py-2.5 text-white" style={{ background: 'var(--ca-primary)' }}>
               <span className="font-heading text-sm font-bold tracking-wide">The Schedule — Connected Tools</span>
               <span className="hidden text-xs text-white/70 sm:inline">No setup fee</span>
             </div>
             <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-3" style={{ background: 'rgba(127,29,29,0.12)' }}>
               {TOOLS.map((t) => (
-                <div key={t.name} className="flex items-start gap-3.5 bg-white p-5">
-                  <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg" style={{ background: 'var(--ca-grey)' }}>
+                <div key={t.name} className="flex items-start gap-3 bg-white px-4 py-3">
+                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg" style={{ background: 'var(--ca-grey)' }}>
                     {t.logo
-                      ? <img src={t.logo} alt={t.name} loading="lazy" className="h-6 w-6 object-contain" />
-                      : <ToolLogo name={t.icon} size={24} className="h-6 w-6" />}
+                      ? <img src={t.logo} alt={t.name} loading="lazy" className="h-5 w-5 object-contain" />
+                      : <ToolLogo name={t.icon} size={20} className="h-5 w-5" />}
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</span>
-                    <span className="mt-1 block text-xs leading-snug text-neutral-500">{t.sub}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-neutral-500">{t.sub}</span>
                   </span>
                 </div>
               ))}
             </div>
           </Reveal>
 
-          <Reveal delay={0.1} className="mt-10 text-center">
+          <Reveal delay={0.1} className="mt-6 text-center">
             <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
@@ -460,29 +462,28 @@ export default function LawyersPage() {
       </section>
 
       {/* ═══════════════ 6 · IMPACT (burgundy case-file ledger) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-6xl">
-          <Reveal className="relative overflow-hidden rounded-[24px] p-8 text-white sm:p-12 lg:p-14" style={{ background: 'radial-gradient(120% 120% at 100% 0%, #9B2A2A 0%, #7F1D1D 45%, #5F1414 100%)' }}>
+          <Reveal className="relative overflow-hidden rounded-[24px] p-5 text-white sm:p-8" style={{ background: 'radial-gradient(120% 120% at 100% 0%, #9B2A2A 0%, #7F1D1D 45%, #5F1414 100%)' }}>
             <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(194,137,26,0.4), transparent)' }} />
-            <div className="relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+            <div className="relative">
               {/* left — the statement */}
               <div>
-                <h2 className="mt-3 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                <h2 className="font-heading text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
                   Real impact for a modern law practice.
                 </h2>
-                <p className="mt-4 max-w-sm text-base leading-relaxed text-white/70">
+                <p className="mt-2.5 text-[15px] leading-relaxed text-white/80">
                   Less time on admin, more time on your matters — with {PRICES.proCut} Meeticulous platform commission on Pro appointments.
                 </p>
               </div>
-              {/* right — the ledger */}
-              <div>
-                {METRICS.map((m, i) => (
-                  <div key={m.l} className="flex items-baseline gap-5 py-4" style={i > 0 ? { borderTop: '1px solid rgba(194,137,26,0.35)' } : undefined}>
-                    <span className="w-24 flex-shrink-0 font-heading text-4xl font-extrabold tracking-tight sm:text-5xl" style={{ color: 'var(--ca-accent)' }}>{m.v}</span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-bold text-white">{m.l}</span>
-                      <span className="mt-0.5 block text-[13px] leading-snug text-white/60">{m.note}</span>
-                    </span>
+              {/* brass plaques, screwed at the corners */}
+              <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {METRICS.map((m) => (
+                  <div key={m.l} className="relative rounded-lg px-3 py-4 text-center sm:px-4 text-[color:var(--ca-ink)]" style={{ background: GILT }}>
+                    {['left-2 top-2', 'right-2 top-2', 'bottom-2 left-2', 'bottom-2 right-2'].map((c) => <span key={c} aria-hidden="true" className={`absolute h-1.5 w-1.5 rounded-full ${c}`} style={{ background: 'color-mix(in srgb, var(--ca-accent) 60%, var(--ca-ink))' }} />)}
+                    <span className="block font-heading text-2xl font-extrabold tracking-tight">{m.v}</span>
+                    <span className="mt-1 block text-[13.5px] font-bold leading-snug">{m.l}</span>
+                    <span className="mt-1 block text-[12.5px] leading-snug">{m.note}</span>
                   </div>
                 ))}
               </div>
@@ -492,9 +493,9 @@ export default function LawyersPage() {
       </section>
 
       {/* ═══════════════ 7 · TESTIMONIALS (advocate-roster selector) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Hosts who swapped the <span style={{ color: 'var(--ca-ink)' }}>phone for a link.</span>
             </Reveal>
@@ -507,9 +508,9 @@ export default function LawyersPage() {
       </section>
 
       {/* ═══════════════ 8 · COMPARISON (redlined amended document) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               The old way, <span style={{ color: 'var(--ca-ink)' }}>redlined.</span>
             </Reveal>
@@ -518,21 +519,21 @@ export default function LawyersPage() {
             </Reveal>
           </div>
 
-          <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-[16px] border bg-white shadow-[0_20px_50px_-34px_rgba(31,19,21,0.4)]" style={{ borderColor: 'rgba(127,29,29,0.18)' }}>
+          <Reveal delay={0.08} className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border bg-white" style={{ borderColor: HAIR }}>
             {/* letterhead */}
-            <div className="flex items-center justify-between border-b px-6 py-4" style={{ borderColor: 'rgba(31,19,21,0.08)' }}>
+            <div className="flex items-center justify-between border-b px-5 py-2.5" style={{ borderColor: 'rgba(31,19,21,0.08)' }}>
               <span className="font-heading text-sm font-bold text-[color:var(--ca-ink)]">Practice Operations — Amended</span>
-              <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Tracked changes</span>
+              <span className="rounded-full px-2.5 py-0.5 text-[12px] font-bold text-white" style={{ background: 'var(--ca-primary)' }}>Tracked changes</span>
             </div>
             {/* two internal columns split by a gold rule */}
             <div className="grid sm:grid-cols-2">
               {/* deletions */}
-              <div className="p-6 sm:border-r" style={{ borderColor: 'rgba(194,137,26,0.4)' }}>
-                <div className="mb-4 flex items-center gap-2">
+              <div className="p-5 sm:border-r" style={{ borderColor: 'rgba(194,137,26,0.4)' }}>
+                <div className="mb-3 flex items-center gap-2">
                   <Minus size={15} className="text-[#B45454]" />
                   <span className="font-heading text-sm font-bold text-neutral-500">Struck — the old way</span>
                 </div>
-                <ul className="space-y-3">
+                <ul className="space-y-2">
                   {OLD_WAY.map((o) => (
                     <li key={o} className="flex items-start gap-2.5 text-sm">
                       <span aria-hidden className="mt-0.5 font-bold text-[#B45454]">−</span>
@@ -542,12 +543,12 @@ export default function LawyersPage() {
                 </ul>
               </div>
               {/* insertions */}
-              <div className="p-6" style={{ background: 'color-mix(in srgb, var(--ca-primary) 4%, transparent)' }}>
-                <div className="mb-4 flex items-center gap-2">
+              <div className="p-5" style={{ background: 'color-mix(in srgb, var(--ca-primary) 4%, transparent)' }}>
+                <div className="mb-3 flex items-center gap-2">
                   <Plus size={15} style={{ color: 'var(--ca-primary)' }} />
                   <span className="font-heading text-sm font-bold text-[color:var(--ca-ink)]">Clean copy — with Meeticulous</span>
                 </div>
-                <ul className="space-y-3">
+                <ul className="space-y-2">
                   {NEW_WAY.map((n) => (
                     <li key={n} className="flex items-start gap-2.5 text-sm">
                       <Check size={16} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--ca-primary)' }} />
@@ -562,18 +563,18 @@ export default function LawyersPage() {
       </section>
 
       {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
-      <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-ink)' }}>Grow as your practice does.</span>
             </Reveal>
           </div>
-          <Reveal delay={0.08} amount={0.05} className="mt-10">
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
             <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> <span>{FEES_LINE}<AllInNote /></span></span>
+            <span className="text-sm text-neutral-500"><Lock size={14} className="mr-1.5 inline align-[-2px]" style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}<AllInNote /></span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -582,7 +583,7 @@ export default function LawyersPage() {
       </section>
 
       {/* ═══════════════ 10 · ABOUT (framed editorial + trust facts) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           {/* LEFT — framed icon art */}
           <Reveal className="relative order-2 mx-auto w-full max-w-xl lg:order-1 lg:mx-0">
@@ -617,38 +618,17 @@ export default function LawyersPage() {
       <PageByline />
       <PageGuides />
 
-      <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section id="faq" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-ink)' }}>We&apos;ve got answers.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 12 · FINAL CTA (burgundy + gold mix-blend glow) ═══════════════ */}
-      <section className="ft-fade-pad relative overflow-hidden px-5 py-24 text-center sm:px-8" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #9B2A2A 0%, #7F1D1D 45%, #5F1414 100%)' }}>
-        <FooterFade />
-        <div aria-hidden className="pointer-events-none absolute -top-16 left-1/2 h-64 w-[44rem] -translate-x-1/2 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(194,137,26,0.5), transparent)' }} />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-          <Reveal className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl" style={{ backgroundColor: 'rgba(194,137,26,0.18)' }}>
-            <Gavel size={26} style={{ color: 'var(--ca-accent)' }} />
-          </Reveal>
-          <Reveal as="h2" delay={0.06} className="font-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-            Spend less time scheduling. <span style={{ color: 'var(--ca-accent)' }}>Spend more time on your matters.</span>
-          </Reveal>
-          <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base text-white/70">
-            Set up your booking page today and give your clients a simpler way to meet with you.
-          </Reveal>
-          <Reveal delay={0.14} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-          </Reveal>
-          <Reveal as="p" delay={0.18} className="mt-5 text-xs text-white/60">No credit card required · Free forever · {PRICES.proCut} appointment commission on Pro</Reveal>
-        </div>
-      </section>
-
     </div>
   );
 }

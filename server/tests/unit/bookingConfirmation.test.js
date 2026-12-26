@@ -162,3 +162,11 @@ describe('host webhook event', () => {
     expect(enqueueBookingEvent).not.toHaveBeenCalled();
   });
 });
+
+// Free bookings report host_first_booking_any in createBooking, so a resent one must not repeat it.
+test.each([['paid', 500, 1], ['free', 0, 0]])('first booking of any kind, %s booking', async (_n, customer_total, times) => {
+  const spy = jest.spyOn(require('../../services/hostActivation'), 'trackFirstBookingOfAnyKind').mockResolvedValue();
+  mockDb(baseBooking({ customer_total }));
+  await sendBookingConfirmation({ bookingId: 'b1' });
+  expect(spy).toHaveBeenCalledTimes(times);
+});

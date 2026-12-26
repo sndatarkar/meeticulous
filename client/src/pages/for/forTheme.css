@@ -1,0 +1,36 @@
+/* One theme per /for page. Every page root has `for-theme` and sets its own palette
+   (--ca-* or --v2-*); this maps it to four roles and points the shared parts
+   (Guides, byline, FAQ intro, muted text, focus ring) at them, so none falls back to the
+   Meeticulous maroon. The navbar, footer and the fade into the footer stay brand. */
+.for-theme {
+  --page-primary: var(--ca-primary, var(--v2-accent-ink));
+  --page-ink: var(--ca-ink, var(--v2-ink));
+  --page-muted: color-mix(in srgb, var(--page-ink) 72%, white);
+  --page-wash: var(--ca-cream, var(--v2-wash)); /* the page's own section tint */
+  --focus-ring-color: var(--page-primary);
+}
+/* The bare `a` colour is maroon in index.css; :where keeps utilities in charge. */
+:where(.for-theme) a { color: inherit; }
+.for-theme ::selection { background: color-mix(in srgb, var(--page-primary) 22%, white); color: var(--page-ink); }
+
+/* Brand-coloured utilities used by the shared parts and the warm (maroon-tinted) greys. */
+.for-theme :is(.text-maroon, .text-primary-cta) { color: var(--page-primary); }
+.for-theme .text-ink { color: var(--page-ink); }
+.for-theme .text-ink\/70 { color: color-mix(in srgb, var(--page-ink) 78%, white); }
+.for-theme .bg-canvas { background-color: var(--page-wash); }
+.for-theme :is(.text-neutral-300, .text-neutral-400, .text-neutral-500, .text-neutral-600, .text-muted) { color: var(--page-muted); }
+.for-theme :is(.text-neutral-700, .text-neutral-900) { color: var(--page-ink); }
+.for-theme .hover\:border-primary\/30:hover { border-color: color-mix(in srgb, var(--page-primary) 35%, white); }
+
+.for-theme :is(.bg-neutral-50, .bg-primary-light) { background-color: var(--page-wash); }
+.for-theme :is(.bg-neutral-200, .bg-neutral-300) { background-color: color-mix(in srgb, var(--page-ink) 14%, white); }
+.for-theme :is(.border-neutral-100, .border-neutral-200) { border-color: color-mix(in srgb, var(--page-ink) 12%, white); }
+
+/* Focus: the page's colour outside a white line, so it shows on light and dark sections. */
+.for-theme :is(a, button, [role='button']):focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white, 0 0 0 7px white;
+}
+/* FAQ rows sit in clipped cards: keep their ring inside. */
+.for-theme button[aria-expanded]:focus-visible { outline-offset: -3px; box-shadow: none; }

@@ -3,7 +3,7 @@
 // Section order (same as the bespoke /for pages): hero with a product mock →
 // services ("what you get" + host-signup CTA) → 3-step flow → integrations →
 // real impact (stat counters) → testimonials → before/after → pricing → about
-// → guides → two-column FAQ → final CTA → footer.
+// → guides → two-column FAQ → footer.
 //
 // Each page carries its OWN `design` block (palette + heroVariant + texture) in
 // professionLandingV2Data.js, applied here as CSS custom properties, so pages
@@ -40,12 +40,20 @@ import LanguageSections, { PhrasebookMock } from './languageSkin';
 import EducatorSections, { TimetableMock } from './educatorSkin';
 import CreatorSections, { CreatorProfileMock } from './creatorSkin';
 import CoachSections, { GoalTrackerMock } from './coachSkin';
+import FitnessSections from './fitnessSkin';
+import YogaSections from './yogaSkin';
+import TherapistSections from './therapistSkin';
+import TutorSections from './tutorSkin';
+import PhotographerSections from './photographerSkin';
+import EventSections from './eventSkin';
+import AgencySections from './agencySkin';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
 
 const ROUTE_START = '/become-a-host';
+const ROUTE_DEMO = '/team/book-a-demo-for-meeticulous';
 const GET_ICONS = [Wallet, CalendarClock, DoorOpen, BellRing, CalendarCheck, FileCheck, StarIcon, Compass];
 
 /* ── Two-column FAQ accordion (single open) — same layout as the dedicated /for pages ── */
@@ -89,6 +97,7 @@ function FaqAccordion({ faq }) {
 export function Counter({ to, prefix = '', suffix = '', duration = 1400 }) {
   const ref = useRef(null);
   const [v, setV] = useState(to);
+  const decimals = (String(to).split('.')[1] || '').length; // ₹3.28 counts in paise, 24/7 in whole numbers
   useEffect(() => {
     const el = ref.current;
     setV(to);
@@ -104,7 +113,7 @@ export function Counter({ to, prefix = '', suffix = '', duration = 1400 }) {
           const t0 = performance.now();
           const tick = (now) => {
             const p = Math.min(1, (now - t0) / duration);
-            setV(Math.round(to * (1 - Math.pow(1 - p, 3))));
+            setV(Number((to * (1 - Math.pow(1 - p, 3))).toFixed(decimals)));
             if (p < 1) raf = requestAnimationFrame(tick);
           };
           raf = requestAnimationFrame(tick);
@@ -113,7 +122,7 @@ export function Counter({ to, prefix = '', suffix = '', duration = 1400 }) {
     }, { threshold: 0.4 });
     io.observe(el);
     return () => { io.disconnect(); if (raf) cancelAnimationFrame(raf); };
-  }, [to, duration]);
+  }, [to, duration, decimals]);
   return <span ref={ref}>{prefix}{v}{suffix}</span>;
 }
 
@@ -128,17 +137,17 @@ function BookingMock({ mock }) {
         <span className="h-2.5 w-2.5 rounded-full bg-black/10" />
         <span className="h-2.5 w-2.5 rounded-full bg-black/10" />
         <span className="h-2.5 w-2.5 rounded-full bg-black/10" />
-        <span className="ml-3 truncate text-[11px] text-black/30">meeticulous.com/{mock.brand ? mock.brand.toLowerCase().replace(/\s+/g, '') : 'book'}</span>
+        <span className="ml-3 truncate text-[11px] text-black/60">meeticulous.com/{mock.brand ? mock.brand.toLowerCase().replace(/\s+/g, '') : 'book'}</span>
       </div>
       <div className="p-5">
         <div className="flex items-center gap-3">
           <span className="h-11 w-11 flex-shrink-0 rounded-[16px]" style={{ background: 'linear-gradient(135deg, var(--v2-accent), var(--v2-accent-ink))' }} />
           <div className="min-w-0">
             <div className="truncate text-[15px] font-bold text-[color:var(--v2-ink)]">{mock.brand}</div>
-            <div className="truncate text-[12px] text-black/40">{mock.tag}</div>
+            <div className="truncate text-[12px] text-black/60">{mock.tag}</div>
           </div>
         </div>
-        <div className="mt-4 text-[10px] font-bold uppercase tracking-[0.12em] text-black/35">Choose a service</div>
+        <div className="mt-4 text-[10px] font-bold uppercase tracking-[0.12em] text-black/60">Choose a service</div>
         <div className="mt-2 space-y-2">
           {mock.services.map((s, i) => (
             <button
@@ -152,7 +161,7 @@ function BookingMock({ mock }) {
             >
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-semibold text-[color:var(--v2-ink)]">{s.name}</span>
-                <span className="block truncate text-[11px] text-black/40">{s.meta}</span>
+                <span className="block truncate text-[11px] text-black/60">{s.meta}</span>
               </span>
               <span className="whitespace-nowrap text-[14px] font-extrabold text-[color:var(--v2-ink)]">{s.price}</span>
             </button>
@@ -171,20 +180,29 @@ function HeroCopy({ hero, centered = false, lift = true }) {
   return (
     <div className={centered ? 'text-center' : 'text-center lg:text-left'}>
       {hero.eyebrow && <Reveal as="p" className="font-heading text-xs font-bold uppercase tracking-[0.18em]" style={{ color: 'var(--v2-accent-ink)' }}>{hero.eyebrow}</Reveal>}
-      <Reveal instant as="h1" delay={0.05} className="mt-4 font-heading text-[clamp(2rem,5.2vw,3.5rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
+      <Reveal instant as="h1" delay={0.05} className="mt-4 font-heading text-[clamp(1.75rem,4.2vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.02em]">
         {hero.headline}{' '}<span style={{ color: 'var(--v2-heading-accent)' }}>{hero.headlineAccent}</span>{hero.headlineTail ? ` ${hero.headlineTail}` : ''}
       </Reveal>
-      <Reveal as="p" delay={0.12} className={`mt-5 max-w-xl text-[15.5px] leading-relaxed text-black/60 sm:text-base ${centered ? 'mx-auto' : 'mx-auto lg:mx-0'}`}>{hero.subline}</Reveal>
+      <Reveal as="p" delay={0.12} style={hero.narrowText ? { maxWidth: '30rem' } : undefined} className={`mt-5 max-w-xl text-[15.5px] leading-relaxed text-black/60 sm:text-base ${centered ? 'mx-auto' : 'mx-auto lg:mx-0'}`}>{hero.subline}</Reveal>
       <Reveal delay={0.18} className={`mt-8 flex flex-col items-center gap-3 sm:flex-row ${centered ? 'justify-center' : 'lg:justify-start'}`}>
         <Link to={ROUTE_START} className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white shadow-lg hover:no-underline sm:w-auto ${lift ? 'transition-transform hover:-translate-y-0.5' : ''}`} style={{ background: 'var(--v2-accent-cta)' }}>
           {hero.ctaText} <ArrowRight size={16} />
         </Link>
-        <span className="hidden lg:flex items-center gap-1.5 text-xs text-black/60"><Check size={13} style={{ color: 'var(--v2-accent)' }} />{hero.microcopy}</span>
+        <Link to={ROUTE_DEMO} className={`group inline-flex items-center gap-1.5 text-sm font-semibold transition-opacity hover:no-underline hover:opacity-80 sm:ml-1 text-[color:var(--v2-ink)]`}>
+          Book A Demo <ArrowRight size={15} />
+        </Link>
       </Reveal>
+      {hero.microcopy && (
+        <Reveal delay={0.21} className={`mt-6 hidden flex-wrap items-center gap-x-5 gap-y-2 lg:flex ${centered ? 'justify-center' : ''}`}>
+          {hero.microcopy.split(' · ').map((t) => (
+            <span key={t} className={`flex items-center gap-1.5 text-[13px] font-medium text-black/60`}><Check size={14} style={{ color: 'var(--v2-accent)' }} />{t}</span>
+          ))}
+        </Reveal>
+      )}
       {hero.audiences && (
-        <Reveal delay={0.24} className={`mt-8 flex flex-wrap gap-2 ${centered ? 'justify-center' : 'justify-center lg:justify-start'}`}>
+        <Reveal delay={0.24} className={`mt-6 flex flex-wrap gap-2 ${centered ? 'justify-center' : 'justify-center lg:justify-start'}`}>
           {hero.audiences.map((a) => (
-            <span key={a} className="rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold" style={{ borderColor: 'var(--v2-wash)', background: '#fff', color: 'var(--v2-accent-ink)' }}>{a}</span>
+            <span key={a} className="rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold" style={{ borderColor: 'var(--v2-wash)', background: 'var(--mt-white)', color: 'var(--v2-accent-ink)' }}>{a}</span>
           ))}
         </Reveal>
       )}
@@ -217,7 +235,7 @@ export default function ProfessionLandingV2() {
   const data = getV2Landing(profession);
   if (!data) return null; // dispatcher only sends real v2 slugs here
 
-  const { design, seo, hero, stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta, madeFor, label } = data;
+  const { design, seo, hero, stats, flow, whatYouGet, beforeAfter, testimonials, faq, madeFor, label } = data;
   // Real, consented hosts only (data/testimonials.js); invented per-profession quotes removed 2026-12-10.
   const shownTestimonials = testimonials?.length ? testimonials : pickTestimonials(data.testimonialRoles || [], 3);
   const canonical = `${SITE_URL}/for/${data.slug}`;
@@ -243,8 +261,8 @@ export default function ProfessionLandingV2() {
   const textureSize = design.texture === 'grid' ? '26px 26px' : design.texture === 'dots' ? '22px 22px' : 'auto';
   const heroVariant = design.heroVariant || 'split';
   // Page skins (design.skin) swap the body sections for a bespoke design; skinned
-  // pages have no hover lift anywhere. All skins except studio also swap the hero card.
-  const Skin = { studio: StudioSections, coworking: CoworkingSections, conference: ConferenceSections, driving: DrivingSections, freelance: FreelanceSections, language: LanguageSections, music: MusicSections, educator: EducatorSections, creator: CreatorSections, coach: CoachSections }[design.skin] || null;
+  // pages have no hover lift anywhere.
+  const Skin = { studio: StudioSections, coworking: CoworkingSections, conference: ConferenceSections, driving: DrivingSections, freelance: FreelanceSections, language: LanguageSections, music: MusicSections, educator: EducatorSections, creator: CreatorSections, coach: CoachSections, fitness: FitnessSections, yoga: YogaSections, therapist: TherapistSections, tutor: TutorSections, photographer: PhotographerSections, event: EventSections, agency: AgencySections }[design.skin] || null;
   const skinned = !!Skin;
   const HeroMock = { coworking: FloorPlanMock, conference: SeatingChartMock, driving: LessonRouteMock, freelance: BookingAppMock, language: PhrasebookMock, music: SetlistMock, educator: TimetableMock, creator: CreatorProfileMock, coach: GoalTrackerMock }[design.skin] || BookingMock;
   // Long headlines (conference, language): give the copy more room so the hero isn't shrunk to fit.
@@ -278,7 +296,7 @@ export default function ProfessionLandingV2() {
   ];
 
   return (
-    <div className={`overflow-x-clip font-sans text-[color:var(--v2-ink)] ${design.wideLayout ? 'home-wide' : ''}`} style={{ ...styleVars, background: 'var(--v2-canvas)' }}>
+    <div className={`for-theme overflow-x-clip font-sans text-[color:var(--v2-ink)] ${design.wideLayout ? 'home-wide' : ''}`} style={{ ...styleVars, background: 'var(--v2-canvas)' }}>
       <Seo
         title={seo.title} description={seo.description} keywords={seo.keywords} canonical={canonical}
         robots="index, follow, max-image-preview:large, max-snippet:-1" siteName="Meeticulous" locale="en_IN"
@@ -295,14 +313,14 @@ export default function ProfessionLandingV2() {
               alt={hero.imageAlt}
               className={`pointer-events-none absolute inset-0 z-0 hidden h-full w-full object-cover ${hero.imagePosition || 'object-bottom'} lg:block`}
             />
-            <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
-              <div className="w-full py-14 sm:py-16 lg:max-w-[42rem] lg:py-0"><HeroCopy hero={hero} lift={false} /></div>
+            <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-6 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
+              <div className={`w-full py-14 sm:py-16 ${hero.copyWidth || 'lg:max-w-[42rem]'} lg:py-0`}><HeroCopy hero={hero} lift={false} /></div>
             </div>
 
           </div>
         </section>
       ) : (
-      <section className="relative overflow-hidden px-5 sm:px-8" style={hero.sideImage ? { backgroundColor: '#ffffff' } : { backgroundColor: 'var(--v2-canvas)', backgroundImage: texture, backgroundSize: textureSize }}>
+      <section className="relative overflow-hidden px-5 sm:px-8" style={hero.sideImage ? { backgroundColor: 'var(--mt-white)' } : { backgroundColor: 'var(--v2-canvas)', backgroundImage: texture, backgroundSize: textureSize }}>
         {hero.sideImage ? (
           /* Full-bleed photo covering the whole hero; text sits over the white left half. */
           <img
@@ -321,7 +339,7 @@ export default function ProfessionLandingV2() {
         ) : (
           <div
             ref={heroGridRef}
-            className={`relative z-10 mx-auto grid ${wrap} items-center gap-12 py-16 sm:py-20 ${hero.sideImage ? 'lg:py-32' : ''} ${heroCols}`}
+            className={`relative z-10 mx-auto grid ${wrap} w-full items-center gap-12 py-16 sm:py-20 ${hero.sideImage ? 'lg:py-32' : ''} ${heroCols}`}
             style={design.wideLayout && heroZoom < 1 ? { maxWidth: `calc(80vw / ${heroZoom})` } : undefined}
           >
             <div className={heroVariant === 'mirror' ? 'lg:order-2' : ''}><HeroCopy hero={hero} lift={!skinned} /></div>
@@ -347,7 +365,7 @@ export default function ProfessionLandingV2() {
               <div className="max-w-xl">
                 {whatYouGet.eyebrow && <p className="font-heading text-xs font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--v2-accent-ink)' }}>{whatYouGet.eyebrow}</p>}
                 <h2 className="mt-3 font-heading text-[clamp(1.7rem,3.3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em]">{whatYouGet.title}</h2>
-                <p className="mt-4 text-[15.5px] leading-relaxed text-black/55">{whatYouGet.lead}</p>
+                <p className="mt-4 text-[15.5px] leading-relaxed text-black/60">{whatYouGet.lead}</p>
               </div>
               <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {whatYouGet.items.map((it, i) => {
@@ -356,14 +374,14 @@ export default function ProfessionLandingV2() {
                     <Reveal key={it.title} delay={(i % 4) * 0.05} className="rounded-[14px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(23,21,58,0.04)]">
                       <span className="flex h-10 w-10 items-center justify-center rounded-[11px]" style={{ background: 'var(--v2-wash)', color: 'var(--v2-accent-ink)' }}><Icon size={18} /></span>
                       <h3 className="mt-4 font-heading text-[15px] font-bold">{it.title}</h3>
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-black/55">{it.desc}</p>
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-black/60">{it.desc}</p>
                     </Reveal>
                   );
                 })}
               </div>
               {whatYouGet.addons && (
                 <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                  <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-black/35">Also available</span>
+                  <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-black/60">Also available</span>
                   {whatYouGet.addons.map((a) => (
                     <span key={a} className="rounded-full border border-black/10 px-3 py-1.5 text-[12.5px] font-medium text-black/60">{a}</span>
                   ))}
@@ -389,7 +407,7 @@ export default function ProfessionLandingV2() {
                   <Reveal key={st.title} delay={i * 0.07} className="relative rounded-[14px] border border-black/5 bg-white p-6">
                     <div className="flex h-9 w-9 items-center justify-center rounded-full font-heading text-sm font-extrabold text-white" style={{ background: 'var(--v2-accent)' }}>{i + 1}</div>
                     <h3 className="mt-4 font-heading text-[17px] font-bold">{st.title}</h3>
-                    <p className="mt-2 text-[14px] leading-relaxed text-black/55">{st.desc}</p>
+                    <p className="mt-2 text-[14px] leading-relaxed text-black/60">{st.desc}</p>
                   </Reveal>
                 ))}
               </div>
@@ -407,7 +425,7 @@ export default function ProfessionLandingV2() {
                   <div className="font-heading text-[clamp(2rem,4vw,3rem)] font-extrabold leading-none text-white">
                     <Counter to={s.to} prefix={s.prefix || ''} suffix={s.suffix || ''} />
                   </div>
-                  <p className="mt-2.5 text-[12.5px] leading-snug text-white/55">{s.label}</p>
+                  <p className="mt-2.5 text-[12.5px] leading-snug text-white/70">{s.label}</p>
                 </Reveal>
               ))}
             </div>
@@ -442,18 +460,18 @@ export default function ProfessionLandingV2() {
               <div className={`max-w-xl ${design.wideLayout ? 'lg:max-w-none' : ''}`}>
                 {beforeAfter.eyebrow && <p className="font-heading text-xs font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--v2-accent)' }}>{beforeAfter.eyebrow}</p>}
                 <h2 className="mt-3 font-heading text-[clamp(1.7rem,3.3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em] text-white">{beforeAfter.title}</h2>
-                <p className="mt-4 text-[15.5px] leading-relaxed text-white/55">{beforeAfter.lead}</p>
+                <p className="mt-4 text-[15.5px] leading-relaxed text-white/70">{beforeAfter.lead}</p>
               </div>
               <div className="mt-12 grid gap-5 md:grid-cols-2">
                 <Reveal className="rounded-[14px] border border-white/10 bg-white/[0.04] p-7">
-                  <div className="text-[12px] font-bold uppercase tracking-[0.14em] text-white/40">Before</div>
+                  <div className="text-[12px] font-bold uppercase tracking-[0.14em] text-white/70">Before</div>
                   <ul className="mt-5 space-y-3.5">
                     {beforeAfter.before.map((b) => (
                       <li key={b} className="flex items-start gap-3 text-[14px] text-white/60"><X size={17} className="mt-0.5 flex-shrink-0 text-white/30" />{b}</li>
                     ))}
                   </ul>
                 </Reveal>
-                <Reveal delay={0.08} className="rounded-[14px] border p-7" style={{ borderColor: 'var(--v2-accent)', background: 'rgba(255,255,255,0.03)' }}>
+                <Reveal delay={0.08} className="rounded-[14px] border p-7" style={{ borderColor: 'var(--v2-accent)', background: 'color-mix(in srgb, var(--mt-white) 3%, transparent)' }}>
                   <div className="text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: 'var(--v2-accent)' }}>After</div>
                   <ul className="mt-5 space-y-3.5">
                     {beforeAfter.after.map((a) => (
@@ -483,15 +501,6 @@ export default function ProfessionLandingV2() {
                 <ForFaqIntro accent="var(--v2-accent-ink)" />
               </div>
               <div className="min-w-0"><FaqAccordion faq={faq} /></div>
-            </div>
-          </section>
-
-          {/* ════════ FINAL CTA ════════ */}
-          <section className="relative overflow-hidden ft-fade-pad">
-        <FooterFade />
-            <div className="mx-auto w-full overflow-hidden px-6 py-16 text-center shadow-[0_30px_70px_-30px_rgba(23,21,58,0.5)] sm:px-10" style={{ background: 'linear-gradient(135deg, var(--v2-accent), var(--v2-accent-ink))' }}>
-              <h2 className="font-heading text-[clamp(1.8rem,3.6vw,2.6rem)] font-extrabold text-white mx-auto w-full lg:w-[70%]">{finalCta.headline}</h2>
-              <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/85 w-full lg:w-[70%]">{finalCta.subline}</p>
             </div>
           </section>
         </>
