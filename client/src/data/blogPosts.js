@@ -373,7 +373,7 @@ export const BLOG_POSTS = [
   "readMins": 10,
   "category": "Comparison",
   "image": null,
-  "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/cal-com-alternatives-india.jpg",
+  "ogImage": "https://meeticulous.com/og/blog-cal-com-alternatives-india.jpg",
   "excerpt": "Cal.com is free for one person, but takes payment through Stripe, PayPal or Cal Pay. Eight alternatives for India compared on UPI, price and commission.",
   "summary": [
     "Cal.com is hard to beat for free scheduling. The gap in India is payment: its pricing page lists Stripe and PayPal, and does not mention UPI.",

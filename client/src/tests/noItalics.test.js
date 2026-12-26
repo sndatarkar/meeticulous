@@ -9,7 +9,7 @@ const OK = {
   'components/common/Markdown.jsx': 'members can write *emphasis* themselves',
   'components/dashboard/ListingFields.jsx': 'the editor’s own italic button',
   'components/home/IntegrationsMarquee.jsx': 'UPI’s own slanted mark',
-  'styles/fonts.css': 'defines the face; share-image scripts still use it',
+  'styles/fonts.css': 'defines the face the brand tokens name; nothing draws with it',
   'styles/brand.css': 'generated copy of the design-system tokens',
 };
 // These draw <em> as a small upright label: their stylesheet sets font-style: normal.
@@ -35,5 +35,10 @@ describe('no italic text', () => {
       return hits.length ? [`${rel}: ${[...new Set(hits)].join(', ')}`] : [];
     });
     expect(bad, 'Use the normal display font; let colour carry the accent (BRAND_RULES.md, "Type").').toEqual([]);
+  });
+
+  it('the link-preview images are drawn upright too', () => {
+    const src = fs.readFileSync(path.resolve(SRC, '../scripts/generateOgCards.mjs'), 'utf8');
+    expect(src.match(/\bitalic\b|Instrument Serif/g) || []).toEqual([]);
   });
 });
