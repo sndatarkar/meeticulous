@@ -48,7 +48,7 @@ function rupeesToWords(amount) {
 // Bank row: a real value, or a muted "to be provided" placeholder until the
 // founder supplies it (bank details are env/config-driven on the seller).
 const bankRow = (k, v) => `<div><span>${esc(k)}</span> ` +
-  (v ? `<strong>${esc(v)}</strong></div>` : `<em>to be provided</em></div>`);
+  (v ? `<strong>${esc(v)}</strong></div>` : `<span>to be provided</span></div>`);
 
 // Renders an `invoices` row or, on the same sheet, a `credit_notes` row (v3.278).
 function buildTaxInvoiceHTML(inv = {}) {
@@ -180,7 +180,7 @@ function buildTaxInvoiceHTML(inv = {}) {
  .pill{margin-left:auto;background:#E7F7EE;color:#0F6A3B;font-size:9.5px;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:999px}
  .words strong{font-family:var(--display);font-weight:700;font-size:11.5px}
  .bank{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:3px}
- .bank span,.bank em{color:var(--dim)}
+ .bank span{color:var(--dim)}
  .tax{display:flex;flex-direction:column;justify-content:space-between}
  .tax td{padding:6px 14px;border-bottom:1px solid var(--row)}
  .tax .num{font-weight:600}
