@@ -32,11 +32,10 @@ const DetailHostCard = ({ vendor, totalServices = 0, totalBookings = 0, rating =
 
   // Clean single primary role — avoids duplicated "profession · tagline" clutter.
   const primaryRole = vendor.profession || vendor.tagline || '';
-  // Years hosting from the join date, when the vendor payload carries it.
-  const years = vendor.created_at
-    ? Math.max(1, Math.floor((Date.now() - new Date(vendor.created_at).getTime()) / (365.25 * 864e5)))
-    : null;
-  const hasSignals = totalBookings > 0 || totalServices > 0 || Boolean(years);
+  // The month they joined, as on the reviews page. Whole years rounded a new host up to one.
+  const since = vendor.created_at
+    && new Date(vendor.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  const hasSignals = totalBookings > 0 || totalServices > 0 || Boolean(since);
 
   return (
     <div className="sd-host-card">
@@ -83,10 +82,10 @@ const DetailHostCard = ({ vendor, totalServices = 0, totalBookings = 0, rating =
                   <span>{totalServices} {totalServices === 1 ? 'service' : 'services'}</span>
                 </span>
               )}
-              {years && (
+              {since && (
                 <span className="sd-signal-item">
                   <MtClockIcon size={15} tone="dark" />
-                  <span>{years} {years === 1 ? 'yr hosting' : 'yrs hosting'}</span>
+                  <span>Hosting since {since}</span>
                 </span>
               )}
             </div>
